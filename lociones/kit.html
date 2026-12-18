@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kit de ventas lociones</title>
+<meta name="claude:search" content="Kit de ventas para vender lociones por Facebook Marketplace, Instagram y Estados de WhatsApp. Incluye un plan día por día hasta Navidad, textos de publicación listos para copiar, respuestas a preguntas y quejas de clientes, y guiones cortos para videos tipo Reels. Cada texto tiene un botón Copiar.">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf6f1,#1d0a10);--ink:light-dark(#2a0c15,#f6ead9);--wine:#5a1126;--gold:#e3b866;--card:light-dark(#fff,#2a1018);--soft:light-dark(#6b4a52,#cdb7a8);--line:light-dark(#ecdcd0,#4a2430);--acc:light-dark(#5a1126,#e3b866)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;line-height:1.05;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1100px;margin:0 auto}
+header{background:var(--wine);color:#f8ecdc}
+header h1{font-size:clamp(32px,5vw,50px);margin-bottom:12px}
+header p{color:#ecd6c2;max-width:40em;margin:0}
+.nums{display:flex;flex-wrap:wrap;gap:28px;margin-top:24px}
+.nums div{font-size:14px;color:#ecd6c2}.nums b{display:block;font:800 34px/1 "Playfair Display",Georgia,serif;color:var(--gold)}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:6px;padding:8px max(5vw,16px);white-space:nowrap}
+.scroll{overflow-x:auto}.scroll a{flex:none}
+nav a{color:var(--ink);text-decoration:none;padding:10px 14px;border-radius:99px;font-weight:500}
+nav a:hover,nav a:focus-visible{background:var(--line)}
+html{scroll-padding-top:72px}
+h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:6px}
+.sub{color:var(--soft);margin:0 0 24px}
+.days{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.days li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+.days b{color:var(--acc);font-size:17px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.card h3{font-size:20px}
+.card .tag{font-size:13px;color:var(--soft)}
+.txt{white-space:pre-wrap;margin:0;font:15px/1.55 "DM Sans",system-ui,sans-serif;background:light-dark(#faf3ec,#1f0b12);border-radius:10px;padding:12px}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer;align-self:flex-start}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.ok{background:var(--acc);color:var(--bg)}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;list-style:none;padding:0;margin:0 0 24px}
+.tips li{border-left:3px solid var(--acc);padding-left:12px}
+.shots{margin:0;padding-left:20px}
+.shots li{margin-bottom:4px}
+footer{background:var(--wine);color:#e9d3bf;font-size:14px}
+@media(max-width:560px){.days li{grid-template-columns:minmax(0,1fr);gap:4px}}
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+  <h1>Vende las 6 lociones antes del 24</h1>
+  <p>Tu plan de cada día, textos para copiar y pegar, respuestas para clientes y guiones para tus videos. Toca "Copiar" y pégalo en Facebook, Instagram o WhatsApp.</p>
+  <div class="nums"><div><b>Q978</b>lo que invertiste</div><div><b>Q1,360</b>si vendes todo</div><div><b>Q382</b>tu ganancia</div><div><b>4 piezas</b>para recuperar tu dinero</div></div>
+</div></header>
+
+<nav><div class="scroll"><a href="#plan">Plan</a><a href="#marketplace">Marketplace</a><a href="#estados">Estados e Instagram</a><a href="#respuestas">Respuestas</a><a href="#quejas">Quejas</a><a href="#videos">Videos</a></div></nav>
+
+<section class="band" id="plan"><div class="in">
+  <h2>Plan del 18 al 24 de diciembre</h2>
+  <p class="sub">Un paso por día. Si un día vendes algo, actualiza tus publicaciones con lo que queda.</p>
+  <ol class="days" id="days"></ol>
+</div></section>
+
+<section class="band" id="marketplace"><div class="in">
+  <h2>Publicaciones para Marketplace</h2>
+  <p class="sub">Una publicación por producto: así apareces más veces en las búsquedas. Usa fotos tuyas, con luz natural y la caja al lado.</p>
+  <div class="cards" id="mk"></div>
+</div></section>
+
+<section class="band" id="estados"><div class="in">
+  <h2>Estados de WhatsApp e Instagram</h2>
+  <p class="sub">Sube uno o dos al día, con foto o video. Cambia el texto cada día para que no se vea repetido.</p>
+  <div class="cards" id="es"></div>
+</div></section>
+
+<section class="band" id="respuestas"><div class="in">
+  <h2>Respuestas para WhatsApp</h2>
+  <p class="sub">Para contestar rápido las preguntas que más vas a recibir.</p>
+  <div class="cards" id="rs"></div>
+</div></section>
+
+<section class="band" id="quejas"><div class="in">
+  <h2>Cómo manejar quejas</h2>
+  <p class="sub">Responde rápido, en privado y con una solución concreta.</p>
+  <ul class="tips">
+    <li>Contesta en menos de 1 hora, aunque sea para decir que lo estás revisando.</li>
+    <li>Si la queja es en un comentario público, responde con amabilidad y pasa la plática a WhatsApp.</li>
+    <li>Graba un video corto empacando cada pedido. Te sirve de prueba si hay un reclamo.</li>
+    <li>Como el cliente revisa antes de pagar, la mayoría de problemas se resuelven en la entrega.</li>
+  </ul>
+  <div class="cards" id="qj"></div>
+</div></section>
+
+<section class="band" id="videos"><div class="in">
+  <h2>Guiones para videos cortos</h2>
+  <p class="sub">De 15 a 25 segundos, grabados con el celular en vertical. Habla natural, como si se lo contaras a un amigo.</p>
+  <div class="cards" id="vd"></div>
+</div></section>
+
+<footer class="band"><div class="in">No uses nombres de otras marcas (Dior, Chanel, Creed) en publicaciones o anuncios: Facebook puede bloquearlas. Si un cliente pregunta a qué se parece, contéstale solo por mensaje privado.</div></footer>
+
+<script>
+{
+  const days = [
+    ["Vie 18","Toma fotos y graba un video de cada loción. Publica las 4 en Marketplace y en 2 o 3 grupos de ventas de Palín."],
+    ["Sáb 19","Sube a Estados el video del Odyssey Dubai Chocolate, el más llamativo. Responde todos los mensajes del día."],
+    ["Dom 20","Publica el combo navideño en Estados e Instagram. Vuelve a subir tus publicaciones en los grupos."],
+    ["Lun 21","Video del Art Du' Parfum. Escribe a quienes preguntaron y no compraron: \"¿Todavía te interesa?\""],
+    ["Mar 22","Estado de urgencia: \"Quedan pocas\". Si te sobran body sprays, ofrécelos a Q130 solo por hoy."],
+    ["Mié 23","Último día fuerte: \"Entrego hoy y mañana en Palín\". Pide foto o comentario a quienes ya compraron."],
+    ["Jue 24","Entregas de último momento. En la noche, anota qué se vendió más rápido para tu próxima compra."]
+  ];
+  const mk = [
+    ["Odyssey Dubai Chocolate","Título: Loción Armaf Odyssey Dubai Chocolate 100 ml original · Palín","Loción Armaf Odyssey Dubai Chocolate, perfume EDP de 100 ml. Original, nueva y sellada.\n\nAroma dulce y cremoso a chocolate, pistacho y café. Es diferente y llama la atención. Ideal para regalar esta Navidad.\n\nPrecio: Q400\nSolo tengo 1.\nEntrega en Palín y pagas al recibir (efectivo o transferencia). Puedes revisarla antes de pagar.\n\nEscríbeme y la apartamos."],
+    ["Art Du' Parfum","Título: Loción Armaf Art Du' Parfum 100 ml original para hombre · Palín","Loción Armaf Art Du' Parfum, perfume EDP de 100 ml para hombre. Original, nueva y sellada.\n\nAroma masculino, especiado y amaderado. Elegante para cenas, eventos o un regalo formal.\n\nPrecio: Q400\nSolo tengo 1.\nEntrega en Palín y pagas al recibir (efectivo o transferencia). Puedes revisarla antes de pagar.\n\nEscríbeme y la apartamos."],
+    ["Club De Nuit Intense","Título: Body spray Armaf Club De Nuit Intense 200 ml hombre · Palín","Body spray Armaf Club De Nuit Intense de 200 ml para hombre. Original y nuevo.\n\nAroma fresco y cítrico con un fondo ahumado. Para el trabajo y el día a día.\n\nPrecio: Q140\nTengo 2.\nEntrega en Palín y pagas al recibir (efectivo o transferencia).\n\nCombo con un perfume de 100 ml: Q520."],
+    ["Club De Nuit Woman","Título: Body spray Armaf Club De Nuit Woman 200 ml mujer · Palín","Body spray Armaf Club De Nuit Woman de 200 ml para mujer. Original y nuevo.\n\nAroma floral y cítrico, suavemente dulce. Limpio, femenino y seguro para regalar.\n\nPrecio: Q140\nTengo 2.\nEntrega en Palín y pagas al recibir (efectivo o transferencia).\n\nCombo con un perfume de 100 ml: Q520."]
+  ];
+  const es = [
+    ["Presentación","Llegaron lociones Armaf originales 🎄\nPerfumes 100 ml a Q400\nBody sprays 200 ml a Q140\nEntrego en Palín y pagas al recibir. Escríbeme."],
+    ["Combo navideño","¿Ya tienes el regalo?\nCombo navideño: perfume 100 ml + body spray 200 ml por Q520.\nTe ahorras Q20. Pocas unidades."],
+    ["Producto estrella","Esta huele a chocolate, pistacho y café ☕🍫\nArmaf Odyssey Dubai Chocolate, 100 ml original.\nSolo tengo 1. Q400."],
+    ["Urgencia","Quedan pocas lociones para Navidad.\nEntrego hoy y mañana en Palín.\nEscríbeme antes de que se acaben."],
+    ["Confianza","Todas son originales y nuevas.\nRevisas el producto al recibirlo y hasta entonces pagas.\nSin riesgo."],
+    ["Cuando vendas una","¡Gracias por tu compra! 🙌\nYa se fue una. Me quedan pocas, pregúntame cuáles siguen disponibles."]
+  ];
+  const rs = [
+    ["¿Son originales?","Hola, sí, son originales de la marca Armaf. Vienen nuevas, compradas en una tienda formal de perfumería aquí en Guatemala. Al entregártela puedes revisar bien la caja y el frasco antes de pagar."],
+    ["¿Cuánto duran?","Los perfumes de 100 ml son más concentrados y duran bastante; los body sprays son más suaves, perfectos para diario. La duración cambia un poco según la piel de cada persona, pero son de muy buen rendimiento."],
+    ["¿Qué diferencia hay?","El perfume (EDP) es el frasco de vidrio de 100 ml, más intenso, a Q400. El body spray trae 200 ml, es más ligero para el día a día, a Q140. Si te llevas uno de cada uno, el combo te queda en Q520."],
+    ["¿A qué huele / a qué se parece?","Te cuento: [describe el aroma]. Si quieres, te mando un video rociándolo para que te des una idea."],
+    ["Quiero apartar","¡Claro! Te la aparto con un anticipo de Q100 por transferencia y el resto me lo das al recibir. ¿Qué día y a qué hora te queda bien en Palín?"],
+    ["Está muy cara","Te entiendo. Es original y sellada, por eso el precio. Si te llevas el combo te ahorras Q20, o si prefieres algo más económico, el body spray está en Q140."],
+    ["Confirmar entrega","Perfecto, quedamos así: [producto], Q[precio], el [día] a las [hora] en [lugar]. Te escribo cuando vaya en camino. ¡Gracias!"],
+    ["Preguntó y no respondió","Hola, ¿qué tal? Solo para avisarte que todavía tengo la loción que te interesaba. Si la quieres para Navidad, me avisas y te la aparto."]
+  ];
+  const qj = [
+    ["No le gustó el aroma","Lamento que no haya sido lo que esperabas. Como la revisaste al recibirla, no puedo cambiarla si ya está usada, pero te doy Q25 de descuento en tu próxima compra. Y para la próxima te mando un video antes para que la conozcas mejor."],
+    ["Dice que llegó dañada","Lo siento mucho, déjame revisarlo. ¿Me mandas una foto de cómo está? Yo grabo cada pedido al empacarlo, así lo comparamos y lo solucionamos: si fue en la entrega, te la cambio o te devuelvo tu dinero."],
+    ["Llegué tarde a la entrega","Disculpa la demora, fue mi error. Gracias por tu paciencia. Para compensarte, te regalo el envío en tu próxima compra."],
+    ["Comentario público negativo","Hola, lamento lo sucedido. Te escribo por mensaje privado para resolverlo lo antes posible."]
+  ];
+  const vd = [
+    ["Odyssey Dubai Chocolate","Gancho (primeros 3 segundos): \"¿Una loción que huele a chocolate? Sí existe.\"",["Muestra la caja sellada y ábrela.","Rocía el frasco en tu muñeca o en el aire.","Di: \"Huele a chocolate, pistacho y café. Es dulce y muy diferente.\"","Cierre: \"Solo tengo 1, Q400. Entrego en Palín y pagas al recibir.\""]],
+    ["Art Du' Parfum","Gancho: \"Si buscas un regalo elegante para él, mira este.\"",["Muestra el frasco de cerca, girándolo con buena luz.","Rocía y di: \"Especiado y amaderado, para salir de noche o un evento.\"","Cierre: \"Original y sellado, Q400. Solo 1.\""]],
+    ["Club De Nuit Intense","Gancho: \"Para el día a día, este rinde muchísimo.\"",["Muestra el tamaño de 200 ml junto a tu mano.","Rocía y di: \"Fresco, cítrico, con un toque ahumado.\"","Cierre: \"Q140, o en combo con un perfume por Q520.\""]],
+    ["Club De Nuit Woman","Gancho: \"Un regalo para ella que nunca falla.\"",["Muestra el frasco rosado junto a un lazo o envoltura.","Rocía y di: \"Floral, cítrico y suave. Huele a limpio y elegante.\"","Cierre: \"Q140. Te lo entrego en Palín.\""]],
+    ["Combo navideño","Gancho: \"Resuelve tu regalo de Navidad en un minuto.\"",["Pon un perfume y un body spray juntos sobre la mesa.","Di: \"Perfume de 100 ml más body spray de 200 ml.\"","Cierre: \"Q520 los dos, te ahorras Q20. Pocas unidades.\""]]
+  ];
+  const esc = s => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const T = [];
+  const card = (h, tag, txt) => { T.push(txt); const i = T.length - 1; return `<article class="card"><h3>${esc(h)}</h3>${tag ? `<div class="tag">${esc(tag)}</div>` : ""}<p class="txt">${esc(txt)}</p><button type="button" data-i="${i}">Copiar</button></article>`; };
+  document.getElementById("days").innerHTML = days.map(([d, t]) => `<li><b>${d}</b><span>${esc(t)}</span></li>`).join("");
+  document.getElementById("mk").innerHTML = mk.map(([h, t, x]) => card(h, t, x)).join("");
+  document.getElementById("es").innerHTML = es.map(([h, x]) => card(h, "", x)).join("");
+  document.getElementById("rs").innerHTML = rs.map(([h, x]) => card(h, "", x)).join("");
+  document.getElementById("qj").innerHTML = qj.map(([h, x]) => card(h, "", x)).join("");
+  document.getElementById("vd").innerHTML = vd.map(([h, g, s]) => { T.push(g + "\n" + s.map((x, n) => `${n + 1}. ${x}`).join("\n")); const i = T.length - 1; return `<article class="card"><h3>${esc(h)}</h3><p class="txt">${esc(g)}</p><ol class="shots">${s.map(x => `<li>${esc(x)}</li>`).join("")}</ol><button type="button" data-i="${i}">Copiar</button></article>`; }).join("");
+  document.addEventListener("click", async e => {
+    const b = e.target.closest("button[data-i]"); if (!b) return;
+    try { await navigator.clipboard.writeText(T[b.dataset.i]); b.textContent = "Copiado"; b.classList.add("ok"); }
+    catch { b.textContent = "Mantén presionado el texto para copiar"; }
+    setTimeout(() => { b.textContent = "Copiar"; b.classList.remove("ok"); }, 2500);
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lociones originales Palín</title>
+<meta name="claude:search" content="Catálogo de venta de lociones originales con precios en quetzales, entrega en Palín y pago contra entrega. Cada producto tiene un botón para pedirlo por WhatsApp. Diseño navideño en tono vino con frascos de perfume ilustrados. También funciona como tienda en línea o menú de productos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf6f1,#1d0a10);--ink:light-dark(#2a0c15,#f6ead9);--wine:#5a1126;--wine2:light-dark(#7a1a34,#3a0b19);--gold:#e3b866;--card:light-dark(#fff,#2a1018);--soft:light-dark(#6b4a52,#cdb7a8);--line:light-dark(#ecdcd0,#4a2430);--wa:#1c8c4c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;line-height:1.05;margin:0}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+header{background:var(--wine);color:#f8ecdc}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(34px,5vw,52px)}
+.hero p{font-size:17px;max-width:34em;color:#ecd6c2}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 24px;padding:0;list-style:none}
+.tags li{border:1px solid #c99a55;color:#f3dcb2;border-radius:99px;padding:6px 14px;font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:99px;background:var(--wa);color:#fff;text-decoration:none;font-weight:700;border:0}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.btn.alt{background:var(--gold);color:#2a0c15}
+svg.art{width:100%;height:auto;display:block}
+.note{font-size:13px;color:#d9bfa8;margin-top:14px}
+h2{font-size:clamp(28px,3.6vw,40px);margin-bottom:8px}
+.sub{color:var(--soft);margin:0 0 28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.card svg{width:100%;height:170px}
+.kind{font-size:14px;color:var(--soft)}
+.card h3{font-size:24px}
+.price{font-size:30px;font-weight:700;font-family:"Playfair Display",Georgia,serif;color:light-dark(var(--wine),var(--gold))}
+.stock{font-size:14px;font-weight:700;color:light-dark(#a0262f,#ff9a8a)}
+.card p{margin:0}
+.card .btn{margin-top:auto}
+.combo{background:var(--wine2);color:#f8ecdc}
+.combo .in{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:center}
+.combo .big{font-family:"Playfair Display",Georgia,serif;font-size:clamp(48px,8vw,84px);color:var(--gold);line-height:1}
+.combo p{color:#ecd6c2;max-width:34em}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:18px;list-style:none;padding:0;margin:0}
+.steps li{border-top:3px solid light-dark(var(--wine),var(--gold));padding-top:12px}
+.steps b{display:block;font-size:18px;margin-bottom:4px}
+.faq details{border-bottom:1px solid var(--line);padding:14px 0}
+.faq summary{cursor:pointer;font-weight:700;font-size:17px;min-height:28px}
+.faq p{margin:8px 0 0;color:var(--soft)}
+footer{background:var(--wine);color:#e9d3bf;font-size:14px}
+#warn{display:none;background:#ffe9a8;color:#3b2a00;padding:10px 16px;text-align:center;font-size:14px}
+@media(max-width:760px){.hero,.combo .in{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div id="warn">Falta poner tu número de WhatsApp en esta página. Pásaselo a Claude para activarlo.</div>
+<header class="band">
+  <div class="in hero">
+    <div>
+      <h1>Lociones Armaf originales, listas para regalar</h1>
+      <p>Perfumes de 100 ml sellados de fábrica y body sprays de 200 ml nuevos. Te los entrego en Palín y pagas al recibir, después de revisarlos.</p>
+      <ul class="tags"><li>Entrega en Palín</li><li>Pago contra entrega</li><li>Efectivo o transferencia</li></ul>
+      <a class="btn wa" data-msg="Hola, quiero información de las lociones." href="#">Pedir por WhatsApp</a>
+      <a class="btn alt" href="#productos" style="margin-left:8px">Ver precios</a>
+      <p class="note">Vendedor independiente. No somos tienda oficial de Armaf.</p>
+    </div>
+    <svg class="art" viewBox="0 0 520 360" role="img" aria-label="Cuatro frascos de loción sobre una repisa">
+      <defs>
+        <linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#f6d79a"/><stop offset="1" stop-color="#b9843a"/></linearGradient>
+        <linearGradient id="br" x1="0" x2="1"><stop offset="0" stop-color="#7a4a2a"/><stop offset="1" stop-color="#3f2213"/></linearGradient>
+        <linearGradient id="bl" x1="0" x2="1"><stop offset="0" stop-color="#3a3f4a"/><stop offset="1" stop-color="#14171d"/></linearGradient>
+        <linearGradient id="pk" x1="0" x2="1"><stop offset="0" stop-color="#f4c7c9"/><stop offset="1" stop-color="#c98589"/></linearGradient>
+        <radialGradient id="glow" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#8a2340"/><stop offset="1" stop-color="#5a1126"/></radialGradient>
+      </defs>
+      <rect width="520" height="360" rx="22" fill="url(#glow)"/>
+      <g fill="#e3b866" opacity=".55"><circle cx="60" cy="50" r="3"/><circle cx="460" cy="70" r="2.5"/><circle cx="410" cy="30" r="2"/><circle cx="120" cy="100" r="2"/><circle cx="300" cy="40" r="2.5"/></g>
+      <rect x="20" y="300" width="480" height="18" rx="4" fill="#3a0b19"/>
+      <ellipse cx="260" cy="302" rx="230" ry="8" fill="#2a0712" opacity=".6"/>
+      <!-- chocolate EDP -->
+      <g><rect x="56" y="150" width="96" height="150" rx="14" fill="url(#br)"/><rect x="64" y="160" width="14" height="128" rx="7" fill="#fff" opacity=".18"/><rect x="82" y="118" width="44" height="34" rx="5" fill="url(#gl)"/><rect x="72" y="205" width="64" height="38" rx="4" fill="#e3b866"/><text x="104" y="229" font-size="13" font-family="DM Sans,sans-serif" text-anchor="middle" fill="#3f2213" font-weight="700">ODYSSEY</text></g>
+      <!-- art du parfum -->
+      <g><rect x="170" y="130" width="92" height="170" rx="6" fill="url(#bl)"/><rect x="178" y="140" width="12" height="150" rx="6" fill="#fff" opacity=".15"/><rect x="190" y="92" width="52" height="40" rx="4" fill="url(#gl)"/><rect x="186" y="200" width="60" height="36" rx="3" fill="none" stroke="#e3b866" stroke-width="2"/><text x="216" y="223" font-size="12" font-family="DM Sans,sans-serif" text-anchor="middle" fill="#e3b866" font-weight="700">ART</text></g>
+      <!-- body sprays -->
+      <g><rect x="284" y="110" width="70" height="190" rx="30" fill="#20242c"/><rect x="292" y="122" width="10" height="160" rx="5" fill="#fff" opacity=".14"/><rect x="298" y="86" width="42" height="28" rx="8" fill="#8d939e"/><text x="319" y="210" font-size="11" font-family="DM Sans,sans-serif" text-anchor="middle" fill="#e3b866" font-weight="700" transform="rotate(-90 319 210)">CLUB DE NUIT</text></g>
+      <g><rect x="376" y="110" width="70" height="190" rx="30" fill="url(#pk)"/><rect x="384" y="122" width="10" height="160" rx="5" fill="#fff" opacity=".3"/><rect x="390" y="86" width="42" height="28" rx="8" fill="#e8d6cf"/><text x="411" y="210" font-size="11" font-family="DM Sans,sans-serif" text-anchor="middle" fill="#5a1126" font-weight="700" transform="rotate(-90 411 210)">WOMAN</text></g>
+      <path d="M455 300c10-30 30-34 44-30-6 14-22 26-44 30z" fill="#2f6b3a"/><circle cx="470" cy="280" r="6" fill="#c62a3a"/>
+    </svg>
+  </div>
+</header>
+
+<section class="band" id="productos">
+  <div class="in">
+    <h2>Precios</h2>
+    <p class="sub">Pocas unidades: cuando se acaba una, se acaba.</p>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<section class="band combo">
+  <div class="in">
+    <div>
+      <h2>Combo navideño</h2>
+      <p>Un perfume de 100 ml más un body spray de 200 ml, para regalar o para tener uno de diario y otro para salir. Te ahorras Q20.</p>
+      <a class="btn wa" data-msg="Hola, me interesa el combo navideño de Q520. ¿Qué combinaciones tienes disponibles?" href="#">Quiero el combo</a>
+    </div>
+    <div><div class="big">Q520</div><p>En lugar de Q540 por separado.</p></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="in">
+    <h2>Cómo pedir</h2>
+    <p class="sub">Sin pagar nada por adelantado.</p>
+    <ol class="steps">
+      <li><b>Escríbeme</b>Toca el botón de WhatsApp del producto que te gusta.</li>
+      <li><b>Acordamos</b>Lugar y hora de entrega en Palín.</li>
+      <li><b>Revisas</b>Ves la caja y el frasco con calma.</li>
+      <li><b>Pagas</b>En efectivo o transferencia, al recibir.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band faq">
+  <div class="in">
+    <h2>Preguntas frecuentes</h2>
+    <details><summary>¿Son originales?</summary><p>Sí. Son de la marca Armaf, nuevos, comprados en una tienda formal de perfumería en Guatemala. Los perfumes vienen sellados con su celofán de fábrica y puedes revisarlos antes de pagar.</p></details>
+    <details><summary>¿Cuánto duran puestos?</summary><p>Los perfumes de 100 ml son más concentrados y duran más. Los body sprays de 200 ml son más suaves, ideales para el día a día. La duración cambia según la piel y el clima.</p></details>
+    <details><summary>¿Qué diferencia hay entre perfume y body spray?</summary><p>El perfume (EDP) viene en frasco de vidrio de 100 ml y es más intenso. El body spray trae 200 ml, es más ligero y rinde para uso diario.</p></details>
+    <details><summary>¿Hacen envíos fuera de Palín?</summary><p>Escríbeme por WhatsApp y vemos si puedo llegar a tu zona.</p></details>
+  </div>
+</section>
+
+<footer class="band"><div class="in">Lociones Armaf originales · Entregas en Palín, Escuintla · Vendedor independiente, no afiliado a Armaf.</div></footer>
+
+<script>
+{
+  // Pon aquí tu número con código de país, sin espacios ni +. Ejemplo: 50212345678
+  const TEL = "";
+  const P = [
+    {n:"Odyssey Dubai Chocolate", k:"Perfume EDP 100 ml · Hombre / unisex", p:400, s:"Solo 1 disponible", d:"Dulce y cremoso, con aroma a chocolate, pistacho y café. Llamativo y diferente, ideal para la noche y para regalar.", c:["#7a4a2a","#3f2213"], cap:"#e3b866", r:14},
+    {n:"Art Du' Parfum", k:"Perfume EDP 100 ml · Hombre", p:400, s:"Solo 1 disponible", d:"Masculino, especiado y amaderado. Elegante para cenas, eventos o un regalo formal.", c:["#3a3f4a","#14171d"], cap:"#e3b866", r:6},
+    {n:"Club De Nuit Intense", k:"Body spray 200 ml · Hombre", p:140, s:"2 disponibles", d:"Fresco y cítrico, con un fondo ahumado. Práctico para el trabajo y el día a día.", c:["#2a2f38","#14171d"], cap:"#8d939e", r:30},
+    {n:"Club De Nuit Woman", k:"Body spray 200 ml · Mujer", p:140, s:"2 disponibles", d:"Floral y cítrico, suavemente dulce. Un aroma limpio y femenino, seguro para regalar.", c:["#f4c7c9","#c98589"], cap:"#e8d6cf", r:30}
+  ];
+  const bottle = (b,i) => `<svg viewBox="0 0 200 170" aria-hidden="true"><defs><linearGradient id="b${i}" x1="0" x2="1"><stop offset="0" stop-color="${b.c[0]}"/><stop offset="1" stop-color="${b.c[1]}"/></linearGradient></defs><ellipse cx="100" cy="162" rx="46" ry="6" fill="#000" opacity=".15"/><rect x="66" y="44" width="68" height="118" rx="${b.r}" fill="url(#b${i})"/><rect x="73" y="52" width="9" height="100" rx="4.5" fill="#fff" opacity=".22"/><rect x="84" y="16" width="32" height="30" rx="5" fill="${b.cap}"/></svg>`;
+  document.getElementById("grid").innerHTML = P.map((b,i) => `<article class="card">${bottle(b,i)}<div class="kind">${b.k}</div><h3>${b.n}</h3><div class="price">Q${b.p}</div><div class="stock">${b.s}</div><p>${b.d}</p><a class="btn wa" data-msg="Hola, me interesa ${b.n} (${b.k.split(' · ')[0]}) de Q${b.p}. ¿Sigue disponible?" href="#">Pedir por WhatsApp</a></article>`).join("");
+  const base = TEL ? `https://wa.me/${TEL}` : "https://wa.me/";
+  document.querySelectorAll("a.wa").forEach(a => { a.href = `${base}?text=${encodeURIComponent(a.dataset.msg)}`; });
+  if (!TEL) document.getElementById("warn").style.display = "block";
+}
+</script>
+</body>
+</html>
