@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reel lociones Palín</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#1d0a10;color:#f6ead9;font-family:"DM Sans",system-ui,sans-serif}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;box-sizing:border-box}
+canvas{height:min(82vh,1920px);max-width:100%;aspect-ratio:9/16;border-radius:14px;background:#5a1126}
+button{min-height:48px;padding:0 24px;border-radius:99px;border:0;background:#e3b866;color:#2a0c15;font:700 16px "DM Sans",system-ui,sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920" aria-label="Reel animado de lociones"></canvas>
+<button id="play" type="button">Reproducir</button>
+<script>
+{
+const DUR = 30;
+const cv = document.getElementById("c"), x = cv.getContext("2d");
+const W = 1080, H = 1920, WINE = "#5a1126", GOLD = "#e3b866", CREAM = "#f8ecdc";
+const ease = t => t < 0 ? 0 : t > 1 ? 1 : 1 - Math.pow(1 - t, 3);
+const seg = (t, a, b) => ease((t - a) / (b - a));
+const fadeIO = (t, a, b, f = 0.4) => Math.min(seg(t, a, a + f), 1 - seg(t, b - f, b));
+
+// Subtítulos: frases con su tiempo (las 2 primeras siguen la voz palabra por palabra)
+const SUBS = [
+  [0.3, 2.9, "¿Todavía no tienes el regalo de Navidad?"],
+  [3.3, 5.7, "Tengo lociones Armaf originales,"],
+  [5.7, 8.8, "nuevas, aquí en Palín."],
+  [9.3, 12.0, "Perfumes de 100 ml"],
+  [12.0, 14.8, "Uno dulce y uno elegante"],
+  [15.3, 17.6, "Body sprays de 200 ml"],
+  [17.6, 19.8, "Fresco para él · Floral para ella"],
+  [20.3, 24.8, "Combo navideño: perfume + body spray"],
+  [25.3, 29.8, "Pagas al recibir. ¡Son pocas!"]
+];
+
+const B = [
+  {name:"Odyssey", sub:"Dulce", c:["#7a4a2a","#3f2213"], cap:"#e3b866", w:150, h:230, r:22, label:"ODYSSEY", lc:"#3f2213", lb:"#e3b866"},
+  {name:"Art Du' Parfum", sub:"Elegante", c:["#3a3f4a","#14171d"], cap:"#e3b866", w:145, h:260, r:8, label:"ART", lc:"#e3b866", lb:null},
+  {name:"Club De Nuit Intense", sub:"Fresco", c:["#2a2f38","#14171d"], cap:"#8d939e", w:115, h:300, r:50, label:"CLUB DE NUIT", lc:"#e3b866", lb:null, v:1},
+  {name:"Club De Nuit Woman", sub:"Floral", c:["#f4c7c9","#c98589"], cap:"#e8d6cf", w:115, h:300, r:50, label:"WOMAN", lc:"#5a1126", lb:null, v:1}
+];
+
+function rr(px, py, w, h, r) { x.beginPath(); x.roundRect(px, py, w, h, r); }
+function bottle(b, cx, base, s, a = 1) {
+  if (a <= 0) return;
+  x.save(); x.globalAlpha = a; x.translate(cx, base); x.scale(s, s);
+  x.fillStyle = "rgba(0,0,0,.28)"; x.beginPath(); x.ellipse(0, 4, b.w * .7, 12, 0, 0, 7); x.fill();
+  const g = x.createLinearGradient(-b.w / 2, 0, b.w / 2, 0); g.addColorStop(0, b.c[0]); g.addColorStop(1, b.c[1]);
+  x.fillStyle = g; rr(-b.w / 2, -b.h, b.w, b.h, b.r); x.fill();
+  x.fillStyle = "rgba(255,255,255,.2)"; rr(-b.w / 2 + 12, -b.h + 14, 16, b.h - 28, 8); x.fill();
+  const cw = b.v ? 70 : 76, ch = b.v ? 44 : 56;
+  const cg = x.createLinearGradient(-cw / 2, 0, cw / 2, 0); cg.addColorStop(0, "#fff3d0"); cg.addColorStop(1, b.cap);
+  x.fillStyle = cg; rr(-cw / 2, -b.h - ch + 6, cw, ch, 10); x.fill();
+  x.font = "700 22px 'DM Sans',sans-serif"; x.textAlign = "center"; x.textBaseline = "middle";
+  if (b.v) { x.save(); x.translate(0, -b.h / 2); x.rotate(-Math.PI / 2); x.fillStyle = b.lc; x.fillText(b.label, 0, 0); x.restore(); }
+  else { if (b.lb) { x.fillStyle = b.lb; rr(-b.w / 2 + 16, -b.h * .55, b.w - 32, 56, 6); x.fill(); } else { x.strokeStyle = b.lc; x.lineWidth = 3; rr(-b.w / 2 + 16, -b.h * .55, b.w - 32, 56, 4); x.stroke(); } x.fillStyle = b.lc; x.fillText(b.label, 0, -b.h * .55 + 29); }
+  x.restore();
+}
+function text(t, px, py, size, color, font = "Playfair Display", wt = 800, a = 1, align = "center") {
+  if (a <= 0) return; x.save(); x.globalAlpha = a; x.fillStyle = color; x.font = `${wt} ${size}px '${font}',serif`; x.textAlign = align; x.textBaseline = "middle"; x.fillText(t, px, py); x.restore();
+}
+function wrapSub(t, py, a) {
+  if (a <= 0) return;
+  x.save(); x.globalAlpha = a; x.font = "700 58px 'DM Sans',sans-serif"; x.textAlign = "center"; x.textBaseline = "middle";
+  const words = t.split(" "), lines = []; let l = "";
+  for (const w of words) { const tt = l ? l + " " + w : w; if (x.measureText(tt).width > 900) { lines.push(l); l = w; } else l = tt; }
+  lines.push(l);
+  const lh = 74, h = lines.length * lh + 36, wMax = Math.max(...lines.map(s => x.measureText(s).width)) + 70;
+  x.fillStyle = "rgba(25,6,12,.72)"; rr(W / 2 - wMax / 2, py - h / 2, wMax, h, 28); x.fill();
+  x.fillStyle = "#fff"; lines.forEach((s, i) => x.fillText(s, W / 2, py - h / 2 + 18 + lh / 2 + i * lh));
+  x.restore();
+}
+// Destellos de fondo fijos (deterministas)
+const SP = Array.from({length: 46}, (_, i) => ({px: (i * 397) % W, py: (i * 613) % H, r: 2 + (i % 4), ph: i * 1.7, z: .4 + (i % 5) * .15}));
+function sparkles(t, k = 1) { SP.forEach(s => { const a = (0.35 + 0.35 * Math.sin(t * 2 + s.ph)) * k; x.fillStyle = `rgba(227,184,102,${a})`; x.beginPath(); x.arc(s.px, (s.py - t * 18 * s.z + H) % H, s.r, 0, 7); x.fill(); }); }
+function bg(t, cam) {
+  const g = x.createRadialGradient(W / 2, H * .38, 80, W / 2, H * .45, H * .8); g.addColorStop(0, "#8a2340"); g.addColorStop(1, WINE);
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.save(); x.translate(W / 2, H / 2); x.scale(cam, cam); x.translate(-W / 2, -H / 2); sparkles(t); x.restore();
+}
+function shelf(y, a = 1) { x.save(); x.globalAlpha = a; x.fillStyle = "#3a0b19"; rr(70, y, W - 140, 30, 8); x.fill(); x.fillStyle = "rgba(0,0,0,.25)"; x.fillRect(90, y + 30, W - 180, 14); x.restore(); }
+function gift(cx, cy, s, a) {
+  if (a <= 0) return; x.save(); x.globalAlpha = a; x.translate(cx, cy); x.scale(s, s);
+  x.fillStyle = "#b8213a"; rr(-170, -110, 340, 240, 18); x.fill();
+  x.fillStyle = "#9c1a30"; rr(-190, -160, 380, 70, 14); x.fill();
+  x.fillStyle = GOLD; x.fillRect(-24, -160, 48, 290);
+  x.beginPath(); x.ellipse(-70, -185, 80, 40, -.4, 0, 7); x.ellipse(70, -185, 80, 40, .4, 0, 7); x.fill();
+  x.fillStyle = "#c99a45"; x.beginPath(); x.arc(0, -175, 26, 0, 7); x.fill();
+  x.restore();
+}
+function badge(t, txt, sub, cy, a) {
+  if (a <= 0) return; const s = .7 + .3 * ease(a);
+  x.save(); x.globalAlpha = a; x.translate(W / 2, cy); x.scale(s, s);
+  x.fillStyle = GOLD; rr(-300, -120, 600, 240, 40); x.fill();
+  text(txt, 0, -18, 150, "#2a0c15");
+  if (sub) text(sub, 0, 82, 40, "#5a1126", "DM Sans", 700);
+  x.restore();
+}
+function mist(cx, cy, t0, t) {
+  const p = (t - t0) / 1.4; if (p < 0 || p > 1) return;
+  for (let i = 0; i < 26; i++) { const ang = -0.6 + (i % 9) * .15, d = p * (120 + (i * 37) % 160); x.fillStyle = `rgba(255,245,230,${(1 - p) * .5})`; x.beginPath(); x.arc(cx + Math.cos(ang) * d, cy + Math.sin(ang) * d - p * 40, 6 + (i % 4) * 3, 0, 7); x.fill(); }
+}
+
+function draw(t) {
+  // cámara: zoom lento continuo
+  const cam = 1 + 0.04 * Math.sin(t * .35);
+  bg(t, cam);
+  x.save(); x.translate(W / 2, H / 2); x.scale(cam, cam); x.translate(-W / 2, -H / 2);
+
+  // Escena 1: regalo (0–3)
+  const a1 = fadeIO(t, 0, 3.2, .3);
+  gift(W / 2, 820, .6 + .5 * seg(t, 0, 1.2), a1);
+  text("Navidad 2026", W / 2, 360, 64, GOLD, "DM Sans", 700, a1);
+
+  // Escena 2: cuatro frascos entran (3–9)
+  const a2 = fadeIO(t, 3, 9.2, .35);
+  if (a2 > 0) {
+    shelf(1080, a2);
+    text("Lociones Armaf", W / 2, 330, 92, CREAM, "Playfair Display", 800, a2);
+    text("originales en Palín", W / 2, 440, 72, GOLD, "Playfair Display", 700, a2);
+    [180, 420, 660, 880].forEach((px, i) => { const k = seg(t, 3.6 + i * .5, 4.1 + i * .5); bottle(B[i], px, 1080 - (1 - k) * 220, 1.1, k * a2); });
+  }
+
+  // Escena 3: perfumes Q400 (9–15) — parallax: frascos frente, texto medio
+  const a3 = fadeIO(t, 9, 15.2, .35);
+  if (a3 > 0) {
+    const dx = (t - 9) * 8;
+    text("Perfumes · 100 ml", W / 2, 300, 76, CREAM, "Playfair Display", 800, a3);
+    bottle(B[0], 330 - dx, 1020, 1.75, a3); bottle(B[1], 760 + dx, 1020, 1.75, a3);
+    text("Dulce", 330 - dx, 1090, 46, GOLD, "DM Sans", 700, a3 * seg(t, 12, 12.6));
+    text("Elegante", 760 + dx, 1090, 46, GOLD, "DM Sans", 700, a3 * seg(t, 12.4, 13));
+    mist(420 - dx, 540, 9.6, t);
+    badge(t, "Q400", "cada uno", 1480, a3 * seg(t, 10.8, 11.4));
+  }
+
+  // Escena 4: body sprays Q140 (15–20)
+  const a4 = fadeIO(t, 15, 20.2, .35);
+  if (a4 > 0) {
+    const dx = (t - 15) * 8;
+    text("Body sprays · 200 ml", W / 2, 300, 72, CREAM, "Playfair Display", 800, a4);
+    bottle(B[2], 340 + dx, 1020, 1.6, a4); bottle(B[3], 740 - dx, 1020, 1.6, a4);
+    text("Para él", 340 + dx, 1090, 46, GOLD, "DM Sans", 700, a4 * seg(t, 17.6, 18.1));
+    text("Para ella", 740 - dx, 1090, 46, GOLD, "DM Sans", 700, a4 * seg(t, 17.9, 18.4));
+    mist(400 + dx, 470, 15.6, t);
+    badge(t, "Q140", "cada uno", 1480, a4 * seg(t, 16.3, 16.9));
+  }
+
+  // Escena 5: combo (20–25) — los dos frascos se juntan
+  const a5 = fadeIO(t, 20, 25.2, .35);
+  if (a5 > 0) {
+    const k = seg(t, 20.2, 21.1);
+    text("Combo navideño", W / 2, 300, 92, CREAM, "Playfair Display", 800, a5);
+    bottle(B[1], 300 + k * 110, 1020, 1.6, a5); bottle(B[3], 780 - k * 110, 1020, 1.6, a5);
+    x.save(); x.globalAlpha = a5 * seg(t, 21, 21.5); x.fillStyle = GOLD; x.beginPath(); x.ellipse(490, 470, 70, 34, -.4, 0, 7); x.ellipse(590, 470, 70, 34, .4, 0, 7); x.fill(); x.fillStyle = "#c99a45"; x.beginPath(); x.arc(540, 478, 22, 0, 7); x.fill(); x.restore();
+    badge(t, "Q520", "ahorras Q20", 1480, a5 * seg(t, 21.8, 22.4));
+  }
+
+  // Escena 6: cierre (25–30)
+  const a6 = seg(t, 25, 25.5);
+  if (a6 > 0) {
+    text("Pídelo por WhatsApp", W / 2, 420, 80, CREAM, "Playfair Display", 800, a6);
+    x.save(); x.globalAlpha = a6; const s = 1 + .03 * Math.sin(t * 5); x.translate(W / 2, 640); x.scale(s, s); x.fillStyle = "#1c8c4c"; rr(-400, -95, 800, 190, 95); x.fill(); x.restore();
+    text("3859 1197", W / 2, 646, 110, "#fff", "DM Sans", 700, a6);
+    text("Entrega en Palín", W / 2, 860, 60, GOLD, "DM Sans", 700, a6 * seg(t, 25.8, 26.3));
+    text("Pago contra entrega", W / 2, 950, 60, GOLD, "DM Sans", 700, a6 * seg(t, 26.2, 26.7));
+    text("Pocas unidades", W / 2, 1090, 72, "#fff", "Playfair Display", 800, a6 * seg(t, 26.8, 27.3));
+  }
+  x.restore();
+
+  // Subtítulos en zona segura (fuera del zoom, lejos del borde inferior)
+  for (const [a, b, s] of SUBS) if (t >= a && t < b) wrapSub(s, 1250, fadeIO(t, a, b, .2));
+  text("Vendedor independiente", W / 2, 150, 30, "rgba(248,236,220,.55)", "DM Sans", 500, 1);
+}
+window.renderAt = t => draw(t);
+window.DUR = DUR;
+
+// Reproductor con audio
+const AUD = [["assets/musica.mp3", 0, .28], ["assets/voz1.mp3", .3, 1], ["assets/voz2.mp3", 3.3, 1],
+  ["assets/destello.wav", .2, .7], ["assets/whoosh.wav", 3, .6], ["assets/vidrio.wav", 4.05, .6], ["assets/vidrio.wav", 4.55, .6], ["assets/vidrio.wav", 5.05, .6], ["assets/vidrio.wav", 5.55, .6],
+  ["assets/whoosh.wav", 9, .6], ["assets/spray.wav", 9.6, .8], ["assets/precio.wav", 10.9, .8],
+  ["assets/whoosh.wav", 15, .6], ["assets/spray.wav", 15.6, .8], ["assets/precio.wav", 16.4, .8],
+  ["assets/whoosh.wav", 20, .6], ["assets/vidrio.wav", 21.05, .7], ["assets/precio.wav", 21.9, .8],
+  ["assets/notif.wav", 25.4, .8], ["assets/destello.wav", 26.8, .6]];
+window.AUD = AUD;
+let start = 0, raf = 0, timers = [];
+document.fonts.ready.then(() => draw(0));
+document.getElementById("play").addEventListener("click", () => {
+  cancelAnimationFrame(raf); timers.forEach(clearTimeout); timers = [];
+  start = performance.now();
+  AUD.forEach(([src, at, vol]) => timers.push(setTimeout(() => { const a = new Audio(src); a.volume = vol; a.play().catch(() => {}); }, at * 1000)));
+  const loop = () => { const t = (performance.now() - start) / 1000; draw(Math.min(t, DUR)); if (t < DUR) raf = requestAnimationFrame(loop); };
+  loop();
+});
+}
+</script>
+</body>
+</html>
