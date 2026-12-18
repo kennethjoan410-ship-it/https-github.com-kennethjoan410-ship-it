@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lociones originales Palín</title>
-<meta name="claude:search" content="Catálogo de venta de lociones originales con precios en quetzales, entrega en Palín y pago contra entrega. Cada producto tiene un botón para pedirlo por WhatsApp. Diseño navideño en tono vino con frascos de perfume ilustrados. También funciona como tienda en línea o menú de productos.">
+<meta name="claude:search" content="Catálogo de venta de lociones originales con precios en quetzales, entrega en Palín y pago contra entrega. Cada producto tiene un botón para pedirlo por WhatsApp, y un asistente de chat responde preguntas frecuentes y pasa al cliente con el vendedor. Diseño navideño en tono vino con frascos de perfume ilustrados. También funciona como tienda en línea o menú de productos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -50,6 +50,22 @@ h2{font-size:clamp(28px,3.6vw,40px);margin-bottom:8px}
 .faq p{margin:8px 0 0;color:var(--soft)}
 footer{background:var(--wine);color:#e9d3bf;font-size:14px}
 #warn{display:none;background:#ffe9a8;color:#3b2a00;padding:10px 16px;text-align:center;font-size:14px}
+#fab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:9;min-height:56px;padding:0 22px;border-radius:99px;border:0;background:var(--gold);color:#2a0c15;font:700 16px "DM Sans",system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3);cursor:pointer}
+#bot{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:max(84px,env(safe-area-inset-bottom,0px));z-index:9;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 110px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.35);display:none;flex-direction:column;overflow:hidden}
+#bot.open{display:flex}
+#bot .top{background:var(--wine);color:#f8ecdc;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#bot .top b{font-family:"Playfair Display",Georgia,serif;font-size:19px}
+#bot .top button{background:none;border:0;color:#f8ecdc;font-size:26px;min-width:44px;min-height:44px;cursor:pointer}
+#log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:85%;padding:10px 12px;border-radius:14px;white-space:pre-wrap;font-size:15px}
+.m.b{background:light-dark(#f6ece4,#3a1621);align-self:flex-start}
+.m.u{background:var(--wine);color:#f8ecdc;align-self:flex-end}
+#chips{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;border-top:1px solid var(--line)}
+#chips button{flex:none;min-height:40px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 14px "DM Sans",system-ui,sans-serif;cursor:pointer}
+#ask{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+#q{flex:1;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:99px;padding:0 14px;background:var(--bg);color:var(--ink)}
+#ask button{min-height:44px;padding:0 16px;border-radius:99px;border:0;background:var(--wine);color:#fff;font-weight:700;cursor:pointer}
+#human{margin:0 12px 12px;min-height:44px}
 @media(max-width:760px){.hero,.combo .in{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -133,10 +149,18 @@ footer{background:var(--wine);color:#e9d3bf;font-size:14px}
 
 <footer class="band"><div class="in">Lociones Armaf originales · Entregas en Palín, Escuintla · Vendedor independiente, no afiliado a Armaf.</div></footer>
 
+<button id="fab" type="button" aria-controls="bot">¿Dudas? Pregúntame</button>
+<section id="bot" aria-label="Asistente de ventas">
+  <div class="top"><b>Asistente de lociones</b><button type="button" id="close" aria-label="Cerrar">×</button></div>
+  <div id="log" aria-live="polite"></div>
+  <div id="chips"></div>
+  <form id="ask"><input id="q" autocomplete="off" placeholder="Escribe tu pregunta" aria-label="Tu pregunta"><button>Enviar</button></form>
+  <a class="btn" id="human" href="#">Hablar con una persona</a>
+</section>
 <script>
 {
   // Pon aquí tu número con código de país, sin espacios ni +. Ejemplo: 50212345678
-  const TEL = "";
+  const TEL = "50238591197";
   const P = [
     {n:"Odyssey Dubai Chocolate", k:"Perfume EDP 100 ml · Hombre / unisex", p:400, s:"Solo 1 disponible", d:"Dulce y cremoso, con aroma a chocolate, pistacho y café. Llamativo y diferente, ideal para la noche y para regalar.", c:["#7a4a2a","#3f2213"], cap:"#e3b866", r:14},
     {n:"Art Du' Parfum", k:"Perfume EDP 100 ml · Hombre", p:400, s:"Solo 1 disponible", d:"Masculino, especiado y amaderado. Elegante para cenas, eventos o un regalo formal.", c:["#3a3f4a","#14171d"], cap:"#e3b866", r:6},
@@ -148,6 +172,44 @@ footer{background:var(--wine);color:#e9d3bf;font-size:14px}
   const base = TEL ? `https://wa.me/${TEL}` : "https://wa.me/";
   document.querySelectorAll("a.wa").forEach(a => { a.href = `${base}?text=${encodeURIComponent(a.dataset.msg)}`; });
   if (!TEL) document.getElementById("warn").style.display = "block";
+  // ---- Asistente: solo responde con datos confirmados; si no sabe, pasa con una persona ----
+  const log = document.getElementById("log"), bot = document.getElementById("bot"), q = document.getElementById("q"), human = document.getElementById("human");
+  const hist = [];
+  const R = [
+    {k:["original","falso","replica","réplica","clon","pirata","autentic"], a:"Sí, son originales de la marca Armaf, nuevos, comprados en una tienda formal de perfumería en Guatemala. Los perfumes de 100 ml vienen sellados de fábrica. Al recibir puedes revisar todo antes de pagar."},
+    {k:["chocolate","odyssey","dubai"], a:"Odyssey Dubai Chocolate: perfume EDP de 100 ml, Q400. Aroma dulce y cremoso a chocolate, pistacho y café. Solo queda 1."},
+    {k:["art du","art d","artdu"], a:"Art Du' Parfum: perfume EDP de 100 ml para hombre, Q400. Especiado y amaderado, elegante para eventos. Solo queda 1."},
+    {k:["woman","mujer","dama","novia","esposa","mama","mamá","hermana"], a:"Club De Nuit Woman: body spray de 200 ml para mujer, Q140. Floral y cítrico, suavemente dulce. Quedan 2."},
+    {k:["intense","club de nuit","hombre","caballero","novio","esposo","papa","papá","hermano"], a:"Para hombre tengo:\n• Club De Nuit Intense, body spray 200 ml, Q140. Fresco, cítrico y ahumado. Quedan 2.\n• Art Du' Parfum, perfume 100 ml, Q400.\n• Odyssey Dubai Chocolate, perfume 100 ml, Q400 (también unisex)."},
+    {k:["combo","regalo","navidad","promo","oferta","descuento"], a:"Combo navideño: 1 perfume de 100 ml + 1 body spray de 200 ml por Q520. Te ahorras Q20."},
+    {k:["precio","cuanto","cuánto","cuesta","vale","costo"], a:"Precios:\n• Perfumes EDP 100 ml: Q400\n• Body sprays 200 ml: Q140\n• Combo (1 perfume + 1 body spray): Q520"},
+    {k:["dura","fijacion","fijación","aguanta","rendimiento"], a:"Los perfumes de 100 ml son más concentrados y duran más. Los body sprays son más suaves, para el día a día. La duración cambia según la piel y el clima, por eso no prometo horas exactas."},
+    {k:["diferencia","edp","body spray","bodyspray"], a:"El perfume (EDP) viene en frasco de vidrio de 100 ml y es más intenso (Q400). El body spray trae 200 ml y es más ligero (Q140)."},
+    {k:["entrega","envio","envío","donde","dónde","palin","palín","domicilio","escuintla","llevan"], a:"Entrego en persona en Palín. Para otras zonas, el vendedor te confirma si puede llegar."},
+    {k:["pago","pagar","transfer","efectivo","tarjeta","deposito","depósito"], a:"Pagas al recibir, después de revisar el producto. Por ahora solo efectivo o transferencia bancaria."},
+    {k:["apart","reserv","separ"], a:"Sí se puede apartar. El vendedor te confirma cómo por WhatsApp. Toca \"Hablar con una persona\"."},
+    {k:["disponible","hay","queda","existencia","stock"], a:"Disponibles: 1 Odyssey Dubai Chocolate, 1 Art Du' Parfum, 2 Club De Nuit Intense y 2 Club De Nuit Woman. Pueden agotarse en cualquier momento."},
+    {k:["cambio","devol","garantia","garantía","reembolso"], a:"Como revisas el producto antes de pagar, cualquier detalle se resuelve en la entrega. Para un caso especial, habla con el vendedor."},
+    {k:["hola","buenas","buenos"], a:"¡Hola! ¿En qué te ayudo? Puedes preguntarme por precios, aromas, entrega o pago."},
+    {k:["gracias"], a:"¡Con gusto! Si ya sabes cuál quieres, toca \"Hablar con una persona\" para hacer tu pedido."}
+  ];
+  const wantsHuman = ["persona","humano","vendedor","asesor","hablar con","llamar","llamada","comprar","pedido","quiero"];
+  const norm = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  const say = (t, who) => { const d = document.createElement("div"); d.className = "m " + who; d.textContent = t; log.appendChild(d); log.scrollTop = log.scrollHeight; hist.push((who === "u" ? "Cliente: " : "Asistente: ") + t); upd(); };
+  const upd = () => { const qs = hist.filter(h => h.startsWith("Cliente: ")).slice(-4).map(h => "• " + h.slice(9)).join("\n"); human.href = `${base}?text=${encodeURIComponent("Hola, quiero hablar con una persona sobre las lociones." + (qs ? "\nMis preguntas:\n" + qs : ""))}`; };
+  const answer = t => {
+    const n = norm(t), hits = R.filter(r => r.k.some(k => n.includes(norm(k))));
+    if (hits.length) { hits.slice(0, 2).forEach(r => say(r.a, "b")); if (wantsHuman.some(w => n.includes(w))) say("Para hacer tu pedido, toca \"Hablar con una persona\" y te atiende el vendedor por WhatsApp.", "b"); return; }
+    if (wantsHuman.some(w => n.includes(w))) { say("Te paso con el vendedor. Toca \"Hablar con una persona\" y se abre WhatsApp con tus preguntas ya escritas.", "b"); human.focus(); return; }
+    say("No tengo una respuesta segura para eso y prefiero no inventarte nada. Toca \"Hablar con una persona\" y el vendedor te responde por WhatsApp.", "b");
+  };
+  document.getElementById("chips").innerHTML = ["¿Son originales?","Precios","¿Cuánto duran?","Entrega","Formas de pago","Combo"].map(c => `<button type="button">${c}</button>`).join("");
+  document.getElementById("chips").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { say(b.textContent, "u"); answer(b.textContent); } });
+  document.getElementById("ask").addEventListener("submit", e => { e.preventDefault(); const t = q.value.trim(); if (!t) return; q.value = ""; say(t, "u"); answer(t); });
+  const toggle = o => { bot.classList.toggle("open", o); if (o) q.focus(); };
+  document.getElementById("fab").addEventListener("click", () => toggle(!bot.classList.contains("open")));
+  document.getElementById("close").addEventListener("click", () => toggle(false));
+  say("¡Hola! Soy el asistente de lociones. Te respondo sobre precios, aromas, entrega y pago. Si prefieres, te paso con el vendedor.", "b");
 }
 </script>
 </body>
