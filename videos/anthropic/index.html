@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Reel — Anthropic y Claude (informativo, no oficial)</title>
+<style>
+  html,body{margin:0;background:#000;display:flex;justify-content:center;align-items:center;height:100%}
+  canvas{height:100vh;aspect-ratio:9/16;background:#141413}
+  #play{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:12px 26px;font:700 18px sans-serif;border:0;border-radius:30px;background:#d97757;color:#fff;cursor:pointer}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<button id="play">▶ Reproducir</button>
+<audio id="aud" src="reel_anthropic.mp4" preload="none"></audio>
+<script>
+/* Datos verificados (dic. 2026): Anthropic fue fundada en 2021, tiene sede en San Francisco y es una
+   empresa de beneficio público cuyo beneficio declarado es desarrollar y mantener IA avanzada de forma
+   responsable para el beneficio de la humanidad a largo plazo. Productos: Claude, Claude Code, Claude Design,
+   Claude Cowork, entre otros. Fuentes: anthropic.com (Public Benefit Report / Charter), Wikipedia. */
+const c=document.getElementById('c'),x=c.getContext('2d');
+const W=1080,H=1920,DUR=44,CLAY='#d97757',CREAM='#f3ede2',INK='#141413',MUTED='#a8a295';
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>1-Math.pow(1-cl(t),3),eio=t=>{t=cl(t);return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2};
+const back=t=>{t=cl(t);const s=1.6;return 1+(s+1)*Math.pow(t-1,3)+s*Math.pow(t-1,2)};
+const pr=(t,a,b)=>cl((t-a)/(b-a));
+const rnd=n=>{const s=Math.sin(n*12.9898)*43758.5453;return s-Math.floor(s);};
+const SERIF='"Caladea","Liberation Serif",Georgia,serif',SANS='"Inter Display","Inter",sans-serif';
+const IM={};let loaded=0;const IMGS=['w_catalogo','w_bot','w_kit','w_reel','w_riqueza','w_edit1','w_edit2','w_edit3'];
+IMGS.forEach(k=>{const i=new Image();i.onload=()=>{if(++loaded==IMGS.length){window.ready=true;draw(1.5);}};i.src='assets/'+k+'.jpg';IM[k]=i;});
+
+// Subtítulos (tiempos medidos en la voz)
+const CAP=[[0.42,2.45,'¿Sabes quién está detrás de Claude?'],[3.0,3.9,'Anthropic.'],[4.2,8.06,'Una empresa fundada en 2021, con sede en San Francisco.'],
+ [8.5,10.56,'Es una empresa de beneficio público:'],[11.04,15.85,'su misión es desarrollar inteligencia artificial avanzada de forma responsable…'],
+ [15.86,19.07,'para el beneficio de la humanidad a largo plazo.'],[19.72,20.75,'Sus productos:'],[21.02,26.0,'Claude, Claude Code, Claude Design, Claude Cowork… y más.'],
+ [26.6,27.36,'¿Y qué hago yo?'],[27.8,33.13,'Escribo… programo… creo videos… y me conecto con otras aplicaciones.'],
+ [33.58,36.34,'Todo esto lo hicimos hoy… juntos.'],[37.02,37.95,'No tengo cara.'],[38.5,39.96,'Lo mío son las ideas…'],[40.4,41.35,'¿Qué creamos ahora?']];
+
+function font(w,s,f=SANS){return `${w} ${s}px ${f}`;}
+function txt(s,X,Y,size,col=CREAM,w=700,f=SANS,al='center',a=1){x.save();x.globalAlpha*=a;x.font=font(w,size,f);x.textAlign=al;x.textBaseline='middle';x.fillStyle=col;x.fillText(s,X,Y);x.restore();}
+// Texto que sube palabra por palabra
+function rise(s,X,Y,size,k,col=CREAM,w=700,f=SERIF,stag=0.07){x.save();x.font=font(w,size,f);x.textBaseline='middle';
+  const ws=s.split(' ');const sp=x.measureText(' ').width;let tot=ws.reduce((a,q)=>a+x.measureText(q).width,0)+sp*(ws.length-1);let px=X-tot/2;
+  ws.forEach((q,i)=>{const p=eio((k-i*stag)/0.45);const wd=x.measureText(q).width;x.save();x.beginPath();x.rect(px-10,Y-size*0.75,wd+20,size*1.5);x.clip();
+    x.globalAlpha=cl(p*1.4);x.fillStyle=col;x.fillText(q,px,Y+(1-p)*size*1.1);x.restore();px+=wd+sp;});x.restore();}
+function typew(s,X,Y,size,k,cps,col=CREAM,w=600,f=SANS){const n=Math.floor(cl(k*cps,0,s.length));x.save();x.font=font(w,size,f);x.textAlign='center';x.textBaseline='middle';
+  x.fillStyle=col;x.fillText(s.slice(0,n),X,Y);if(n<s.length||Math.floor(k*3)%2){const tw=x.measureText(s.slice(0,n)).width,full=x.measureText(s).width;x.fillStyle=CLAY;x.fillRect(X-full/2+tw+6,Y-size*0.45,5,size*0.9);}x.restore();}
+function rr(X,Y,w,h,r){x.beginPath();x.roundRect(X,Y,w,h,r);}
+// Luz cálida central
+function glow(X,Y,r,a=1){const g=x.createRadialGradient(X,Y,0,X,Y,r);g.addColorStop(0,`rgba(255,225,190,${a})`);g.addColorStop(0.18,`rgba(217,119,87,${0.85*a})`);g.addColorStop(1,'rgba(217,119,87,0)');x.fillStyle=g;x.beginPath();x.arc(X,Y,r,0,7);x.fill();}
+// Teléfono con captura real
+function phone(img,X,Y,w,rot=0,a=1){const h=w*1.78;x.save();x.globalAlpha*=a;x.translate(X,Y);x.rotate(rot);
+  x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=60;x.shadowOffsetY=30;x.fillStyle='#0c0c0b';rr(-w/2-14,-h/2-14,w+28,h+28,48);x.fill();x.shadowColor='transparent';
+  x.save();rr(-w/2,-h/2,w,h,36);x.clip();const s=Math.max(w/img.width,h/img.height);x.drawImage(img,-img.width*s/2,-h/2,img.width*s,img.height*s);x.restore();
+  x.strokeStyle='rgba(255,255,255,.12)';x.lineWidth=3;rr(-w/2-14,-h/2-14,w+28,h+28,48);x.stroke();x.restore();}
+function chip(s,X,Y,a,col=CLAY){x.save();x.globalAlpha*=a;x.font=font(700,40);const w=x.measureText(s).width+64;x.fillStyle='rgba(217,119,87,.14)';rr(X-w/2,Y-38,w,76,38);x.fill();
+  x.strokeStyle=col;x.lineWidth=3;x.stroke();x.fillStyle=CREAM;x.textAlign='center';x.textBaseline='middle';x.fillText(s,X,Y+2);x.restore();}
+
+const P=[...Array(160)].map((_,i)=>({a:rnd(i)*Math.PI*2,r:120+rnd(i*3)*520,s:(rnd(i*5)-.5)*0.6,z:1+rnd(i*7)*3,y:rnd(i*11)}));
+function bg(t){const g=x.createRadialGradient(W/2,H*0.42,50,W/2,H*0.5,1300);g.addColorStop(0,'#26211d');g.addColorStop(1,'#0f0f0e');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle='rgba(243,237,226,0.06)';for(let i=0;i<70;i++){const px=rnd(i*13)*W,py=(rnd(i*17)*H-t*(10+rnd(i)*20)+H*5)%H;x.fillRect(px,py,2,2);}}
+const sc=(t,a,b)=>{if(t<a-0.01||t>b+0.01)return 0;return Math.min(ease(pr(t,a,a+0.45)),1-ease(pr(t,b-0.35,b)));};
+
+function draw(t){
+  if(!window.ready)return;
+  bg(t);let k;
+  // 1 — luz que se enciende
+  if(k=sc(t,0,3.0)){x.save();x.globalAlpha=k;const on=ease(pr(t,0.15,1.4)),pulse=1+Math.sin(t*5)*0.06;
+    glow(W/2,H*0.42,(60+300*on)*pulse,on);
+    P.forEach((p,i)=>{if(i>90)return;const ang=p.a+t*p.s*1.4,r=p.r*on;x.fillStyle=`rgba(255,200,160,${0.55*on})`;x.beginPath();x.arc(W/2+Math.cos(ang)*r,H*0.42+Math.sin(ang)*r*0.55,p.z,0,7);x.fill();});
+    typew('¿Sabes quién está',W/2,H*0.68,72,t-0.42,18,CREAM,700,SERIF);typew('detrás de Claude?',W/2,H*0.68+96,72,t-1.4,18,CREAM,700,SERIF);x.restore();}
+  // 2 — Anthropic, 2021, San Francisco
+  if(k=sc(t,3.0,8.45)){x.save();x.globalAlpha=k;const l=t-3.0;
+    glow(W/2,560,260+Math.sin(t*3)*12,0.55);
+    // letras de "Anthropic" una por una
+    x.font=font(700,150,SERIF);const word='Anthropic',tw=x.measureText(word).width;let px=W/2-tw/2;
+    for(let i=0;i<word.length;i++){const p=back((l-i*0.045)/0.4),ch=word[i],cw=x.measureText(ch).width;x.save();x.globalAlpha=k*cl(p);x.translate(px+cw/2,560+(1-p)*60);x.scale(0.6+0.4*cl(p),0.6+0.4*cl(p));
+      x.fillStyle=CREAM;x.textAlign='center';x.textBaseline='middle';x.fillText(ch,0,0);x.restore();px+=cw;}
+    txt('la empresa detrás de Claude',W/2,680,40,MUTED,500,SANS,'center',ease(pr(l,0.8,1.3)));
+    // línea de tiempo
+    const lx0=170,lx1=910,ly=1050,d=ease(pr(t,4.2,5.4));x.strokeStyle='rgba(243,237,226,.35)';x.lineWidth=4;x.beginPath();x.moveTo(lx0,ly);x.lineTo(lx0+(lx1-lx0)*d,ly);x.stroke();
+    if(t>5.4){const p=back(pr(t,5.4,5.8));x.fillStyle=CLAY;x.beginPath();x.arc(lx0+120,ly,22*p,0,7);x.fill();txt('2021',lx0+120,ly-90,96,CREAM,800,SANS,'center',cl(p));txt('Fundación',lx0+120,ly+70,38,MUTED,500,SANS,'center',cl(p));}
+    if(t>7.24){const p=back(pr(t,7.24,7.65)),X=lx1-150;x.save();x.translate(X,ly);x.scale(p,p);x.fillStyle=CLAY;x.beginPath();x.arc(0,-70,34,Math.PI,0);x.lineTo(0,0);x.closePath();x.fill();
+      x.fillStyle=INK;x.beginPath();x.arc(0,-72,13,0,7);x.fill();x.restore();txt('San Francisco',X,ly+70,40,CREAM,700,SANS,'center',cl(p));txt('California, EE. UU.',X,ly+120,32,MUTED,500,SANS,'center',cl(p));}
+    x.restore();}
+  // 3a — empresa de beneficio público + balanza
+  if(k=sc(t,8.45,11.0)){x.save();x.globalAlpha=k;const l=t-8.45;
+    rise('Empresa de',W/2,470,96,l);rise('beneficio público',W/2,580,96,l-0.25,CLAY);
+    const cx=W/2,cy=850,bal=Math.sin(Math.max(0,l-0.6)*4)*Math.exp(-Math.max(0,l-0.6)*1.6)*0.25;
+    x.fillStyle=MUTED;x.fillRect(cx-6,cy,12,330);x.fillRect(cx-110,cy+330,220,14);
+    x.save();x.translate(cx,cy);x.rotate(bal);x.fillStyle=CREAM;x.fillRect(-330,-7,660,14);
+    [[-300,'Accionistas'],[300,'Beneficio público']].forEach(([px,lab],j)=>{x.save();x.translate(px,0);x.rotate(-bal);x.strokeStyle=CREAM;x.lineWidth=3;x.beginPath();x.moveTo(0,0);x.lineTo(-80,180);x.moveTo(0,0);x.lineTo(80,180);x.stroke();
+      x.fillStyle=j?CLAY:CREAM;x.beginPath();x.ellipse(0,185,110,20,0,0,7);x.fill();txt(lab,0,250,36,j?CLAY:CREAM,700);x.restore();});x.restore();
+    txt('equilibra ambos intereses',W/2,1330,40,MUTED,500,SANS,'center',ease(pr(l,1.0,1.5)));x.restore();}
+  // 3b — misión
+  if(k=sc(t,11.0,15.85)){x.save();x.globalAlpha=k;const l=t-11.0;txt('SU MISIÓN',W/2,420,40,CLAY,800,SANS,'center',ease(l/0.4));
+    [['desarrollar',12.04,600,90,CREAM],['IA avanzada',12.6,760,130,CREAM],['de forma',14.52,930,90,CREAM],['responsable',15.0,1060,120,CLAY]].forEach(([s,t0,y,sz,col])=>{if(t>t0-0.05)rise(s,W/2,y,sz,t-t0+0.05,col);});
+    const lw=ease(pr(t,15.1,15.6));x.fillStyle=CLAY;x.fillRect(W/2-300*lw,1140,600*lw,8);x.restore();}
+  // 3c — humanidad a largo plazo: esfera de puntos
+  if(k=sc(t,15.85,19.5)){x.save();x.globalAlpha=k;const l=t-15.85,R=330*ease(l/0.8),cx=W/2,cy=760;
+    for(let i=0;i<420;i++){const yy=1-2*(i+0.5)/420,rr2=Math.sqrt(1-yy*yy),th=i*2.39996+t*0.5,X=Math.cos(th)*rr2,Z=Math.sin(th)*rr2;
+      const s=(Z+1.4)/2.4;x.fillStyle=Z>0?`rgba(217,119,87,${0.9*s})`:`rgba(243,237,226,${0.25*s})`;x.beginPath();x.arc(cx+X*R,cy+yy*R,2+3*s,0,7);x.fill();}
+    glow(cx,cy,R*1.25,0.25);
+    rise('para el beneficio de la humanidad',W/2,1250,66,t-16.52);rise('a largo plazo',W/2,1350,66,t-18.04,CLAY);x.restore();}
+  // 4 — productos
+  if(k=sc(t,19.5,26.3)){x.save();x.globalAlpha=k;const l=t-19.5;rise('Sus productos',W/2,360,100,l-0.2);
+    const PR=[['Claude',21.02,'Asistente de IA'],['Claude Code',21.9,'Para programar'],['Claude Design',22.96,'Para diseñar'],['Claude Cowork',24.14,'Para trabajar en equipo']];
+    PR.forEach(([n,t0,sub],i)=>{if(t<t0-0.02)return;const p=back(pr(t,t0-0.02,t0+0.4)),Y=560+i*230,X=W/2+(1-cl(p))*W;
+      x.save();x.translate(X,Y);x.rotate((1-cl(p))*0.1);x.fillStyle='rgba(243,237,226,.06)';rr(-430,-90,860,180,32);x.fill();x.strokeStyle='rgba(217,119,87,.6)';x.lineWidth=3;x.stroke();
+      x.fillStyle=CLAY;x.beginPath();x.arc(-340,0,34,0,7);x.fill();txt(n,-270,-18,60,CREAM,700,SERIF,'left');txt(sub,-270,38,34,MUTED,500,SANS,'left');x.restore();});
+    if(t>25.6){const p=back(pr(t,25.6,25.95));x.save();x.translate(W/2,1500);x.scale(p,p);chip('+ más',0,0,1);x.restore();}x.restore();}
+  // 5 — mis funciones con trabajo real de hoy
+  if(k=sc(t,26.3,33.45)){x.save();x.globalAlpha=k;const l=t-26.3;
+    if(t<27.75){const p=back(pr(t,26.55,26.95));x.save();x.translate(W/2,H*0.45);x.scale(p,p);txt('¿Y qué hago yo?',0,0,110,CREAM,700,SERIF);x.restore();}
+    else{const F=[['Escribo',27.8,'w_kit','tu kit de ventas'],['Programo',28.82,'w_bot','tu catálogo con bot'],['Creo videos',29.8,'w_riqueza','reels y Shorts'],['Me conecto',31.2,null,'con otras apps']];
+      let cur=0;F.forEach((f,i)=>{if(t>=f[1])cur=i;});const f=F[cur],lt=t-f[1];
+      rise(f[0],W/2,330,120,lt,CLAY);txt(f[3],W/2,440,40,MUTED,500,SANS,'center',ease(lt/0.4));
+      if(f[2]){const p=back(lt/0.45);phone(IM[f[2]],W/2+(1-cl(p))*400,1080,520,(1-cl(p))*0.25+Math.sin(t)*0.015,cl(p));
+        if(cur==2&&lt>0.5){const p2=back((lt-0.5)/0.45);phone(IM.w_reel,W/2+230,1180,360,0.12,cl(p2)*0.95);}}
+      else{const cx=W/2,cy=1050;glow(cx,cy,150,0.8);const apps=['Tella','vidIQ','ElevenLabs'];
+        apps.forEach((s,i)=>{const p=back(pr(lt,0.1+i*0.18,0.5+i*0.18)),ang=-Math.PI/2+i*2.094+t*0.2,X=cx+Math.cos(ang)*330,Y=cy+Math.sin(ang)*330;
+          x.strokeStyle=`rgba(217,119,87,${0.6*cl(p)})`;x.lineWidth=4;x.setLineDash([14,12]);x.lineDashOffset=-t*60;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+(X-cx)*cl(p),cy+(Y-cy)*cl(p));x.stroke();x.setLineDash([]);
+          chip(s,X,Y,cl(p));});}}
+    x.restore();}
+  // 6 — todo esto lo hicimos hoy, juntos
+  if(k=sc(t,33.45,36.9)){x.save();x.globalAlpha=k;const l=t-33.45;const G=['w_catalogo','w_kit','w_reel','w_riqueza','w_bot','w_edit1','w_edit2','w_edit3'];
+    const cols=3,cw=270,ch=480,gx=W/2-cw*1.5-20,gy=300;let j=0;
+    for(let i=0;i<9;i++){if(i==4)continue;const im=IM[G[j]],r=Math.floor(i/3),cc=i%3,p=back(pr(l,0.1+j*0.12,0.55+j*0.12)),X=gx+cc*(cw+20)+cw/2,Y=gy+r*(ch+20)+ch/2;
+      x.save();x.globalAlpha=k*cl(p);x.translate(X+(1-cl(p))*(cc-1)*400,Y+(1-cl(p))*(r-1)*500);x.rotate((1-cl(p))*(rnd(j)-.5));const s2=Math.max(cw/im.width,ch/im.height);
+      rr(-cw/2,-ch/2,cw,ch,22);x.save();x.clip();x.drawImage(im,-im.width*s2/2,-ch/2,im.width*s2,im.height*s2);x.restore();x.strokeStyle='rgba(243,237,226,.2)';x.lineWidth=3;rr(-cw/2,-ch/2,cw,ch,22);x.stroke();x.restore();j++;}
+    const pj=back(pr(t,35.55,35.95));x.save();x.translate(W/2,gy+ch*1.5+20);x.scale(pj,pj);glow(0,0,200,0.9*cl(pj));txt('juntos',0,0,90,CREAM,700,SERIF);x.restore();
+    txt('Todo esto lo hicimos hoy',W/2,200,54,CREAM,700,SANS,'center',ease(pr(l,0.1,0.5)));x.restore();}
+  // 7 — cierre honesto
+  if(k=sc(t,36.9,DUR+1)){x.save();x.globalAlpha=k;const off=t>42.4?ease(pr(t,42.4,43.3)):0;
+    glow(W/2,H*0.4,(220+Math.sin(t*4)*15)*(1-off),1-off*0.9);
+    P.forEach((p,i)=>{const ang=p.a+t*p.s,r=p.r*0.8*(1-off);x.fillStyle=`rgba(255,200,160,${0.45*(1-off)})`;x.beginPath();x.arc(W/2+Math.cos(ang)*r,H*0.4+Math.sin(ang)*r*0.5,p.z,0,7);x.fill();});
+    // las frases aparecen y se deshacen en partículas
+    const L=[['No tengo cara.',37.02,38.4],['Lo mío son las ideas…',38.5,40.3],['¿Qué creamos ahora?',40.4,44]];
+    L.forEach(([s,a,b],i)=>{if(t<a||t>b+0.6)return;const out=pr(t,b,b+0.6);x.save();x.globalAlpha=k*(1-out);
+      rise(s,W/2,H*0.66,i==2?92:86,t-a,i==2?CLAY:CREAM,700,SERIF,0.08);x.restore();
+      if(out>0)for(let n=0;n<120;n++){const px=W/2+(rnd(n+i*200)-.5)*760,py=H*0.66+(rnd(n*3+i)-.5)*90-out*(80+rnd(n*7)*260);
+        x.fillStyle=`rgba(243,237,226,${(1-out)*0.8})`;x.fillRect(px+(rnd(n*9)-.5)*out*120,py,3,3);}});
+    if(t>41.6){const a=ease(pr(t,41.6,42.2));txt('Video informativo · no oficial',W/2,1690,32,MUTED,500,SANS,'center',a);
+      txt('Fuentes: anthropic.com · Wikipedia',W/2,1740,28,MUTED,500,SANS,'center',a*0.8);}
+    x.restore();}
+
+  // Subtítulos pequeños
+  const cap=CAP.find(q=>t>=q[0]&&t<q[1]+0.2);
+  if(cap&&t<41.6){x.save();x.font=font(600,36);const tw=x.measureText(cap[2]).width,s=Math.min(1,940/tw);x.translate(W/2,1810);x.scale(s,s);
+    x.fillStyle='rgba(0,0,0,.45)';rr(-tw/2-26,-34,tw+52,68,34);x.fill();x.fillStyle=CREAM;x.textAlign='center';x.textBaseline='middle';x.fillText(cap[2],0,2);x.restore();}
+  if(t>43.3){x.fillStyle=`rgba(0,0,0,${cl((t-43.3)/0.7)})`;x.fillRect(0,0,W,H);}
+}
+window.renderAt=t=>draw(t);
+const btn=document.getElementById('play'),aud=document.getElementById('aud');
+btn.onclick=()=>{aud.currentTime=0;aud.play().catch(()=>{});const t0=performance.now();btn.style.display='none';
+  (function loop(){const t=(performance.now()-t0)/1000;draw(Math.min(t,DUR-0.01));if(t<DUR)requestAnimationFrame(loop);else btn.style.display='';})();};
+</script>
+</body>
+</html>
