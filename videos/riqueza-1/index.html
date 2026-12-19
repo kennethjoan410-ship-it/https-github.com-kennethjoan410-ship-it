@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>El 1% vs el resto — Short</title>
+<style>
+  html,body{margin:0;background:#000;display:flex;justify-content:center;align-items:center;height:100%}
+  canvas{height:100vh;aspect-ratio:9/16;background:#0b1020}
+  #play{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:12px 26px;font:700 18px sans-serif;border:0;border-radius:30px;background:#f5c542;cursor:pointer}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<button id="play">▶ Reproducir</button>
+<audio id="aud" src="riqueza_1.mp4" preload="none"></audio>
+<script>
+/* Datos: World Inequality Report 2026 (World Inequality Lab).
+   1% más rico ≈ 37% de la riqueza mundial; 50% más pobre ≈ 2%;
+   10% más rico ≈ 75%; riqueza de multimillonarios ≈ +8%/año desde los 90,
+   casi el doble de rápido que la de la mitad más pobre. */
+const c=document.getElementById('c'),x=c.getContext('2d');
+const W=1080,H=1920,DUR=48;
+const GOLD='#f5c542',RED='#ff5a5f',BLUE='#4da3ff',GREY='#3a4466',WHITE='#f4f6ff';
+const F=(w,s)=>`${w} ${s}px "DejaVu Sans","Liberation Sans",Arial,sans-serif`;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const ease=t=>1-Math.pow(1-cl(t),3);
+const back=t=>{t=cl(t);const s=1.7;return 1+(s+1)*Math.pow(t-1,3)+s*Math.pow(t-1,2)};
+const prog=(t,a,b)=>cl((t-a)/(b-a));
+
+// Escenas: [inicio, fin]
+const SC=[[0,4.85],[4.85,11.4],[11.4,19.1],[19.1,26.25],[26.25,31.45],[31.45,42.2],[42.2,48]];
+
+// Frases habladas con su tiempo real (medido en la pista de voz)
+const PH=[
+ [0.43,2.91,'Si el dinero del mundo fuera un pastel…'],
+ [3.30,4.39,'¿cuánto te toca a ti?'],
+ [4.96,7.28,'El 1% más rico del planeta'],
+ [7.57,10.91,'tiene el *37%* de toda la riqueza.'],
+ [11.53,13.63,'La mitad más pobre de la humanidad,'],
+ [14.11,16.04,'miles de millones de personas,'],
+ [16.54,18.63,'tiene apenas el *2%*.'],
+ [19.20,19.99,'O sea…'],
+ [20.33,25.69,'el 1% tiene más de *18 veces* lo que tiene toda esa mitad junta.'],
+ [26.40,30.88,'Y el 10% más rico se queda con *tres cuartas partes* de todo.'],
+ [31.60,32.52,'Lo más fuerte:'],
+ [32.92,38.25,'la riqueza de los multimillonarios ha crecido como un *8% al año* desde los noventa…'],
+ [38.73,41.84,'casi el *DOBLE* de rápido que la de la mitad más pobre.'],
+ [42.38,44.20,'¿Tú crees que esto se puede cambiar?'],
+ [44.72,46.12,'Te leo en los comentarios.'],
+];
+// Partir frases en trozos de ~4 palabras, repartidos por longitud
+const SUBS=[];
+PH.forEach(([a,b,t])=>{
+  const w=t.split(' ');const ch=[];
+  for(let i=0;i<w.length;){let n=w.length-i<=5?w.length-i:4;ch.push(w.slice(i,i+n).join(' '));i+=n;}
+  const tot=ch.reduce((s,q)=>s+q.length,0);let s=a;
+  ch.forEach(q=>{const d=(b-a)*q.length/tot;SUBS.push([s,s+d+0.15,q]);s+=d;});
+});
+
+// Partículas de fondo
+const P=[...Array(70)].map((_,i)=>({x:(i*397)%W,y:(i*733)%H,r:1+(i%4),v:8+(i%7)*3}));
+
+function bg(t){
+  const g=x.createRadialGradient(W/2,700,100,W/2,800,1300);
+  g.addColorStop(0,'#1a2346');g.addColorStop(1,'#070a16');
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle='rgba(245,197,66,0.12)';
+  P.forEach(p=>{const y=(p.y-t*p.v+H*10)%H;x.beginPath();x.arc(p.x,y,p.r,0,7);x.fill();});
+}
+function text(s,X,Y,size,col=WHITE,w='bold',al='center'){
+  x.font=F(w,size);x.textAlign=al;x.textBaseline='middle';x.fillStyle=col;x.fillText(s,X,Y);
+}
+function scene(t,i){const[a,b]=SC[i];if(t<a-0.01||t>b+0.01)return null;
+  const inn=ease(prog(t,a,a+0.4)),out=1-ease(prog(t,b-0.3,b));return{l:t-a,k:Math.min(inn,out),inn,out};}
+function wrap(k,fn,dy=60){x.save();x.globalAlpha=cl(k);x.translate(0,(1-k)*dy);fn();x.restore();}
+
+// Persona (icono)
+function person(px,py,s,col){
+  x.fillStyle=col;x.beginPath();x.arc(px,py-s*0.55,s*0.28,0,7);x.fill();
+  x.beginPath();x.moveTo(px-s*0.42,py+s*0.5);x.quadraticCurveTo(px-s*0.42,py-s*0.18,px,py-s*0.18);
+  x.quadraticCurveTo(px+s*0.42,py-s*0.18,px+s*0.42,py+s*0.5);x.closePath();x.fill();
+}
+// Pila de monedas
+function coins(px,py,n,col=GOLD){
+  for(let i=0;i<n;i++){const y=py-i*14;
+    x.fillStyle='#b8891c';x.beginPath();x.ellipse(px,y+5,46,15,0,0,7);x.fill();
+    x.fillStyle=col;x.beginPath();x.ellipse(px,y,46,15,0,0,7);x.fill();
+    x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=2;x.stroke();}
+}
+// Pastel (gráfico circular)
+function pie(cx,cy,r,parts,rot=0){
+  let a0=-Math.PI/2+rot;
+  parts.forEach(p=>{const a1=a0+p.v*Math.PI*2,m=(a0+a1)/2,o=p.off||0;
+    x.save();x.translate(Math.cos(m)*o,Math.sin(m)*o);
+    x.fillStyle=p.c;x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,r,a0,a1);x.closePath();x.fill();
+    x.strokeStyle='#0b1020';x.lineWidth=6;x.stroke();x.restore();a0=a1;});
+}
+
+function draw(t){
+  bg(t);
+  // Etiqueta superior
+  x.save();x.globalAlpha=0.9;x.fillStyle='rgba(245,197,66,.15)';
+  x.beginPath();x.roundRect(W/2-230,140,460,74,37);x.fill();
+  text('EL 1% vs EL RESTO',W/2,178,38,GOLD);x.restore();
+
+  let s;
+  // 1 — ¿Cuánto te toca?
+  if(s=scene(t,0)){const{l,k}=s;wrap(k,()=>{
+    const sc=back(prog(l,0.1,0.9));x.save();x.translate(W/2,720);x.scale(sc,sc);x.rotate((1-sc)*-1.2);
+    const parts=[...Array(8)].map((_,i)=>({v:1/8,c:i%2?'#e9b949':'#f5c542'}));
+    pie(0,0,330,parts);x.restore();
+    const p=0.5+0.5*Math.sin(l*6);
+    text('?',W/2,730,260+p*20,'#0b1020');
+    if(l>3.3){const q=back(prog(l,3.3,3.7));x.save();x.translate(W/2,1170);x.scale(q,q);
+      x.fillStyle=WHITE;x.beginPath();x.roundRect(-210,-55,420,110,55);x.fill();
+      text('¿Y TÚ?',0,2,64,'#0b1020');x.restore();}
+  });}
+  // 2 — 37%
+  if(s=scene(t,1)){const{l,k}=s;wrap(k,()=>{
+    const cut=ease(prog(l,2.75,3.4)),n=Math.round(37*ease(prog(l,2.75,3.75)));
+    pie(W/2,720,330,[{v:.37,c:GOLD,off:cut*60},{v:.63,c:GREY}]);
+    x.save();x.globalAlpha=cl(l*2);text('1%',W/2+205,560,54,'#0b1020');x.restore();
+    text('99%',W/2-150,830,58,'#cfd6f5');
+    if(l>2.75){const q=back(prog(l,2.75,3.2));x.save();x.translate(W/2,1170);x.scale(q,q);
+      text(n+'%',0,0,150,GOLD);x.restore();
+      text('de toda la riqueza del mundo',W/2,1265,40,'#cfd6f5','normal');}
+    else text('El 1% más rico',W/2,1170,70,WHITE);
+  });}
+  // 3 — la mitad más pobre: 2%
+  if(s=scene(t,2)){const{l,k}=s;wrap(k,()=>{
+    const lit=prog(l,2.7,3.9);
+    for(let i=0;i<100;i++){const r=Math.floor(i/10),col=i%10,px=W/2-405+col*90,py=440+r*72;
+      const isPoor=r>=5,on=isPoor&&lit*50>(i-50);
+      const a=ease(prog(l,0.05+i*0.008,0.45+i*0.008));
+      x.save();x.globalAlpha=a;person(px,py,44,on?BLUE:'#59648c');x.restore();}
+    if(l>2.7){x.save();x.globalAlpha=ease(prog(l,2.7,3.1));
+      x.strokeStyle=BLUE;x.lineWidth=4;x.setLineDash([12,10]);
+      x.strokeRect(W/2-450,760,900,355);x.setLineDash([]);
+      text('50% de la humanidad',W/2,1150,40,BLUE);x.restore();}
+    // Barra de su riqueza
+    if(l>5.1){const q=ease(prog(l,5.1,5.8));
+      x.fillStyle='#232b4d';x.beginPath();x.roundRect(90,1215,900,60,30);x.fill();
+      x.fillStyle=RED;x.beginPath();x.roundRect(90,1215,Math.max(24,900*0.02*q*1.0+18*q),60,30);x.fill();
+      text('se queda con solo el',W/2-60,1320,36,'#cfd6f5','normal');
+      text('2%',W/2+230,1320,62,RED);}
+  });}
+  // 4 — 18 veces (balanza)
+  if(s=scene(t,3)){const{l,k}=s;wrap(k,()=>{
+    const tip=ease(prog(l,1.0,1.8))*0.28,cx=W/2,cy=520;
+    x.fillStyle='#8a93b8';x.fillRect(cx-10,cy,20,560);x.fillRect(cx-150,cy+560,300,22);
+    x.save();x.translate(cx,cy);x.rotate(-tip);
+    x.fillStyle='#c9d0ee';x.fillRect(-400,-10,800,20);
+    const L=-370,R=370;
+    // brazos y platos
+    [[L,1],[R,0]].forEach(([px,left])=>{
+      x.save();x.translate(px,0);x.rotate(tip);
+      x.strokeStyle='#c9d0ee';x.lineWidth=4;x.beginPath();x.moveTo(0,0);x.lineTo(-90,250);x.moveTo(0,0);x.lineTo(90,250);x.stroke();
+      x.fillStyle='#c9d0ee';x.beginPath();x.ellipse(0,255,120,22,0,0,7);x.fill();
+      if(left){coins(0,232,Math.round(18*ease(prog(l,0.3,1.2))));person(0,-60,70,GOLD);}
+      else{coins(0,232,1);for(let j=0;j<5;j++)person(-80+j*40,-50,40,BLUE);}
+      x.restore();});
+    x.restore();
+    text('1%',cx-370,1140,60,GOLD);text('50% más pobre',cx+310,1140,44,BLUE);
+    if(l>2.6){const q=back(prog(l,2.6,3.0));x.save();x.translate(W/2,1300);x.scale(q,q);
+      text('+18×',0,0,170,GOLD);x.restore();}
+  });}
+  // 5 — 10% → 75%
+  if(s=scene(t,4)){const{l,k}=s;wrap(k,()=>{
+    for(let i=0;i<10;i++){const a=ease(prog(l,0.1+i*0.06,0.5+i*0.06));x.save();x.globalAlpha=a;
+      person(140+i*89,560,70,i==0?GOLD:'#59648c');x.restore();}
+    text('10% más rico',140,680,34,GOLD,'bold','left');
+    const f=ease(prog(l,0.8,2.6));
+    x.fillStyle='#232b4d';x.beginPath();x.roundRect(90,800,900,140,26);x.fill();
+    x.fillStyle=GOLD;x.beginPath();x.roundRect(90,800,900*0.75*f,140,26);x.fill();
+    text(Math.round(75*f)+'%',90+900*0.75*f/2,872,76,'#0b1020');
+    if(f>0.98)text('25%',90+900*0.875,872,50,'#cfd6f5');
+    text('de toda la riqueza del mundo',W/2,1010,40,'#cfd6f5','normal');
+    if(l>2.7){const q=back(prog(l,2.7,3.1));x.save();x.translate(W/2,1170);x.scale(q,q);
+      text('¾ partes',0,0,120,GOLD);x.restore();}
+  });}
+  // 6 — crecimiento: ~8%/año vs casi la mitad
+  if(s=scene(t,5)){const{l,k}=s;wrap(k,()=>{
+    const ox=150,oy=1100,gw=800,gh=560,d=ease(prog(l,1.4,7.0));
+    x.strokeStyle='#59648c';x.lineWidth=4;x.beginPath();x.moveTo(ox,oy-gh-20);x.lineTo(ox,oy);x.lineTo(ox+gw+20,oy);x.stroke();
+    text('1995',ox,oy+40,32,'#cfd6f5','normal');text('2025',ox+gw,oy+40,32,'#cfd6f5','normal');
+    // curvas compuestas: 8%/año y 4%/año durante 30 años (escala relativa)
+    const line=(rate,col)=>{x.strokeStyle=col;x.lineWidth=12;x.lineCap='round';x.beginPath();
+      const max=Math.pow(1.08,30)-1;let lx,ly;
+      for(let i=0;i<=60*d;i++){const yr=i/2,v=(Math.pow(1+rate,yr)-1)/max;lx=ox+gw*yr/30;ly=oy-gh*v;i?x.lineTo(lx,ly):x.moveTo(lx,ly);}
+      x.stroke();return[lx,ly];};
+    const[ax,ay]=line(0.08,GOLD),[bx,by]=line(0.04,BLUE);
+    if(d>0.05){x.fillStyle=GOLD;x.beginPath();x.arc(ax,ay,16,0,7);x.fill();x.fillStyle=BLUE;x.beginPath();x.arc(bx,by,16,0,7);x.fill();}
+    x.save();x.globalAlpha=ease(prog(l,1.6,2.2));
+    text('Multimillonarios ≈ 8% al año',ox,420,40,GOLD,'bold','left');
+    text('Mitad más pobre: casi la mitad de ese ritmo',ox,475,32,BLUE,'bold','left');x.restore();
+    text('ritmo de crecimiento (ilustrativo)',W/2,oy+95,28,'#8a93b8','normal');
+    if(l>7.4){const q=back(prog(l,7.4,7.8));x.save();x.translate(W/2,1290);x.scale(q,q);
+      x.fillStyle=GOLD;x.beginPath();x.roundRect(-330,-75,660,150,75);x.fill();
+      text('≈ 2× más rápido',0,4,56,'#0b1020');x.restore();}
+  });}
+  // 7 — cierre
+  if(s=scene(t,6)){const{l,k}=s;wrap(k,()=>{
+    const q=back(prog(l,0.1,0.6));x.save();x.translate(W/2,620);x.scale(q,q);
+    text('¿Se puede',0,-80,120,WHITE);text('cambiar?',0,60,120,GOLD);x.restore();
+    if(l>2.4){const a=ease(prog(l,2.4,2.9)),bob=Math.sin(l*7)*12;x.save();x.globalAlpha=a;
+      text('Te leo en los comentarios',W/2,900,52,WHITE);
+      x.fillStyle=GOLD;x.beginPath();x.moveTo(W/2-40,990+bob);x.lineTo(W/2+40,990+bob);x.lineTo(W/2,1060+bob);x.closePath();x.fill();x.restore();}
+    x.save();x.globalAlpha=ease(prog(l,0.6,1.2));
+    x.fillStyle='rgba(255,255,255,.07)';x.beginPath();x.roundRect(110,1130,860,150,24);x.fill();
+    text('Datos: World Inequality Report 2026',W/2,1185,38,WHITE);
+    text('World Inequality Lab · wir2026.wid.world',W/2,1235,30,'#cfd6f5','normal');x.restore();
+  });}
+
+  // Subtítulos
+  const sub=SUBS.find(q=>t>=q[0]&&t<q[1]);
+  if(sub){const pop=back(prog(t,sub[0],sub[0]+0.18));x.save();x.translate(W/2,1500);x.scale(0.85+0.15*pop,0.85+0.15*pop);
+    x.font=F('bold',66);const parts=sub[2].split('*');let tw=0;parts.forEach(p=>tw+=x.measureText(p).width);
+    if(tw>960){const f=960/tw;x.scale(f,f);}
+    let px=-tw/2;x.textAlign='left';x.textBaseline='middle';x.lineJoin='round';
+    parts.forEach((p,i)=>{x.lineWidth=12;x.strokeStyle='rgba(0,0,0,.85)';x.strokeText(p,px,0);
+      x.fillStyle=i%2?GOLD:WHITE;x.fillText(p,px,0);px+=x.measureText(p).width;});
+    x.restore();}
+  // Fuente fija
+  if(t<42.2) text('Fuente: World Inequality Report 2026 (World Inequality Lab)',W/2,1800,26,'rgba(207,214,245,.75)','normal');
+  // Barra de progreso
+  x.fillStyle='rgba(255,255,255,.12)';x.fillRect(0,H-10,W,10);x.fillStyle=GOLD;x.fillRect(0,H-10,W*t/DUR,10);
+}
+window.renderAt=t=>draw(t);
+draw(0.6);
+
+// Reproducción en el navegador (usa el MP4 final como pista de audio)
+const btn=document.getElementById('play'),aud=document.getElementById('aud');
+btn.onclick=()=>{aud.currentTime=0;aud.play().catch(()=>{});const t0=performance.now();btn.style.display='none';
+  (function loop(){const t=(performance.now()-t0)/1000;draw(Math.min(t,DUR-0.01));if(t<DUR)requestAnimationFrame(loop);else btn.style.display='';})();};
+</script>
+</body>
+</html>
