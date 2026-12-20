@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>¿Cómo funciona una hidrolavadora por dentro? · Don Chepe y Lupe</title>
+<style>
+@font-face{font-family:'RD';src:url(assets/fonts/InterDisplay-Black.otf) format('opentype');font-weight:900}
+@font-face{font-family:'RD';src:url(assets/fonts/InterDisplay-ExtraBold.otf) format('opentype');font-weight:800}
+@font-face{font-family:'RD';src:url(assets/fonts/InterDisplay-Bold.otf) format('opentype');font-weight:700}
+html,body{margin:0;background:#000;height:100%;display:flex;align-items:center;justify-content:center;font-family:RD,sans-serif}
+#c{height:100vh;max-width:100vw;aspect-ratio:9/16;background:#000;display:block}
+#ui{position:fixed;left:0;right:0;bottom:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#ui button{font:800 16px RD,sans-serif;padding:12px 18px;border-radius:999px;border:0;background:#ff4a3d;color:#fff;cursor:pointer}
+#ui .sec{background:#22262e;color:#e9eef6}
+</style>
+<script type="importmap">{"imports":{"three":"./assets/three/build/three.module.js","three/addons/":"./assets/three/jsm/"}}</script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<div id="ui"><button id="play">▶ Reproducir</button><button id="rec" class="sec">⏺ Grabar y descargar</button></div>
+<audio id="aud" src="assets/audio.m4a" preload="auto"></audio>
+<script type="module">
+/* ¿Cómo funciona una hidrolavadora a gasolina por dentro? Con Don Chepe (el mecánico) y Lupe (la curiosa).
+   Datos usados (verificados):
+   - Motor de 4 tiempos: la bujía enciende la mezcla, la explosión empuja el pistón y la biela hace girar el cigüeñal.
+     Los motores de hidrolavadora trabajan a unas 3,400–3,600 vueltas por minuto (por eso "más de tres mil").
+   - Bomba axial: el cigüeñal gira un plato inclinado (wobble/swash plate) que empuja 3 émbolos; cada uno chupa agua
+     por una válvula de entrada y la empuja por una válvula de salida (válvulas de retención: un solo sentido).
+   - La boquilla tiene un orificio pequeño: frena el paso del agua, sube la presión y el agua sale rapidísimo.
+   - Presión de una llave de casa: ~40–60 PSI; esta máquina: 3,300 PSI → más de 50 veces.
+   - Al soltar el gatillo, la válvula de descarga (unloader) desvía el agua de regreso a la entrada de la bomba.
+   - Seguridad: un chorro de alta presión puede atravesar la piel; nunca se apunta a personas ni animales.
+   Todo el 3D se dibuja con Three.js; los textos con canvas. Personajes: módulo js/personajes.js (reutilizable). */
+import * as THREE from 'three';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {BokehPass} from 'three/addons/postprocessing/BokehPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {crearPersonaje,POSES,mezclarPose,parpadeo} from './js/personajes.js';
+import {crearHidrolavadora,crearPistola,crearManguera,crearChorro} from './js/hidrolavadora.js';
+import {crearPatio,crearTaller} from './js/escenarios.js';
+
+const LINES=[{"id": 1, "who": "lupe", "t0": 0.25, "t1": 3.415}, {"id": 2, "who": "chepe", "t0": 3.7, "t1": 6.0}, {"id": 3, "who": "chepe", "t0": 7.05, "t1": 12.005}, {"id": 4, "who": "chepe", "t0": 12.35, "t1": 21.165}, {"id": 5, "who": "lupe", "t0": 21.45, "t1": 22.955}, {"id": 6, "who": "chepe", "t0": 23.25, "t1": 31.1}, {"id": 7, "who": "chepe", "t0": 31.45, "t1": 38.09}, {"id": 8, "who": "lupe", "t0": 38.45, "t1": 39.705}, {"id": 9, "who": "chepe", "t0": 40.0, "t1": 44.54}, {"id": 10, "who": "chepe", "t0": 44.95, "t1": 47.4}, {"id": 11, "who": "lupe", "t0": 49.7, "t1": 51.27}, {"id": 12, "who": "chepe", "t0": 51.6, "t1": 54.6}, {"id": 13, "who": "lupe", "t0": 54.95, "t1": 57.385}];
+const WORDS=[["¿Cómo", 0.25, 0.47, "lupe", 1], ["borra", 0.47, 0.85, "lupe", 1], ["la", 0.85, 0.99, "lupe", 1], ["mugre", 0.99, 1.35, "lupe", 1], ["así…", 1.35, 2.11, "lupe", 1], ["de", 2.11, 2.39, "lupe", 1], ["un", 2.39, 2.53, "lupe", 1], ["solo", 2.53, 2.77, "lupe", 1], ["chorro?", 2.77, 3.27, "lupe", 1], ["Mira,", 3.7, 3.98, "chepe", 2], ["Lupe,", 4.12, 4.36, "chepe", 2], ["vamos", 4.8, 5.1, "chepe", 2], ["a", 5.1, 5.28, "chepe", 2], ["desarmarla.", 5.28, 5.82, "chepe", 2], ["Tiene", 7.05, 7.29, "chepe", 3], ["dos", 7.29, 7.55, "chepe", 3], ["partes,", 7.55, 7.99, "chepe", 3], ["un", 8.55, 8.71, "chepe", 3], ["motor", 8.71, 8.99, "chepe", 3], ["de", 8.99, 9.15, "chepe", 3], ["gasolina", 9.15, 9.65, "chepe", 3], ["y", 9.65, 10.23, "chepe", 3], ["una", 10.23, 10.43, "chepe", 3], ["bomba", 10.43, 10.95, "chepe", 3], ["de", 10.95, 11.09, "chepe", 3], ["alta", 11.09, 11.31, "chepe", 3], ["presión.", 11.31, 11.81, "chepe", 3], ["La", 12.35, 12.51, "chepe", 4], ["bujía", 12.51, 12.91, "chepe", 4], ["da", 12.91, 13.07, "chepe", 4], ["una", 13.07, 13.25, "chepe", 4], ["chispa,", 13.25, 13.75, "chepe", 4], ["la", 14.15, 14.27, "chepe", 4], ["gasolina", 14.27, 14.69, "chepe", 4], ["explota", 14.69, 15.29, "chepe", 4], ["y", 15.29, 15.65, "chepe", 4], ["empuja", 15.65, 16.15, "chepe", 4], ["el", 16.15, 16.23, "chepe", 4], ["pistón.", 16.23, 16.71, "chepe", 4], ["Así", 17.23, 17.49, "chepe", 4], ["gira", 17.49, 17.83, "chepe", 4], ["el", 17.83, 17.91, "chepe", 4], ["cigüeñal.", 17.91, 18.45, "chepe", 4], ["¡Más", 18.87, 19.17, "chepe", 4], ["de", 19.17, 19.31, "chepe", 4], ["tres", 19.31, 19.53, "chepe", 4], ["mil", 19.53, 19.87, "chepe", 4], ["vueltas", 19.87, 20.35, "chepe", 4], ["por", 20.35, 20.49, "chepe", 4], ["minuto!", 20.49, 20.97, "chepe", 4], ["¿Y", 21.45, 21.63, "lupe", 5], ["el", 21.63, 21.77, "lupe", 5], ["agua,", 21.77, 22.07, "lupe", 5], ["Don", 22.31, 22.41, "lupe", 5], ["Chepe?", 22.41, 22.75, "lupe", 5], ["Ese", 23.25, 23.49, "chepe", 6], ["giro", 23.49, 23.85, "chepe", 6], ["mueve", 23.85, 24.17, "chepe", 6], ["un", 24.17, 24.29, "chepe", 6], ["plato", 24.29, 24.63, "chepe", 6], ["inclinado", 24.63, 25.21, "chepe", 6], ["que", 25.21, 25.39, "chepe", 6], ["empuja", 25.39, 25.83, "chepe", 6], ["tres", 25.83, 26.13, "chepe", 6], ["pistones.", 26.13, 26.65, "chepe", 6], ["Chupan", 27.31, 27.71, "chepe", 6], ["agua…", 27.71, 28.41, "chepe", 6], ["y", 28.41, 28.65, "chepe", 6], ["la", 28.65, 28.75, "chepe", 6], ["empujan", 28.75, 29.23, "chepe", 6], ["por", 29.23, 29.37, "chepe", 6], ["válvulas", 29.37, 29.85, "chepe", 6], ["de", 29.85, 30.07, "chepe", 6], ["un", 30.07, 30.23, "chepe", 6], ["solo", 30.23, 30.47, "chepe", 6], ["sentido.", 30.47, 30.77, "chepe", 6], ["Al", 31.45, 31.61, "chepe", 7], ["final,", 31.61, 31.87, "chepe", 7], ["la", 32.33, 32.51, "chepe", 7], ["boquilla", 32.51, 32.93, "chepe", 7], ["la", 32.93, 33.09, "chepe", 7], ["aprieta", 33.09, 33.57, "chepe", 7], ["por", 33.57, 33.79, "chepe", 7], ["un", 33.79, 33.91, "chepe", 7], ["hoyito…", 33.91, 34.57, "chepe", 7], ["y", 34.57, 34.97, "chepe", 7], ["sale", 34.97, 35.19, "chepe", 7], ["con", 35.19, 35.41, "chepe", 7], ["más", 35.41, 35.69, "chepe", 7], ["de", 35.69, 35.87, "chepe", 7], ["cincuenta", 35.87, 36.51, "chepe", 7], ["veces", 36.51, 36.83, "chepe", 7], ["la", 36.83, 37.07, "chepe", 7], ["presión", 37.07, 37.43, "chepe", 7], ["de", 37.43, 37.55, "chepe", 7], ["tu", 37.55, 37.69, "chepe", 7], ["llave.", 37.69, 37.99, "chepe", 7], ["¿Y", 38.45, 38.57, "lupe", 8], ["si", 38.57, 38.69, "lupe", 8], ["suelto", 38.69, 39.03, "lupe", 8], ["el", 39.03, 39.13, "lupe", 8], ["gatillo?", 39.13, 39.53, "lupe", 8], ["La", 40.0, 40.16, "chepe", 9], ["válvula", 40.16, 40.52, "chepe", 9], ["de", 40.52, 40.66, "chepe", 9], ["descarga", 40.66, 41.22, "chepe", 9], ["regresa", 41.22, 41.9, "chepe", 9], ["el", 41.9, 42.04, "chepe", 9], ["agua", 42.04, 42.3, "chepe", 9], ["a", 42.3, 42.44, "chepe", 9], ["la", 42.44, 42.5, "chepe", 9], ["bomba,", 42.5, 42.94, "chepe", 9], ["para", 43.02, 43.32, "chepe", 9], ["que", 43.32, 43.48, "chepe", 9], ["nada", 43.48, 43.78, "chepe", 9], ["reviente.", 43.78, 44.36, "chepe", 9], ["Y", 44.95, 45.11, "chepe", 10], ["ahora…", 45.11, 45.93, "chepe", 10], ["¡a", 45.93, 46.17, "chepe", 10], ["armarla", 46.17, 46.67, "chepe", 10], ["otra", 46.67, 46.81, "chepe", 10], ["vez!", 46.81, 47.13, "chepe", 10], ["¡Ahora", 49.7, 50.08, "lupe", 11], ["sí", 50.08, 50.32, "lupe", 11], ["entiendo!", 50.32, 50.92, "lupe", 11], ["¡Eso", 51.6, 51.9, "chepe", 12], ["sí!", 51.9, 52.08, "chepe", 12], ["¡Nunca", 52.56, 53.12, "chepe", 12], ["la", 53.12, 53.24, "chepe", 12], ["apuntes", 53.24, 53.76, "chepe", 12], ["a", 53.76, 53.88, "chepe", 12], ["una", 53.88, 53.98, "chepe", 12], ["persona!", 53.98, 54.28, "chepe", 12], ["¿Qué", 54.95, 55.07, "lupe", 13], ["máquina", 55.07, 55.33, "lupe", 13], ["desarmamos", 55.33, 55.97, "lupe", 13], ["ahora?", 55.97, 56.29, "lupe", 13], ["¡Comenta!", 56.69, 57.13, "lupe", 13]];
+const ENV={"chepe": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000entwxxxwyyzzzzzzzzzxvuxyyyxwwxxxwwvvvvwxyyxxwtqnkfb864aiprsrrqpnmmkgc96532211100000000000000000000000000000ailnoppppomswyzzzzzzyxxxxxxxyzzzywttsrpltxyzzzyxxwwwwwxxusrrqomkrwyzzyvtuutssstuuwwvvusrqpjgggfffeeefefefedba975432111100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000009mswyyzzzzzyyzyzzzzzzzzzxusqponmmmlkswyzzzzzzyxusrqpolhc964329ouxyzzyxwuqmllljhc965334aacccddcaaaddeeffffdcba764322111000000000000000000000000000000000erwyyzzyyzzzzzzzzzzzzzzzzxupid97bmuxyzzzzxuvxywtsruxxxwwvuttvxyzzzxvsrqqpokhswyzzyxwvutvwwwwvvvvwwxxwwwwwwwxyxwvutssrqokea7543211110000000000000000000007hlpqqqqqrtuwyxxxwwwwvvuuuwxxxwwxxxwtrqonmmlllkjhpvxyzzzzzzzywwvvvvvvvvutsuxyzzyxxwvtrppqsuvwxxxwwwwxyyzzzzzzzzzywupkea76dpvxyyvsnid99ippoqrssqomllmoononlimruutsrqppommlkiihgffddb965322111000000000000000000000000000000000000000blqtwxxyzzzzzzwtsrvxyzzyvsonmmlllkkjnrtuvvvvvvvyyzzzzzzwusqonnrwyzzzzzyxwvvuuutssrrruvwvwvtnhc9669gorqposuutuuttrpoonmjea7543219fjjkkkiifda7543211110000000000000000000000000000004flpqrsuutttspnmnqsuuutrpoonnmmkpstttsssrrtvvvvvuttssssuvvvutrpmigeimpqpkfb864324amuxyzzzzzzzzzzzxvspkea89luxyzzzzyyxtqngc8643221110000008inpqrrssuwyzyyxxwvvvuuttrplid9753221gswyzzzzzyvspnlnlkjnuxyzzyxxxwtpjea755bkruutqonmookea85437jrwxxwutrqpnmlkjihfeeca75432111100000000000000000000000000000000000000000000002ltxyzyxvsssuvvvuutqvxxxwwwvvvromlkkjihmuxyzzzzzzwvxyzzzzzyyxwtrqqqqqomovxyywutrrruwwxxyyxwuuvvvvvwwxxwwvusrrqpnnmmjigec8643221110000000000000000000000000000000000004hosuuutsstwyzzzzzzzzyywwusqpnnsvxyzzyvsnid9753bmuxyxyzzzzzzzxwvusrqppsuuvwxyzyxvsqpoortuuvvvwvttwyzyxwwwwwvuvvvvvxyzzzzxwvutssrngcgrwyzzzzxwtplid9755iswyzzxyzzxxwxyyzzzzzzzzzzzzzyxxwwvvurpmjgc966bouxyyzyyxwusqnmjhfc964322110000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000gpvxyzzzyxxwvvtpuxyzzzwromlllkkjiktxyzzzzzzywwyzzzzzzzzzxxwwvvvvvwwyyzyzyzzzzzxusrtvxyzzyxxwvvutsssrrrplfb8648mtwyyyzzzzzzvsmgc86amswwwvutsrsrrrpkgiljikprttttttttttuuvvxyyyzzzzzzzzzyyxwwvvvwwxyxvtqmid9753bdblqtvvuuuuttuusrolhc96537iptvwxvsnmlkjhfgpvxyyxtnjea7543211116ktxwvxyzzyyxvsrponjea75436elqssqooonlida75437gqvwwvutsqqpomllljiigggeccccddccb97533211100000000000000000000000000000000000000000000000000000003ailkmruxxwtpmid98jswyzzzywutssuxyzzzzzzzzzzzyxwvtsstuvyyzzzzzyxvtrnhc9643221110000000000000000000000000000000000000goruvxyzxxxyxyzzzzzzzyxwvuttsrokea754327luxyzzzywspomlkihswyzzyxxxxvrlfb89isvyyzywuuvvusqpoptxyzzzzzzzyyyywtrponnpsuvyxvvvwwwxxxwvusronmkjiijjklpuwxxxyyyyyyxvvvvvvwwxxxwtqomlmmllkgpvxyzyxxwvvwxxxvsqpnnlikruvvuttssrplhc988iprsrrqppponllkiiiigfeda85432111100000000000000000000000000000000000000047muxyzzzzyxuplhggffovxyzyyzzzzzzzzzzzzzzzzzyyyxwusqpnkea75432111100000000000000000000000000fptvwxwyzzzzzxvtstxyzxvrolgb86glkimtxyzzzyxvtssvwxyzzzzyyyyxwwyyzzzzzzyyyyyxuqmhd97532frvsruttttuxyzyyxwspkfb88bovxyxurnid9755eosuwxxwtsvxxxxxxwvutsssvxxyyyyxurpmjiknqtvwwvvusokgb86458djljkkiihec965322111000000000000000000000000000000000000000000000fmoqqqprrqrrqqpntxyzzzzzxwvtstuuutpmkhc9beirvwxxwvvuuuuttssssrrqqpppqruxyyyyyzzzyxusolfddiqvyyywtsqpnmmmmkimonnopqrrrrsttttrmgb86437ghkpuxyzzzzzzyyyxxxyyxtmgbbltxyzzzzzyxwvvwwyyxxyyxwtrrqqqqplosvwxwvuspnmjfdinpqrswyyzxsoida79ipopsuutqommlllkkhiqvwxxxxxwwvvuuttwxxxvrmhc98emruvvutspnlmquxxyyxwvutrqpolkjhhhfgfedb8643211100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000039nsvxyyyzzzzzwusruxyzzzzzzzyyyxxwwvvwxxyyzzzzzzzzzzywvuvvvwwwwxwvuttuvwwvurqpqppnkea757jjswyzzzzzzzwuxxwurpmkjmpsuuuuuuvvtqmjfb8544ejlkkrpotwvuvwwvusqonnrtvxtsuwwxxxwvtrqppponljgpvxyyyyyyxxxwvutttttttwxxyyyyyyyyxvtqnlmortwyyzzzzzyyxxwwvuuuttwxxxyyvtsrswxyzzzyyxwvuuuvvvvtrqrponmkjigfc96432211100000000000000000000005hrttttqnqstvutokfb854efgnrtuutsstttstuuuuuuuutwyzzzzzzzzzzzywvuxyzzzzyvrrtqnlqsssssrpnnnopqqrsstttssrqqppnnmmkid97549ehhfgec9753321110000000000000000000000000000000000000000000009hloooqrsttttssrrqsuxyzzzzzzzzzzzzzzxyzzzzzzzzzzzzzzzzxtokgea85432111100000000000000000000000000014ntvvuuxyzzzzyyyyxyyyyyyuptxwtturpommnoprrsvxyzzzzzzzzzuwyxtrppqruxyzzzzzzzwtpjechswyxyzzzzzzzzzzzzzzzzzzyxwusqomlkigfgijjjjjjjihgfdb97543211110000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000frwyyzzzzzyxwvuvvuttxyzzzxutssrrrrqnmpsuutsrqpoomkheb864321111000000000000000000000000000000000ajprtttvvvwwwwxxxxyzzzzzzzzzzzzzzzzzzzxrjea8ikovxyzzzzywvuutxyyyyzzzzzzyyvsmhc96532cmqtutsttttssrqpolfcbkqtvvutrqqponkghosttttsrrrsststttuvwwxwtqmjdaaiostqkknnmkkjiiiigflpqqpponnmlkjihhgffeeddc8643221100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000", "lupe": "00000000000000000000000000000djgegnsuxxxxxwwvvwwwwxxyyxvrkeagotwyyyzzyyxrsvrputptwwwwvvvvvvvvvwxwwwvutsssrssssttuuvvwwvsqoosvwwtrtwxwwvvusrqpolihjlnooooopoqponmllkloqrrrrrrqqqqqqpponmmlliid9c864322111000000000489bcegghhhggggggggegnrttttttssssstuvwxxxxwvtrrrqpppqopvxyzzzxwvvuvxyzzzyslfb86465foqqomjkquwyzzzyyyxunnqmltutvvvuusqonlkjhfb864321100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000clpqqqqrtwyyzzzzzzzzxxxxxyzzzzzzzzzzzzzzzzyxusrqposuxyzzzzzyxwvvusqnjea754321119mrsqontxyzzyyyzzzzytljnrroqvxyzzzzuohc9657lrttstuuqlfb864322111000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000fosvwvusrrqqqpontxyyxwusrsstutronsvxyzzzzzyyxwupid99hsvxyyyxxxxwuqnovxyzzzysmgb8647hpstttttttsrqpnmmpuwyzzyxwvvuqjea7543200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000dnrwyyzzzzzzzzzzzzzzzzzzzzzzxttvyyzzzyvrommllkjjjmnqttuxyzzzyyyyyyzzzzyvohc965322bkqsuvwxyzzzzzzzzzzzzyxwvvwwxyzzzzzzzzzzzzzzzzzyxwwvuttrqomkjheb86432111000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ejiswxyyzzxwwvutswyzzzzzyqjda998ktxyzzzzzzyyyyyyzzzzzzzzzyvsqomjqvyyzyuuxxxxyyyzzzzzzzzyyyyyzzzzzyvutsrmqvxyyzzzzzzzyyxxxxxwwvvtoknqssrrqnlkifc86432211100000000000000000000000dktxyzzyxwvwwxyyzzyyyyzzzyxvuuuslfb87nuxyzzzzywusqomjhfb86432211000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"};
+const W=1080,H=1920,DUR=58.6,SW=0.72;
+const CAP=new URLSearchParams(location.search).has('cap');
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+
+/* ---------- utilidades ---------- */
+const PI=Math.PI,TAU=2*PI;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),pr=(t,a,b)=>cl((t-a)/(b-a)),lerp=(a,b,k)=>a+(b-a)*k;
+const eo=t=>1-Math.pow(1-cl(t),3),ei=t=>Math.pow(cl(t),3),eio=t=>{t=cl(t);return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2};
+const back=t=>{t=cl(t);const s=1.9;return 1+(s+1)*Math.pow(t-1,3)+s*Math.pow(t-1,2)};
+const rnd=n=>{const s=Math.sin(n*12.9898+78.233)*43758.5453;return s-Math.floor(s)};
+const win=(t,a,b,fi=0.18,fo=0.18)=>Math.min(pr(t,a,a+fi),1-pr(t,b-fo,b));
+const V3=(a,b,c)=>new THREE.Vector3(a,b,c);
+const RED='#ff3b30',WHITE='#ffffff',YEL='#ffd23f',BLUE='#4db8ff',GREEN='#3fd67f',ORANGE='#ff8a2a';
+
+/* ---------- render ---------- */
+const glc=document.createElement('canvas');glc.width=W;glc.height=H;
+const renderer=new THREE.WebGLRenderer({canvas:glc,antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(1);renderer.setSize(W,H,false);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const pm=new THREE.PMREMGenerator(renderer);const envTex=pm.fromScene(new RoomEnvironment(),0.04).texture;
+const patio=crearPatio(),taller=crearTaller();
+patio.scene.environment=envTex;patio.scene.environmentIntensity=0.35;
+taller.scene.environment=envTex;taller.scene.environmentIntensity=0.5;
+const ambT=taller.scene.children.filter(o=>!o.isLight);
+function ambiente(v){for(const o of ambT)o.visible=v;}
+function modoRX(){ambiente(false);taller.scene.environmentIntensity=0.2;}
+
+/* ---------- actores ---------- */
+const chepe=crearPersonaje('chepe'),lupe=crearPersonaje('lupe');
+const w=crearHidrolavadora();w.root.scale.setScalar(SW);
+const pist=crearPistola(0xffcf1f);pist.root.scale.setScalar(0.74);
+const mangAP=crearManguera(0.0072,0x141414),mangJ=crearManguera(0.0098,0x2f9a46);
+const chorro=crearChorro();
+const cam=new THREE.PerspectiveCamera(30,W/H,0.03,60);
+const TODAS=Object.keys(w.partes);
+const MOTOR=['motor','tapaValvulas','bujia','tanque','tapon','arrancador','filtro','mofle','volante'];
+const BOMBA=['bomba','cabezal','entrada','descarga','salida'];
+const CARCASA=['tanque','tapon','arrancador','filtro','mofle','volante','tapaValvulas','bujia','marco','porta','rollo','ruedaL','ruedaR'];
+POSES.cadL={L:POSES.caderas.L,R:POSES.reposo.R,spine:[0,0]};
+POSES.festL={L:POSES.festejo.L,R:POSES.reposo.R,spine:[-0.04,0]};
+
+/* fondo de rayos X: plano pegado a la cámara */
+const texRX=(()=>{const c=document.createElement('canvas');c.width=576;c.height=1024;const g=c.getContext('2d');
+  const gr=g.createRadialGradient(288,470,40,288,512,640);gr.addColorStop(0,'#203a5a');gr.addColorStop(1,'#08101b');g.fillStyle=gr;g.fillRect(0,0,576,1024);
+  g.strokeStyle='rgba(110,185,255,0.05)';g.lineWidth=1;for(let i=0;i<=1024;i+=16){g.beginPath();g.moveTo(i,0);g.lineTo(i,1024);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(576,i);g.stroke();}
+  g.strokeStyle='rgba(110,185,255,0.13)';g.lineWidth=2;for(let i=0;i<=1024;i+=64){g.beginPath();g.moveTo(i,0);g.lineTo(i,1024);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(576,i);g.stroke();}
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;})();
+const fondo=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:texRX,transparent:true,opacity:0,depthWrite:false,fog:false,toneMapped:false}));
+fondo.renderOrder=-1;fondo.frustumCulled=false;cam.add(fondo);
+function rayos(k,D=1.7){fondo.visible=k>0.001;fondo.material.opacity=k;fondo.position.set(0,0,-D);const h=2*D*Math.tan(cam.fov*PI/360)*1.04;fondo.scale.set(h*cam.aspect,h,1);}
+
+/* corte de la boquilla (para explicar el "hoyito") */
+const boq=(()=>{const root=new THREE.Group();const L=0.045;
+  const ri=y=>y<0.02?0.0045:y<0.035?lerp(0.0045,0.0008,(y-0.02)/0.015):y<0.04?0.0008:lerp(0.0008,0.0024,(y-0.04)/0.005);
+  const ro=y=>y<0.03?0.011:lerp(0.011,0.0066,(y-0.03)/0.015);
+  const N=90,outer=[],inner=[];for(let i=0;i<=N;i++){const y=i/N*L;outer.push(new THREE.Vector2(ro(y),y));inner.push(new THREE.Vector2(ri(y),y));}
+  const cuerpo=new THREE.Group();root.add(cuerpo);
+  const mAm=new THREE.MeshStandardMaterial({color:0xffcf1f,roughness:0.38,metalness:0.1});
+  const mIn=new THREE.MeshStandardMaterial({color:0xc9a04a,roughness:0.3,metalness:0.8,side:THREE.DoubleSide});
+  cuerpo.add(new THREE.Mesh(new THREE.LatheGeometry(outer,40,0,PI),mAm));
+  cuerpo.add(new THREE.Mesh(new THREE.LatheGeometry(inner,40,0,PI),mIn));
+  // cara del corte (rayada como dibujo técnico)
+  const texC=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#fff1c4';g.fillRect(0,0,128,128);g.strokeStyle='rgba(190,140,40,.55)';g.lineWidth=5;for(let i=-128;i<256;i+=22){g.beginPath();g.moveTo(i,0);g.lineTo(i+128,128);g.stroke();}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(0.01,0.01);t.colorSpace=THREE.SRGBColorSpace;return t;})();
+  texC.repeat.set(60,60);
+  const forma=s=>{const sh=new THREE.Shape();sh.moveTo(s*ri(0),0);for(let i=0;i<=N;i++){const y=i/N*L;sh.lineTo(s*ri(y),y);}for(let i=N;i>=0;i--){const y=i/N*L;sh.lineTo(s*ro(y),y);}sh.closePath();return sh;};
+  const gC=new THREE.ShapeGeometry([forma(1),forma(-1)]);gC.rotateY(-PI/2);
+  cuerpo.add(new THREE.Mesh(gC,new THREE.MeshStandardMaterial({map:texC,roughness:0.6,side:THREE.DoubleSide})));
+  // agua: cápsulas que aceleran al pasar por el hoyito (continuidad: más angosto = más rápido)
+  const NP=150,geoP=new THREE.CapsuleGeometry(0.0005,0.0012,3,6);
+  const matP=new THREE.MeshStandardMaterial({color:0x6cc8ff,emissive:0x2a7fe0,emissiveIntensity:0.7,roughness:0.1});
+  const part=new THREE.InstancedMesh(geoP,matP,NP);part.frustumCulled=false;cuerpo.add(part);
+  const v=y=>0.012*Math.pow(ri(0)/Math.max(ri(Math.min(y,L)),0.0008),1.05)*(y>L?1.0:1);
+  const TT=[0];const dy=L/400;for(let i=1;i<=520;i++){const y=i*dy;TT.push(TT[i-1]+dy/v(y));}// tiempo para llegar a y
+  const yDe=tt=>{if(tt<=0)return 0;let lo=0,hi=TT.length-1;if(tt>=TT[hi])return hi*dy+(tt-TT[hi])*v(L);while(hi-lo>1){const m=(lo+hi)>>1;if(TT[m]<tt)lo=m;else hi=m;}return (lo+(tt-TT[lo])/(TT[hi]-TT[lo]))*dy;};
+  const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),s=V3(1,1,1),p=V3(0,0,0);
+  root.rotation.set(0,-PI/2,PI);root.scale.setScalar(6);
+  return {root,ri,L,
+    actualizar(t){const per=2.4;let c=0;
+      for(let i=0;i<NP;i++){const tt=((t*0.9+i/NP*per)%per);const y=yDe(tt);if(y>L+0.03)continue;
+        const f=(rnd(i)*2-1)*0.85,g=rnd(i+7)*0.85;const r=ri(Math.min(y,L));
+        let rx=Math.abs(g)*r*0.9,rz=f*r;if(y>L){const sp=(y-L)*0.5;rz=f*(ri(L)+sp);rx=g*(ri(L)+sp)*0.6;}
+        p.set(rx+0.0004,y,rz);const sp=v(y)/0.012;s.set(1,Math.min(6,0.8+sp*0.55),1);const fade=y>L?1-(y-L)/0.03:1;s.multiplyScalar(fade*(0.9+rnd(i+3)*0.4));
+        m4.compose(p,q,s);part.setMatrixAt(c++,m4);}
+      part.count=c;part.instanceMatrix.needsUpdate=true;},
+    punto(y,out=V3(0,0,0)){root.updateMatrixWorld(true);return root.localToWorld(out.set(0.0,y,0));},
+    puntoCuerpo(y,out=V3(0,0,0)){root.updateMatrixWorld(true);return root.localToWorld(out.set(0,y,ro(y)*0.9));}};})();
+taller.scene.add(boq.root);boq.root.position.set(0,1.75,2.7);
+
+/* humo del escape al arrancar */
+const humo=new THREE.Group();const humoM=[];for(let i=0;i<7;i++){const m=new THREE.Mesh(new THREE.IcosahedronGeometry(0.03,1),new THREE.MeshStandardMaterial({color:0xb9bcc2,roughness:1,transparent:true,opacity:0,depthWrite:false}));m.castShadow=false;humo.add(m);humoM.push(m);}
+
+/* ---------- post-proceso ---------- */
+const composer=new EffectComposer(renderer);composer.setPixelRatio(1);composer.setSize(W,H);
+const rpass=new RenderPass(patio.scene,cam);composer.addPass(rpass);
+class Bokeh2 extends BokehPass{render(r,wb,rb,d,m){const bg=this.scene.background;this.scene.background=null;super.render(r,wb,rb,d,m);this.scene.background=bg;}}
+const bokeh=new Bokeh2(patio.scene,cam,{focus:1.5,aperture:0.004,maxblur:0.01});bokeh.enabled=false;composer.addPass(bokeh);
+const bloom=new UnrealBloomPass(new THREE.Vector2(W/2,H/2),0.3,0.5,0.88);composer.addPass(bloom);
+composer.addPass(new OutputPass());
+const grade=new ShaderPass({uniforms:{tDiffuse:{value:null},uT:{value:0},uVig:{value:0.38},uSat:{value:1.06}},vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`uniform sampler2D tDiffuse;uniform float uT,uVig,uSat;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+  void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 q=vUv-.5;q.x*=0.62;float v=1.-uVig*smoothstep(.2,.8,length(q)*1.55);c.rgb*=v;float l=dot(c.rgb,vec3(.299,.587,.114));c.rgb=mix(vec3(l),c.rgb,uSat);
+  c.rgb+=(h(vUv*vec2(1080.,1920.)+uT)-.5)*0.03;gl_FragColor=c;}`});
+composer.addPass(grade);
+function dof(focus,aperture=0.006,maxblur=0.01){bokeh.enabled=true;bokeh.uniforms.focus.value=focus;bokeh.uniforms.aperture.value=aperture;bokeh.uniforms.maxblur.value=maxblur;}
+
+/* ---------- escena activa ---------- */
+let E=patio;
+function usar(esc){E=esc;const s=esc.scene;for(const o of [chepe.root,lupe.root,w.root,pist.root,mangAP.mesh,mangJ.mesh,chorro.grupo,chorro.gotas,cam,humo])s.add(o);rpass.scene=s;bokeh.scene=s;}
+function camLook(p,l,fov=30,roll=0){cam.position.copy(p);cam.up.set(Math.sin(roll),Math.cos(roll),0);cam.lookAt(l);if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix();}cam.updateMatrixWorld(true);}
+/* plano: encuadra 'alto' metros en vertical centrados en c, con la cámara en la dirección yaw (0 = +z) y elevación el */
+function plano(c,alto,yaw,el=0.06,fov=30){const d=(alto/2)/Math.tan(fov*PI/360);const dir=V3(Math.sin(yaw)*Math.cos(el),Math.sin(el),Math.cos(yaw)*Math.cos(el));camLook(c.clone().addScaledVector(dir,d),c,fov);return d;}
+const WL=(x_,y_,z_)=>{w.root.updateMatrixWorld(true);return w.root.localToWorld(V3(x_,y_,z_));};
+function proj(v){const p=v.clone().project(cam);return [(p.x*0.5+0.5)*W,(-p.y*0.5+0.5)*H,p.z];}
+function reset(){
+  w.root.visible=true;w.partes.bomba.g.visible=true;w.root.position.set(0,0,0);w.root.rotation.set(0,0,0);
+  w.explotar(0);w.fantasma(TODAS,0);w.resaltar(TODAS,0x000000,0);w.rayosX(false);w.combustion(0);w.chispazo(0);
+  w.valvulas([0,0,0],[0,0,0]);w.descargaAbierta(0);w.agua({n:[0,0,0],vis:0});w.brilloEmbolos([0,0,0]);w.jalar(null);w.angulo(0);
+  w.plato.traverse(m=>{if(m.isMesh&&m.userData.em0)m.material.emissive.copy(m.userData.em0);});
+  chepe.root.visible=lupe.root.visible=true;pist.root.visible=false;mangAP.mesh.visible=false;mangJ.mesh.visible=false;
+  chorro.actualizar(V3(0,0,0),V3(0,1,0),1,0.01,0,0);boq.root.visible=false;humo.visible=false;patio.chorrito.visible=false;
+  ambiente(true);taller.scene.environmentIntensity=0.5;
+  rayos(0);bokeh.enabled=false;renderer.toneMappingExposure=1.0;grade.uniforms.uVig.value=0.38;grade.uniforms.uSat.value=1.06;
+  if(cam.aspect!==W/H){cam.aspect=W/H;cam.updateProjectionMatrix();}
+}
+
+/* ---------- voz → boca ---------- */
+const BL={chepe:1,lupe:2};
+function envol(who,t){const s=ENV[who];if(!s)return 0;const i=Math.round(t*100);if(i<0||i>=s.length)return 0;return parseInt(s[i],36)/35;}
+function base(who,t,o){return Object.assign({t,parpadeo:parpadeo(t,BL[who]),sonrisa:who==='lupe'?0.72:0.55,cejas:{sube:0,enojo:0},cabeza:[0,0,0]},o);}
+function hablar(st,who,t,g=0.6){const v=envol(who,t);st.boca=cl(v*1.35);st.cejas.sube=(st.cejas.sube||0)+v*0.22;st.gesto=(st.gesto||0)+v*g;
+  st.cabeza[1]+=-v*0.06*Math.sin(t*6.5);st.cabeza[0]+=v*0.04*Math.sin(t*3.1);return st;}
+function poseEn(t,keys,bl=0.28){let p=POSES[keys[0][1]];for(let i=1;i<keys.length;i++){const [tk,nm]=keys[i];if(t<tk)break;p=mezclarPose(p,POSES[nm],eio(pr(t,tk,tk+bl)));}return p;}
+const cabezaDe=pj=>{pj.root.updateMatrixWorld(true);return pj.P.cabeza.localToWorld(V3(0,0.05,0.05));};
+
+/* ---------- rociado (patio) ---------- */
+const SPRAY=[[-1.45,3.45],[31.3,38.8],[49.0,51.55]];
+const tauDe=t=>{let s=0;for(const [a,b] of SPRAY){if(t<=a)break;s+=Math.min(t,b)-a;}return s;};
+const rociando=t=>SPRAY.some(([a,b])=>t>=a&&t<b);
+const chorroI=t=>{for(const [a,b] of SPRAY){if(t>=a&&t<b)return Math.min(1,0.4+pr(t,a,a+0.08));if(t>=b&&t<b+0.14)return 1-pr(t,b,b+0.14);}return 0;};
+const OMS=2.0944;
+const impacto=(tau,out=V3(0,0,0))=>out.set(0.9+0.08*(OMS*tau/PI),0.003,-0.42*Math.cos(OMS*tau));
+patio.setTrazos(SPRAY.map(([a,b])=>{const pts=[];for(let t=a;t<=b+1e-6;t+=1/60){const p=impacto(tauDe(t));pts.push({t,x:p.x,z:p.z,w:0.13});}return pts;}));
+const tmpM=new THREE.Matrix4();
+function apuntarPistola(G,P){const X=P.clone().sub(G).normalize();const up=V3(0,1,0);const Y=up.clone().addScaledVector(X,-up.dot(X)).normalize();const Z=V3(0,0,0).crossVectors(X,Y);
+  tmpM.makeBasis(X,Y,Z);pist.root.position.copy(G);pist.root.quaternion.setFromRotationMatrix(tmpM);pist.root.updateMatrixWorld(true);}
+/* Lupe sostiene la pistola con la mano derecha; P: punto del suelo al que apunta */
+function lupeConPistola(st,{P=null,bajar=0,gat=0}={}){const yaw=st.yaw,fw=V3(Math.sin(yaw),0,Math.cos(yaw)),rt=V3(-Math.cos(yaw),0,Math.sin(yaw));
+  const b0=V3(st.pos[0],0,st.pos[1]);const G=b0.clone().addScaledVector(fw,0.15).addScaledVector(rt,0.1);G.y=0.47-0.05*bajar;
+  const Pd=b0.clone().addScaledVector(fw,0.62).addScaledVector(rt,0.16);Pd.y=0;
+  const tgt=P?P.clone().lerp(Pd,bajar):Pd;apuntarPistola(G,tgt);pist.root.visible=true;pist.apretar(gat);
+  st.manoR=G.clone();st.manosOcupadas=true;return tgt;}
+function lupeRociando(t,o={}){const st=base('lupe',t,{pos:[0,0],yaw:PI/2,pose:POSES[o.pose||'cadL'],inclina:0.05});
+  const I=chorroI(t);const P=impacto(tauDe(t));const tgt=lupeConPistola(st,{P,bajar:o.bajar??0,gat:I>0.01&&rociando(t)?1:0});
+  st.mirar=P.clone().add(V3(0,0.15,0));
+  if(I>0.01){const o2=pist.punta();const d=tgt.clone().sub(o2);const L=d.length();chorro.actualizar(o2,d.normalize(),L,0.012+L*0.035,I*0.6,t);}
+  return {st,P,I};}
+const WPAT=()=>{w.root.position.set(-0.82,0,-0.7);w.root.rotation.set(0,0.42,0);w.root.updateMatrixWorld(true);};
+function mangueraAlta(){const a=w.punto('salida'),b=pist.entradaManguera();
+  const pts=[a,a.clone().add(V3(-0.05,-0.03,0.02)),V3(a.x-0.07,0.05,a.z+0.1),V3(a.x+0.02,0.008,a.z+0.42),V3(-0.3,0.008,0.55),V3(b.x-0.16,0.008,b.z+0.14),V3(b.x-0.06,0.1,b.z+0.05),b.clone().add(V3(0,-0.05,0)),b];
+  mangAP.mesh.visible=true;return mangAP.actualizar(pts);}
+function mangueraJardin(){const a=patio.puntoLlaveJardin(),b=w.punto('entrada');
+  const pts=[a,V3(a.x,0.22,a.z+0.02),V3(a.x+0.04,0.008,a.z+0.18),V3(lerp(a.x,b.x,0.5)+0.05,0.008,lerp(a.z,b.z,0.5)+0.05),V3(b.x+0.04,0.008,b.z+0.1),V3(b.x,0.04,b.z+0.03),b];
+  mangJ.mesh.visible=true;mangJ.actualizar(pts);}
+function patioBase(t,{motor=true}={}){usar(patio);WPAT();if(motor)w.vibrar(0.0012,t);patio.limpiar(t);mangueraJardin();renderer.toneMappingExposure=1.0;}
+function tallerBase(){usar(taller);w.root.position.set(0,0,0);w.root.rotation.set(0,0,0);w.root.updateMatrixWorld(true);renderer.toneMappingExposure=1.05;}
+
+/* ---------- motor: ángulo del cigüeñal en la toma de rayos X ---------- */
+const AP=PI/1.85,TH165=0.04+AP*1.85*1.85,TH188=TH165+TAU*2.3;
+function thetaMotor(t){if(t<13.3)return -3*PI*(1-eo(pr(t,12.2,13.3)));if(t<14.65)return 0.04*pr(t,13.3,14.65);
+  if(t<16.5){const u=t-14.65;return 0.04+AP*u*u;}if(t<18.8)return TH165+TAU*(t-16.5);const u=t-18.8;return TH188+TAU*(u+0.48*u*u*u);}
+const thetaBomba=(t,t0)=>{const u=Math.max(0,t-t0);return TAU*0.55*(u<0.5?u*u:u-0.25);};
+function aguaBomba(th,o={}){const n=w.alfas.map((a,k)=>th/TAU-k/3);
+  w.agua({n,salidaS:o.salidaS??th*0.02,salidaVis:o.salidaVis??1,bypassS:o.bypassS??null,bypassVis:o.bypassVis??0,vis:o.vis??1});
+  const fr=x_=>x_-Math.floor(x_);
+  w.valvulas(n.map(v=>{const f=fr(v);return f<0.5?Math.sin(f*2*PI):0;}),n.map(v=>{const f=fr(v);return f>0.5?Math.sin((f-0.5)*2*PI)*(o.salidaVis??1):0;}));}
+
+/* ================= TOMAS ================= */
+/* S1a · gancho: el chorro abre una franja limpia en el piso sucio */
+function s1a(t){patioBase(t);const {st,P}=lupeRociando(t);lupe.aplicar(hablar(st,'lupe',t));chepe.root.visible=false;mangueraAlta();
+  const P2=impacto(Math.max(0,tauDe(t)-0.3));const C=P.clone().lerp(P2,0.6);const k=pr(t,0,1.6);
+  const tip=pist.punta();const L0=C.clone().lerp(tip,0.32);camLook(V3(C.x+0.66-0.08*k,0.52-0.04*k,C.z+0.56),L0,42);
+  dof(cam.position.distanceTo(P),0.011,0.012);}
+/* S1b · Lupe rociando, plano 3/4 */
+function s1b(t){patioBase(t);const k=eio(pr(t,1.6,3.6));
+  camLook(V3(lerp(1.5,1.36,k),lerp(1.02,0.95,k),lerp(2.05,1.86,k)),V3(0.24,0.62,0.05),30);
+  const {st}=lupeRociando(t,{bajar:eio(pr(t,3.45,3.62))});st.cejas.sube=0.35;st.sonrisa=0.55;
+  const lk=eio(pr(t,2.45,2.85));st.mirar=st.mirar.clone().lerp(cam.position,lk*0.85);
+  lupe.aplicar(hablar(st,'lupe',t));chepe.root.visible=false;mangueraAlta();
+  dof(cam.position.distanceTo(V3(0,0.9,0)),0.005,0.008);}
+/* S2 · llega Don Chepe */
+const CH2A=[1.55,0.1],CH2B=[0.7,0.02];
+function s2(t){patioBase(t);const k=eio(pr(t,3.6,5.9));
+  camLook(V3(lerp(0.4,0.37,k),lerp(1.02,1.0,k),lerp(2.95,2.75,k)),V3(0.4,0.62,-0.05),40);
+  const cp=cam.position,mir=(p,a)=>p.clone().lerp(cp,a);
+  const wk=pr(t,3.6,4.3),s=eo(wk);const px=lerp(CH2A[0],CH2B[0],s),pz=lerp(CH2A[1],CH2B[1],s);
+  const dist=Math.hypot(CH2B[0]-CH2A[0],CH2B[1]-CH2A[1])*s;
+  const yawW=Math.atan2(CH2B[0]-CH2A[0],CH2B[1]-CH2A[1]),yawF=-0.95;const yaw=lerp(yawW,yawF,eio(pr(t,4.15,4.6)));
+  const cst=base('chepe',t,{pos:[px,pz],yaw,paso:wk<1?dist/0.32*PI:null,ampPaso:1-pr(wk,0.8,1),
+    pose:poseEn(t,[[3.6,'limpiar'],[4.35,'manos'],[5.1,'reposo']]),manosOcupadas:t<4.35});
+  const lHead=cabezaDe(lupe).add(V3(0,0.15,0));
+  cst.mirar=t<4.85?mir(lHead,0.3):(t<5.15?cp.clone():mir(w.punto('motor'),0.62));
+  if(t>5.12)cst.apunta=w.punto('motor');
+  chepe.aplicar(hablar(cst,'chepe',t,0.9));
+  const st=base('lupe',t,{pos:[0,0],yaw:lerp(PI/2,1.1,eio(pr(t,3.9,4.4))),pose:POSES.cadL,sonrisa:0.8});lupeConPistola(st,{bajar:1});
+  st.mirar=t<5.2?mir(cabezaDe(chepe).add(V3(0,0.15,0)),0.2):mir(w.punto('motor'),0.3);lupe.aplicar(st);mangueraAlta();
+  dof(cam.position.distanceTo(V3(0.35,0.9,0)),0.004,0.007);}
+/* S3 · el taller: ¡se desarma! */
+function s3(t){tallerBase();const ke=pr(t,5.95,6.75);w.explotar(eo(ke),{escalon:0.5});
+  const k=pr(t,5.9,7.05);const an=lerp(0.66,0.56,k),R=lerp(2.45,2.3,k);camLook(V3(Math.sin(an)*R,lerp(1.2,1.12,k),Math.cos(an)*R),V3(0.02,0.42,0),32);
+  const c=base('chepe',t,{pos:[-0.78,0.3],yaw:0.9,pose:POSES.caderas});c.mirar=WL(0,0.4,0);chepe.aplicar(c);
+  const l=base('lupe',t,{pos:[0.86,-0.42],yaw:-0.6,pose:poseEn(t,[[5.9,'reposo'],[6.05,'asombro']],0.2),sonrisa:0.9,cejas:{sube:0.8,enojo:0}});l.boca=0.5*pr(t,6.0,6.2);l.mirar=WL(0,0.45,0);lupe.aplicar(l);}
+/* S4 · dos partes: motor y bomba */
+function s4(t){tallerBase();w.explotar(1,{escalon:0.5});
+  const k=eio(pr(t,7.05,12.2));const an=lerp(0.56,0.44,k),R=lerp(2.3,2.08,k);camLook(V3(Math.sin(an)*R,lerp(1.1,1.0,k),Math.cos(an)*R),V3(-0.04,0.36,0.03),32);
+  const km=pr(t,8.62,8.92)*(1-pr(t,10.28,10.5)),kb=pr(t,10.36,10.66);
+  w.resaltar(MOTOR,0xff7a1a,km);w.resaltar(BOMBA,0x2a9dff,kb);
+  const pm_=w.punto('motor'),pb=w.punto('bomba');
+  const c=base('chepe',t,{pos:[-0.78,0.3],yaw:0.9,pose:POSES.manos});
+  if(t>8.5&&t<10.25)c.apunta=pm_;else if(t>=10.25&&t<11.9)c.apunta=pb;
+  c.mirar=t<8.5?cam.position.clone():(t<10.25?pm_:(t<11.4?pb:cam.position.clone()));chepe.aplicar(hablar(c,'chepe',t,0.8));
+  const l=base('lupe',t,{pos:[0.86,-0.42],yaw:-0.6,pose:POSES.brazosCruzados,sonrisa:0.7});l.mirar=t<8.6?cabezaDe(chepe):(t<10.35?pm_:pb);lupe.aplicar(l);}
+/* S5 · rayos X del motor */
+function s5(t){tallerBase();modoRX();chepe.root.visible=lupe.root.visible=false;
+  w.ocultar([...CARCASA,...BOMBA],1);w.partes.bomba.g.visible=false;const kx=eio(pr(t,12.2,12.6));w.fantasma(['motor'],kx,0.05);w.rayosX(true);
+  const th=thetaMotor(t);w.angulo(th);
+  let I=0,S=0;
+  if(t>=13.3&&t<14.65){S=Math.exp(-(t-13.3)*8)+0.35*Math.exp(-Math.abs(t-13.6)*25);I=t>13.36?lerp(0.08,0.45,ei(pr(t,13.36,14.6))):0;}
+  else if(t>=14.65&&t<16.5){I=lerp(0.45,1.25,pr(t,14.65,14.71));if(t>=14.71)I=1.25*Math.exp(-(t-14.71)*1.15);}
+  else if(t>=16.5){const th0=thetaMotor(t-1/30);const ps=((th%(4*PI))+4*PI)%(4*PI);I=ps<1.4?Math.exp(-ps*2.2):0;if(Math.floor(th/(4*PI))>Math.floor(th0/(4*PI)))I=Math.max(I,0.95);S=ps<0.3?1-ps/0.3:0;}
+  w.combustion(I);w.chispazo(S);
+  // cámara (coordenadas locales de la máquina)
+  const lookA=V3(0.064,0.329,-0.02),lookB=V3(0.08,0.372,-0.02),lookC=V3(0.055,0.3,-0.02);
+  let look,d;
+  if(t<13.3){look=lookA;d=lerp(1.0,0.82,eio(pr(t,12.2,13.3)));}
+  else if(t<14.65){const k=eio(pr(t,13.3,14.65));look=lookA.clone().lerp(lookB,k);d=lerp(0.82,0.5,k);}
+  else if(t<16.5){const k=eio(pr(t,14.75,16.4));look=lookB.clone().lerp(lookC,k);d=lerp(0.5,0.74,k);}
+  else{const k=eio(pr(t,16.5,21.3));look=lookC;d=lerp(0.74,0.9,k);}
+  const dir=V3(0.17+0.05*Math.sin(t*0.4),0.07,-1).normalize();let cp=look.clone().addScaledVector(dir,d);
+  let sh=0;if(t>14.65&&t<15.1)sh=0.008*(1-pr(t,14.65,15.1));if(t>18.8)sh+=0.0035*pr(t,18.8,21.0);
+  cp.add(V3((rnd(t*91)-0.5)*sh,(rnd(t*73)-0.5)*sh,0));
+  camLook(WL(cp.x,cp.y,cp.z),WL(look.x,look.y,look.z),30);rayos(kx);
+  if(t>14.65&&t<14.85)renderer.toneMappingExposure=1.05+0.22*(1-pr(t,14.65,14.85));}
+/* S6 · Lupe: "¿Y el agua?" */
+function s6(t){tallerBase();w.explotar(1,{escalon:0.5});chepe.root.visible=false;
+  const LP=[0.92,-0.26],yaw=-0.72;const k=eio(pr(t,21.3,23.1));
+  const d=plano(V3(LP[0],0.9,LP[1]),lerp(1.0,0.88,k),yaw+0.38,0.05,30);
+  const l=base('lupe',t,{pos:LP,yaw,pose:poseEn(t,[[21.3,'reposo'],[21.42,'pensar']],0.3),cejas:{sube:0.6,enojo:0},sonrisa:0.5});
+  l.mirar=t<22.35?V3(-0.8,0.95,0.4):cam.position.clone();lupe.aplicar(hablar(l,'lupe',t,0.2));
+  dof(d,0.01,0.014);}
+/* S7 · rayos X de la bomba */
+function s7(t){tallerBase();modoRX();chepe.root.visible=lupe.root.visible=false;
+  w.ocultar(CARCASA,1);const ks=eio(pr(t,23.15,23.85));w.explotarParte('bomba',1-ks);
+  w.fantasma(['motor'],1,0.04);const kx=eio(pr(t,23.95,24.45));w.fantasma(BOMBA,kx,0.06);w.rayosX(true);rayos(1);
+  const th=thetaBomba(t,23.95);w.angulo(th);
+  const kp=win(t,24.25,26.0,0.2,0.3);w.plato.traverse(m=>{if(m.isMesh&&m.material.emissive)m.material.emissive.setRGB(0.55*kp,0.36*kp,0.05*kp);});
+  w.brilloEmbolos([0,1,2].map(i=>win(t,25.85+i*0.18,27.2,0.15,0.3)));
+  aguaBomba(th,{vis:pr(t,27.15,27.6)});
+  const look0=V3(0.03,0.235,0.1),look1=V3(0.03,0.235,0.155),look2=V3(0.03,0.25,0.2);
+  let look,off;
+  if(t<24.0){look=look0;off=V3(0.62,0.16,0.42);}
+  else{const k=eio(pr(t,24.0,24.8)),k2=eio(pr(t,28.9,29.6));look=look0.clone().lerp(look1,k).lerp(look2,k2);off=V3(0.62,0.16,0.42).lerp(V3(0.46,0.17,0.3),k);off.applyAxisAngle(V3(0,1,0),0.12*Math.sin((t-24)*0.35));}
+  if(t<24.0)off.multiplyScalar(lerp(1.06,1.0,pr(t,23.1,24.0)));
+  const cp=look.clone().add(off);camLook(WL(cp.x,cp.y,cp.z),WL(look.x,look.y,look.z),30);}
+/* S8a · de la bomba a la boquilla (patio) */
+function s8a(t){patioBase(t);const {st}=lupeRociando(t);st.sonrisa=0.85;lupe.aplicar(st);chepe.root.visible=false;mangueraAlta();
+  const k=eio(pr(t,31.3,33.1));const tip=pist.punta();
+  const cp=tip.clone().add(V3(lerp(-0.1,0.0,k),lerp(0.17,0.08,k),lerp(0.92,0.42,k)));
+  const look=tip.clone().add(V3(lerp(-0.13,-0.01,k),lerp(0.02,-0.01,k),0));camLook(cp,look,30);dof(cp.distanceTo(tip),0.008,0.012);}
+/* S8b · corte de la boquilla: el hoyito acelera el agua */
+function s8b(t){tallerBase();modoRX();chepe.root.visible=lupe.root.visible=false;w.root.visible=false;boq.root.visible=true;boq.actualizar(t);
+  const c=boq.punto(0.03);const k=eio(pr(t,33.1,34.6));camLook(c.clone().add(V3(0.1-0.04*k,0.02,lerp(0.62,0.52,k))),c.clone().add(V3(0,-0.02,0)),30);rayos(1,1.0);}
+/* S8c · comparación: llave de casa contra la hidrolavadora (pantalla dividida) */
+function s8cArriba(t){patioBase(t);const {st}=lupeRociando(t);lupe.aplicar(st);chepe.root.visible=false;mangueraAlta();
+  patio.chorrito.visible=true;patio.chorrito.scale.set(1+0.08*Math.sin(t*37),1,1+0.08*Math.cos(t*31));
+  const s=patio.puntoLlave();camLook(s.clone().add(V3(0.34,0.0,0.46)),s.clone().add(V3(0,-0.1,0)),24);dof(0.58,0.012,0.012);}
+function s8cAbajo(t){patioBase(t);const {st,P}=lupeRociando(t);lupe.aplicar(st);chepe.root.visible=false;mangueraAlta();
+  camLook(V3(P.x+0.42,0.3,P.z+0.36),V3(P.x-0.12,0.08,P.z-0.06),26);dof(cam.position.distanceTo(P),0.01,0.012);}
+/* S9 · "¿Y si suelto el gatillo?" */
+function s9(t){patioBase(t);const k=eio(pr(t,38.3,39.9));
+  const {st}=lupeRociando(t,{bajar:eio(pr(t,38.85,39.15))*0.6});
+  const d=plano(V3(0.14,0.74,0.12),lerp(1.1,1.0,k),PI/2-0.62,0.03,30);
+  st.mirar=t<38.95?st.mirar:cam.position.clone();st.cejas.sube=0.55;st.sonrisa=0.45;lupe.aplicar(hablar(st,'lupe',t,0.2));
+  chepe.root.visible=false;mangueraAlta();dof(d,0.009,0.012);}
+/* S10 · válvula de descarga */
+function s10(t){tallerBase();modoRX();chepe.root.visible=lupe.root.visible=false;
+  w.ocultar(CARCASA,1);w.fantasma(['motor'],1,0.04);w.fantasma(BOMBA,1,0.06);w.rayosX(true);rayos(1);
+  const th=thetaBomba(t,39.5);w.angulo(th);const kd=eio(pr(t,40.45,40.95));w.descargaAbierta(kd);
+  const thF=thetaBomba(40.7,39.5);aguaBomba(th,{salidaS:Math.min(th,thF)*0.02,salidaVis:1-kd,bypassS:th*0.02,bypassVis:kd});
+  const look0=V3(0.03,0.255,0.2),look1=V3(0.03,0.28,0.215);const k=eio(pr(t,39.9,41.0));const look=look0.clone().lerp(look1,k);
+  const off=V3(0.5,0.2,0.36).lerp(V3(0.38,0.17,0.3),k);off.applyAxisAngle(V3(0,1,0),-0.1*Math.sin((t-40)*0.4));
+  const cp=look.clone().add(off);camLook(WL(cp.x,cp.y,cp.z),WL(look.x,look.y,look.z),30);}
+/* S11 · ¡a armarla otra vez! + arranque */
+const CH11A=[0.2,-0.8],CH11B=[0.0,-0.38];
+function s11(t,cerca=false){tallerBase();lupe.root.visible=false;
+  if(t<45.95)w.explotar(1,{escalon:0.5});else w.armar(pr(t,45.95,47.6),{escalon:0.55});
+  const on=t>=48.35;if(on){w.vibrar(0.0018,t);w.angulo(t*55);}
+  const k=eio(pr(t,44.8,49.0));if(!cerca)camLook(V3(lerp(0.42,0.34,k),lerp(0.82,0.78,k),lerp(2.2,2.05,k)),V3(lerp(0.0,0.02,k),lerp(0.6,0.58,k),-0.22),36);
+  else{const kc=eio(pr(t,47.6,48.35));const J0r=w.punto('jaladera');w.jalar(null);
+    camLook(J0r.clone().add(V3(lerp(0.56,0.5,kc),lerp(0.1,0.12,kc),lerp(0.2,0.17,kc))),J0r.clone().add(V3(0,0.14,-0.07)),34);dof(0.6,0.006,0.008);}
+  // Don Chepe: gestos, da un paso, se agacha, jala la cuerda
+  const ks=eio(pr(t,46.95,47.45));const px=lerp(CH11A[0],CH11B[0],ks),pz=lerp(CH11A[1],CH11B[1],ks);
+  const dist=Math.hypot(CH11B[0]-CH11A[0],CH11B[1]-CH11A[1])*ks;
+  const yawC=Math.atan2(cam.position.x-px,cam.position.z-pz);
+  const ag=eio(pr(t,47.45,47.75))*(1-eio(pr(t,48.3,48.7)));const yawC0=Math.atan2(0.36-px,1.95-pz);
+  const c=base('chepe',t,{pos:[px,pz],yaw:cerca?yawC0:yawC,paso:ks>0&&ks<1?dist/0.32*PI:null,ampPaso:1,
+    pose:poseEn(t,[[44.8,'manos'],[45.05,'festejo'],[45.7,'manos']]),agache:ag,inclina:ag*0.12,y:-0.08*ag});
+  if(t>46.1&&t<46.95)c.apunta=WL(0,0.38,0.1);
+  const J0=w.punto('jaladera');let J=null;
+  if(t>=47.72&&t<48.33){const kp=eo(pr(t,47.95,48.16));J=J0.clone().add(V3(-0.31*kp,0.06+0.22*kp,0.04*kp));c.manoR=J;}
+  c.mirar=t<47.4?cam.position.clone():(t<48.4?J0.clone().lerp(cam.position,0.45):cam.position.clone());if(t>48.5)c.sonrisa=0.95;
+  chepe.aplicar(hablar(c,'chepe',t,0.9));
+  w.jalar(t>=47.72&&t<48.33?chepe.mano('R'):null);
+  // humo del escape
+  if(t>48.35){humo.visible=true;const m0=w.partes.mofle.g.localToWorld(V3(0.07,-0.03,0.07));humoM.forEach((m,i)=>{const u=pr(t,48.35+i*0.06,48.35+i*0.06+1.0);m.position.copy(m0).add(V3(0.1*u+0.02*rnd(i),0.18*u*u+0.05*u,0.1*u*(rnd(i+3)-0.3)));m.scale.setScalar(0.5+u*2.4);m.material.opacity=u>0?0.55*(1-u):0;});}}
+/* S12 · "¡Ahora sí entiendo!" */
+function s12(t){patioBase(t);const k=eio(pr(t,49.0,51.5));const an=lerp(-0.05,0.18,k);
+  const cp=V3(0.3+Math.cos(an)*1.55,lerp(0.88,0.95,k),-0.1+Math.sin(an)*1.55);camLook(cp,V3(0.35,0.58,0.0),32);
+  const {st}=lupeRociando(t,{pose:t<50.3?'cadL':'festL',bajar:eio(pr(t,51.55,51.7))});st.sonrisa=1;st.cejas.sube=0.5;if(t>49.6)st.mirar=st.mirar.clone().lerp(cam.position,0.65*eio(pr(t,49.6,49.9)));
+  lupe.aplicar(hablar(st,'lupe',t,0.3));mangueraAlta();
+  const c=base('chepe',t,{pos:[0.75,0.95],yaw:-2.6,pose:poseEn(t,[[49,'caderas'],[50.25,'pulgar']]),sonrisa:0.85});c.mirar=cabezaDe(lupe);chepe.aplicar(c);
+  dof(cam.position.distanceTo(V3(0,0.8,0)),0.004,0.007);}
+/* S13 · seguridad */
+function s13(t){patioBase(t);const CP=[1.0,0.72];const k=eio(pr(t,51.5,54.8));
+  const head=V3(CP[0],1.0,CP[1]);camLook(V3(lerp(1.36,1.3,k),lerp(1.0,0.97,k),lerp(3.45,3.2,k)),V3(CP[0],lerp(0.82,0.8,k),CP[1]),30);
+  const yaw=Math.atan2(cam.position.x-CP[0],cam.position.z-CP[1]);
+  const c=base('chepe',t,{pos:CP,yaw,pose:poseEn(t,[[51.5,'manos'],[52.4,'dedoArriba']],0.25)});
+  const enojo=win(t,52.5,54.7,0.2,0.3);c.cejas={sube:0,enojo:enojo*0.75};c.sonrisa=lerp(0.55,0.05,enojo);c.mirar=cam.position.clone();
+  chepe.aplicar(hablar(c,'chepe',t,0.5));
+  const st=base('lupe',t,{pos:[0,0],yaw:PI/2,pose:POSES.cadL,sonrisa:0.6});lupeConPistola(st,{bajar:1});st.mirar=cabezaDe(chepe);lupe.aplicar(st);mangueraAlta();
+  dof(cam.position.distanceTo(head),0.008,0.012);}
+/* S14 · cierre */
+function s14(t){patioBase(t);const k=eio(pr(t,54.8,58.6));
+  camLook(V3(lerp(0.55,0.53,k),lerp(1.0,0.97,k),lerp(3.3,3.05,k)),V3(0.5,0.66,0.12),36);
+  const LP=[0.2,0.32],CP=[0.72,0.0];const yL=Math.atan2(cam.position.x-LP[0],cam.position.z-LP[1]),yC=Math.atan2(cam.position.x-CP[0],cam.position.z-CP[1]);
+  const l=base('lupe',t,{pos:LP,yaw:yL+0.12,pose:poseEn(t,[[54.8,'reposo'],[55.0,'saludarDos'],[56.6,'reposo']],0.25),sonrisa:1});
+  if(t>56.65)l.apunta=cam.position.clone();l.mirar=cam.position.clone();lupe.aplicar(hablar(l,'lupe',t,0.2));
+  const c=base('chepe',t,{pos:CP,yaw:yC-0.15,pose:poseEn(t,[[54.8,'reposo'],[55.3,'saludar']],0.3),sonrisa:0.9});c.mirar=cam.position.clone();chepe.aplicar(c);}
+
+const SHOTS=[
+  {a:0,b:1.6,f:s1a},{a:1.6,b:3.6,f:s1b},{a:3.6,b:5.9,f:s2},{a:5.9,b:7.05,f:s3},{a:7.05,b:12.2,f:s4},
+  {a:12.2,b:21.3,f:s5},{a:21.3,b:23.1,f:s6},{a:23.1,b:31.3,f:s7},{a:31.3,b:33.1,f:s8a},{a:33.1,b:34.6,f:s8b},
+  {a:34.6,b:38.3,split:[s8cArriba,s8cAbajo]},{a:38.3,b:39.9,f:s9},{a:39.9,b:44.8,f:s10},{a:44.8,b:49.0,f:s11},
+  {a:49.0,b:51.5,f:s12},{a:51.5,b:54.8,f:s13},{a:54.8,b:DUR+1,f:s14}];
+
+/* ================= TEXTOS EN PANTALLA ================= */
+const F=(w_,s)=>`${w_} ${s}px RD, "Inter Display", Inter, sans-serif`;
+function tw(s,size,w_=900,ls=0){x.save();x.font=F(w_,size);x.letterSpacing=ls+'px';const m=x.measureText(s).width;x.restore();return m;}
+function T(s,X,Y,size,col,w_=900,al='center',a=1,o={}){if(a<=0)return;x.save();x.globalAlpha*=a;x.font=F(w_,size);x.textAlign=al;x.textBaseline='middle';x.letterSpacing=(o.ls||0)+'px';
+  if(o.shadow!==false){x.shadowColor=o.shc||'rgba(0,0,0,.55)';x.shadowBlur=o.sb??18;x.shadowOffsetY=o.so??4;}
+  if(o.stroke){x.lineJoin='round';x.lineWidth=o.stroke;x.strokeStyle=o.sc||'#0b0d12';x.strokeText(s,X,Y);x.shadowColor='transparent';}
+  x.fillStyle=col;x.fillText(s,X,Y);x.restore();}
+function rr(X,Y,w_,h,r){x.beginPath();x.roundRect(X,Y,w_,h,r);}
+function at(X,Y,s,r,a,fn){if(a<=0||s<=0)return;x.save();x.translate(X,Y);x.rotate(r);x.scale(s,s);x.globalAlpha*=a;fn();x.restore();}
+/* chip oscuro (estilo de la referencia) */
+function chip(s,X,Y,k,o={}){if(k<=0)return;const size=o.size||38,bg=o.bg||'rgba(16,18,24,.86)',fg=o.fg||WHITE;const w_=tw(s,size,o.w||800,1)+size*1.15,h=size*1.6;
+  at(X,Y,lerp(0.7,1,back(k)),0,cl(k*2),()=>{x.shadowColor='rgba(0,0,0,.4)';x.shadowBlur=16;x.shadowOffsetY=5;rr(-w_/2,-h/2,w_,h,o.r??h/2);x.fillStyle=bg;x.fill();x.shadowColor='transparent';
+    if(o.borde){x.lineWidth=3;x.strokeStyle=o.borde;x.stroke();}T(s,0,size*0.04,size,fg,o.w||800,'center',1,{shadow:false,ls:1});});}
+/* etiqueta grande inferior: líneas de [texto,color] */
+function etiqueta(lineas,k,Y=1330,size=86){if(k<=0)return;const gap=size*1.04;const n=lineas.length;
+  at(540,Y,lerp(0.82,1,back(k)),0,cl(k*1.8),()=>{lineas.forEach((ln,i)=>{const yy=(i-(n-1)/2)*gap;
+    let tot=0;const ws=ln.map(([s])=>{const m=tw(s,size,900,0);tot+=m;return m;});const sc_=Math.min(1,980/tot);let cx=-tot*sc_/2;
+    ln.forEach(([s,col],j)=>{at(cx+ws[j]*sc_/2,yy,sc_,0,1,()=>T(s,0,0,size,col,900,'center',1,{stroke:12,sc:'rgba(8,10,14,.85)',sb:22,so:6}));cx+=ws[j]*sc_;});});});}
+/* llamada con línea guía a un punto 3D */
+function callout(txt,P,k,o={}){if(k<=0||!P)return;const [X,Y,z]=proj(P);if(z>1)return;const dx=o.dx??170,dy=o.dy??-130,size=o.size||40,col=o.col||WHITE,acc=o.acc||YEL;
+  const kl=eo(cl(k*1.8)),kt=back(cl((k-0.35)*1.6));const tx=X+dx,ty=Y+dy;const wT=tw(txt,size,900,1)+size*1.2,hT=size*1.58;
+  let bx=dx>=0?tx:tx-wT;bx=Math.max(40,Math.min(W-40-wT,bx));
+  const ex=dx>=0?bx:bx+wT;
+  x.save();x.globalAlpha*=cl(k*3);x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=10;
+  x.strokeStyle=WHITE;x.lineWidth=4.5;x.lineCap='round';x.beginPath();x.moveTo(X,Y);x.lineTo(lerp(X,ex,kl),lerp(Y,ty,kl));x.stroke();
+  x.fillStyle=WHITE;x.beginPath();x.arc(X,Y,9,0,7);x.fill();x.strokeStyle=acc;x.lineWidth=3.5;x.beginPath();x.arc(X,Y,15+3*Math.sin(performance.now()*0+(o.t||0)*7),0,7);x.stroke();x.restore();
+  if(kt>0)at(bx+wT/2,ty,lerp(0.6,1,kt),0,cl((k-0.35)*3),()=>{x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=14;x.shadowOffsetY=4;rr(-wT/2,-hT/2,wT,hT,14);x.fillStyle='rgba(14,16,22,.88)';x.fill();x.shadowColor='transparent';
+    x.fillStyle=acc;rr(-wT/2,-hT/2,10,hT,[14,0,0,14]);x.fill();T(txt,6,size*0.05,size,col,900,'center',1,{shadow:false,ls:1});});}
+/* nombre de personaje */
+function nombre(nm,rol,acc,X,Y,k){if(k<=0)return;at(X,Y,lerp(0.8,1,back(k)),0,cl(k*2),()=>{const s=78;const wN=tw(nm,s,900,1);
+  T(nm,0,0,s,WHITE,900,'center',1,{stroke:12,sc:'rgba(8,10,14,.85)',sb:20,ls:1});
+  x.fillStyle=acc;rr(-wN/2,s*0.55,wN*eo(cl(k*1.5)),12,6);x.fill();});chip(rol,X,Y+108,cl((k-0.25)*1.6),{size:34});}
+/* medidor (manómetro / tacómetro) */
+function medidor(X,Y,R,v,vmax,zonas,titulo,valor,k){if(k<=0)return;at(X,Y,lerp(0.7,1,back(k)),0,cl(k*2),()=>{const a0=PI*0.75,a1=PI*2.25;
+  x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=20;x.beginPath();x.arc(0,0,R+16,0,7);x.fillStyle='rgba(14,16,22,.9)';x.fill();x.shadowColor='transparent';
+  zonas.forEach(([z0,z1,c])=>{x.beginPath();x.arc(0,0,R,lerp(a0,a1,z0/vmax),lerp(a0,a1,z1/vmax));x.strokeStyle=c;x.lineWidth=16;x.stroke();});
+  for(let i=0;i<=10;i++){const a=lerp(a0,a1,i/10);x.beginPath();x.moveTo(Math.cos(a)*(R-22),Math.sin(a)*(R-22));x.lineTo(Math.cos(a)*(R-34),Math.sin(a)*(R-34));x.strokeStyle='rgba(255,255,255,.7)';x.lineWidth=3;x.stroke();}
+  const a=lerp(a0,a1,cl(v/vmax));x.beginPath();x.moveTo(-Math.cos(a)*14,-Math.sin(a)*14);x.lineTo(Math.cos(a)*(R-14),Math.sin(a)*(R-14));x.strokeStyle=WHITE;x.lineWidth=7;x.lineCap='round';x.stroke();
+  x.beginPath();x.arc(0,0,11,0,7);x.fillStyle=RED;x.fill();
+  T(valor,0,R*0.5,R*0.3,WHITE,900,'center',1,{shadow:false});T(titulo,0,R+48,30,WHITE,800,'center',1,{ls:2});});}
+function sello(s,X,Y,size,col,rot,k){if(k<=0)return;at(X,Y,lerp(2.3,1,back(k)),rot,cl(k*3),()=>{const w_=tw(s,size,900,4)+size*0.9,h=size*1.45;
+  rr(-w_/2,-h/2,w_,h,16);x.fillStyle='rgba(255,59,48,.16)';x.fill();x.lineWidth=9;x.strokeStyle=col;x.stroke();rr(-w_/2+13,-h/2+13,w_-26,h-26,9);x.lineWidth=3;x.stroke();
+  T(s,0,size*0.05,size,col,900,'center',1,{shadow:false,ls:4});});}
+function aviso(X,Y,s,k){if(k<=0)return;at(X,Y,lerp(0.5,1,back(k))*(1+0.04*Math.sin(k*20)),0,cl(k*2),()=>{x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=20;
+  x.beginPath();x.moveTo(0,-s*0.62);x.lineTo(s*0.62,s*0.45);x.lineTo(-s*0.62,s*0.45);x.closePath();x.lineJoin='round';x.lineWidth=s*0.12;x.strokeStyle=YEL;x.fillStyle=RED;x.stroke();x.fill();
+  x.shadowColor='transparent';T('!',0,s*0.05,s*0.7,WHITE,900,'center',1,{shadow:false});});}
+function flecha(x1,y1,x2,y2,col,lw,k){if(k<=0)return;const ex=lerp(x1,x2,k),ey=lerp(y1,y2,k);x.save();x.strokeStyle=col;x.fillStyle=col;x.lineWidth=lw;x.lineCap='round';x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=10;
+  x.beginPath();x.moveTo(x1,y1);x.lineTo(ex,ey);x.stroke();const a=Math.atan2(y2-y1,x2-x1);x.beginPath();x.moveTo(ex+Math.cos(a)*lw*1.2,ey+Math.sin(a)*lw*1.2);x.lineTo(ex+Math.cos(a+2.5)*lw*3,ey+Math.sin(a+2.5)*lw*3);x.lineTo(ex+Math.cos(a-2.5)*lw*3,ey+Math.sin(a-2.5)*lw*3);x.closePath();x.fill();x.restore();}
+
+/* subtítulos arriba, palabra por palabra (actual en negrita, anteriores tenues, siguientes ocultas) */
+const toks=WORDS.map(([w_,s,e,who,id])=>({w:w_,s,e,who,id}));
+const groups=[];{let cur=[];toks.forEach(tk=>{const prev=cur[cur.length-1];const len=cur.reduce((a,b)=>a+b.w.length+1,0)+tk.w.length;
+  if(cur.length&&(tk.id!==prev.id||cur.length>=4||len>24||(tk.s-prev.e)>0.32||/[.,?!:;…]$/.test(prev.w))){groups.push(cur);cur=[];}cur.push(tk);});if(cur.length)groups.push(cur);}
+groups.forEach((g,i)=>{g.t0=g[0].s-0.05;const nx=groups[i+1];g.t1=nx?Math.min(nx[0].s-0.05,g[g.length-1].e+0.7):g[g.length-1].e+0.7;});
+function subtitulos(t,Y=300){const g=groups.find(g=>t>=g.t0&&t<g.t1);if(!g)return;const size=62;
+  x.save();x.font=F(900,size);const sp=x.measureText(' ').width;const ws=g.map(w_=>x.measureText(w_.w).width);x.restore();
+  const tot=ws.reduce((a,b)=>a+b,0)+sp*(g.length-1);const s=Math.min(1,960/tot);let cx=540-tot*s/2;const acc=g[0].who==='lupe'?GREEN:RED;
+  let act=-1;g.forEach((w_,i)=>{if(t>=w_.s-0.03)act=i;});
+  g.forEach((w_,i)=>{const ww=ws[i]*s;if(i<=act){const cur=i===act;const k=eo(pr(t,w_.s-0.03,w_.s+0.07));
+    at(cx+ww/2,Y-(cur?4*k:0),s*(cur?lerp(0.9,1,back(k)):1),0,1,()=>T(w_.w,0,0,size,WHITE,cur?900:700,'center',cur?1:0.62,{sb:cur?16:10,so:3,shc:'rgba(0,0,0,.75)'}));
+    if(cur){x.fillStyle=acc;x.globalAlpha=k;rr(cx,Y+size*0.52,ww,7,3.5);x.fill();x.globalAlpha=1;}}
+    cx+=ww+sp*s;});}
+
+function hud(t){
+  // nombres
+  nombre('LUPE','LA CURIOSA',GREEN,540,1300,win(t,1.75,3.45,0.25,0.2));
+  nombre('DON CHEPE','EL MECÁNICO',RED,540,1300,win(t,3.95,5.75,0.25,0.2));
+  // S3–S4
+  etiqueta([[['HIDROLAVADORA',WHITE]],[['A GASOLINA',RED]]],win(t,6.0,7.0,0.2,0.15),1320,92);
+  etiqueta([[['2 ',WHITE],['PARTES',RED]]],win(t,7.5,12.1,0.22,0.2),1330,100);
+  if(t>=7.05&&t<12.2){callout('MOTOR',w.punto('motor'),win(t,8.7,12.1,0.35,0.2),{dx:-150,dy:-210,acc:ORANGE,t});
+    callout('BOMBA',w.punto('bomba'),win(t,10.43,12.1,0.35,0.2),{dx:120,dy:-260,acc:BLUE,t});}
+  // S5
+  if(t>=12.2&&t<21.3){chip('MOTOR DE 4 TIEMPOS',540,1460,win(t,12.4,13.2,0.2,0.15));
+    callout('BUJÍA',w.punto('bujia'),win(t,12.5,14.1,0.3,0.2),{dx:150,dy:-170,t});
+    etiqueta([[['LA GASOLINA ',WHITE],['EXPLOTA',RED]]],win(t,14.68,16.05,0.15,0.2),1330,82);
+    callout('PISTÓN',w.punto('piston'),win(t,16.15,17.5,0.3,0.2),{dx:160,dy:-150,t});
+    callout('CIGÜEÑAL',w.punto('cigueñal'),win(t,17.85,19.1,0.3,0.2),{dx:-120,dy:190,t});
+    etiqueta([[['+3,000',WHITE]],[['VUELTAS POR MINUTO',RED]]],win(t,18.87,21.3,0.2,0.12),1320,90);
+    const rpm=t<18.9?0:Math.round(lerp(600,3600,eio(pr(t,18.9,20.9)))/10)*10;medidor(820,560,120,rpm,4000,[[0,3000,'#3fd67f'],[3000,3700,YEL],[3700,4000,RED]],'RPM',rpm.toLocaleString('en-US'),win(t,18.9,21.3,0.25,0.12));
+    if(t<12.6){const y=lerp(-40,H+40,eio(pr(t,12.2,12.6)));const g=x.createLinearGradient(0,y-60,0,y+60);g.addColorStop(0,'rgba(90,200,255,0)');g.addColorStop(0.5,'rgba(150,225,255,.75)');g.addColorStop(1,'rgba(90,200,255,0)');x.fillStyle=g;x.fillRect(0,y-60,W,120);}
+    chip('RAYOS X',540,430,win(t,12.4,14.0,0.2,0.2),{size:30,bg:'rgba(40,130,230,.85)'});}
+  // S6
+  chip('¿Y EL AGUA?',540,1460,win(t,21.5,23.05,0.15,0.15),{bg:RED,size:44});
+  // S7
+  if(t>=23.1&&t<31.3){chip('CÁMARA LENTA',540,430,win(t,24.0,31.2,0.2,0.2),{size:30,bg:'rgba(40,130,230,.85)'});
+    callout('PLATO INCLINADO',w.punto('plato'),win(t,24.3,26.0,0.3,0.2),{dx:-90,dy:-230,t});
+    callout('3 PISTONES',w.punto('embolos'),win(t,25.85,27.4,0.3,0.2),{dx:90,dy:-250,acc:ORANGE,t});
+    chip('CHUPAN AGUA',540,1460,win(t,27.3,29.3,0.2,0.2),{bg:'rgba(30,130,230,.92)',size:40});
+    callout('VÁLVULAS',w.punto('valvulas'),win(t,29.37,31.2,0.3,0.2),{dx:110,dy:-210,acc:GREEN,t});
+    etiqueta([[['UN SOLO ',WHITE],['SENTIDO',RED]]],win(t,29.6,31.25,0.2,0.15),1330,90);}
+  // S8
+  if(t>=31.3&&t<33.1)callout('BOQUILLA',pist.punta(),win(t,32.45,33.1,0.25,0.1),{dx:-260,dy:-200,acc:YEL,t});
+  if(t>=33.1&&t<34.6){callout('BOQUILLA',boq.puntoCuerpo(0.012),win(t,33.15,34.55,0.25,0.15),{dx:150,dy:-120,t});
+    callout('HOYITO',boq.punto(0.0375),win(t,33.85,34.55,0.25,0.12),{dx:180,dy:60,acc:RED,t});
+    chip('MÁS ANGOSTO = MÁS RÁPIDO',540,1460,win(t,33.95,34.55,0.2,0.12),{size:36});}
+  if(t>=34.6&&t<38.3){const k=win(t,34.6,38.3,0.2,0.15);
+    x.save();x.globalAlpha=k;x.fillStyle=WHITE;x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=14;x.fillRect(0,957,W,7);x.restore();
+    chip('LLAVE DE CASA',80+150,700,win(t,34.75,38.3,0.2,0.15),{size:34});
+    T('40–60 PSI',80,800,84,WHITE,900,'left',win(t,34.9,38.3,0.2,0.15),{stroke:12,sc:'rgba(8,10,14,.85)'});
+    chip('TU HIDROLAVADORA',80+185,1065,win(t,34.95,38.3,0.2,0.15),{size:34});
+    const psi=Math.round(lerp(0,3300,eio(pr(t,35.0,35.8)))/10)*10;T(psi.toLocaleString('en-US')+' PSI',80,1165,96,YEL,900,'left',win(t,35.0,38.3,0.15,0.15),{stroke:13,sc:'rgba(8,10,14,.85)'});
+    sello('×50',840,958,96,RED,-0.12,pr(t,35.87,36.2)*(1-pr(t,38.1,38.3)));
+    etiqueta([[['+50 VECES ',WHITE],['MÁS PRESIÓN',RED]]],win(t,36.45,38.3,0.2,0.15),1330,80);}
+  // S9
+  if(t>=38.3&&t<39.9){const g=pist.gatillo.localToWorld(V3(0,-0.03,0));callout('GATILLO',g,win(t,38.45,39.85,0.25,0.15),{dx:-210,dy:-170,acc:YEL,t});}
+  // S10
+  if(t>=39.9&&t<44.8){callout('VÁLVULA DE DESCARGA',w.punto('descarga'),win(t,40.2,42.6,0.3,0.2),{dx:-60,dy:250,acc:YEL,t});
+    chip('REGRESA A LA BOMBA',540,1460,win(t,41.25,43.55,0.2,0.2),{size:40,bg:'rgba(225,160,20,.94)',fg:'#1a1206'});
+    const p=t<40.5?lerp(3300,4300,eio(pr(t,39.9,40.4)))+40*Math.sin(t*60):lerp(4300,250,eio(pr(t,40.55,41.4)));
+    medidor(820,560,120,p,5000,[[0,3500,'#3fd67f'],[3500,4100,YEL],[4100,5000,RED]],'PRESIÓN EN LA BOMBA',Math.round(p/10)*10+' PSI',win(t,39.95,44.75,0.25,0.2));
+    etiqueta([[['PARA QUE NADA',WHITE]],[['REVIENTE',RED]]],win(t,43.65,44.8,0.15,0.1),1320,92);}
+  // S11
+  if(t>=44.8&&t<49.0){etiqueta([[['¡A ARMARLA!',WHITE]]],win(t,46.05,47.6,0.2,0.2),1330,92);
+    const n=TODAS.length,kk=pr(t,45.95,47.6);chip(`PIEZAS EN SU LUGAR: ${Math.min(n,Math.floor(kk*n+0.0001))}/${n}`,540,1460,win(t,46.0,47.85,0.2,0.2),{size:34});
+    const kb=pr(t,48.35,49.0);if(kb>0)at(780,800,lerp(0.4,1,back(cl(kb*3)))*(1+0.05*Math.sin(t*70)),-0.12,1-pr(t,48.8,49.0),()=>T('¡BRRUM!',0,0,110,YEL,900,'center',1,{stroke:18,sc:'#14100a'}));}
+  // S13
+  if(t>=51.5&&t<54.8){aviso(540,1125,150,win(t,52.5,54.75,0.25,0.15));etiqueta([[['NUNCA ',RED],['A PERSONAS',WHITE]]],win(t,52.6,54.75,0.2,0.15),1330,90);
+    chip('PUEDE CAUSAR HERIDAS GRAVES',540,1460,win(t,53.1,54.75,0.2,0.15),{size:36});}
+  // S14
+  if(t>=54.8){etiqueta([[['¿QUÉ MÁQUINA',WHITE]],[['DESARMAMOS ',WHITE],['AHORA?',RED]]],win(t,55.0,DUR,0.25,0.01),1320,84);
+    chip('¡COMENTA! ↓',540,1480,win(t,56.6,DUR,0.2,0.01),{bg:RED,size:46});}
+  subtitulos(t);
+  const fo=pr(t,DUR-0.35,DUR);if(fo>0){x.fillStyle=`rgba(0,0,0,${fo})`;x.fillRect(0,0,W,H);}}
+
+/* ================= COMPOSICIÓN ================= */
+async function renderAt(t){t=Math.max(0,Math.min(DUR-0.001,t));reset();x.setTransform(1,0,0,1,0,0);grade.uniforms.uT.value=(t*37)%100;
+  const sh=SHOTS.find(s=>t>=s.a&&t<s.b);
+  if(sh.split){cam.aspect=W/(H/2);cam.updateProjectionMatrix();grade.uniforms.uVig.value=0.2;
+    sh.split[0](t);composer.render();x.drawImage(glc,0,0,W,H,0,0,W,H/2);
+    reset();cam.aspect=W/(H/2);cam.updateProjectionMatrix();grade.uniforms.uVig.value=0.2;
+    sh.split[1](t);composer.render();x.drawImage(glc,0,0,W,H,0,H/2,W,H/2);
+    cam.aspect=W/H;cam.updateProjectionMatrix();}
+  else{sh.f(t);composer.render();const d=t-sh.a;const punch=sh.a>0&&d<0.25?lerp(1.06,1,eo(d/0.25)):1;
+    x.save();x.translate(540,960);x.scale(punch,punch);x.translate(-540,-960);x.drawImage(glc,0,0);x.restore();
+    if(sh.a>0&&d<0.08){x.fillStyle=`rgba(255,255,255,${(1-d/0.08)*0.22})`;x.fillRect(0,0,W,H);}}
+  hud(t);}
+window.renderAt=renderAt;window.DUR=DUR;
+const fuentes=['900 64px RD','800 64px RD','700 64px RD'];
+Promise.all(fuentes.map(f=>document.fonts.load(f).catch(()=>{}))).then(async()=>{await renderAt(CAP?0.5:14.8);window.ready=true;});
+
+/* ---------- reproducción en el navegador ---------- */
+const aud=document.getElementById('aud'),btn=document.getElementById('play'),rec=document.getElementById('rec');
+function loop(){const t=aud.currentTime;renderAt(Math.min(t,DUR-0.01));if(!aud.paused&&!aud.ended)requestAnimationFrame(loop);else btn.style.display='';}
+btn.onclick=async()=>{aud.currentTime=0;await aud.play().catch(()=>{});btn.style.display='none';requestAnimationFrame(loop);};
+rec.onclick=async()=>{const ac=new AudioContext();const src=ac.createMediaElementSource(aud);const dst=ac.createMediaStreamDestination();src.connect(dst);src.connect(ac.destination);
+  const st=new MediaStream([...cv.captureStream(30).getVideoTracks(),...dst.stream.getAudioTracks()]);const mt=MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')?'video/webm;codecs=vp9,opus':'video/webm';
+  const mr=new MediaRecorder(st,{mimeType:mt,videoBitsPerSecond:12e6});const ch=[];mr.ondataavailable=e=>e.data.size&&ch.push(e.data);
+  mr.onstop=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(ch,{type:'video/webm'}));a.download='hidrolavadora_por_dentro.webm';a.click();rec.textContent='⏺ Grabar y descargar';};
+  aud.currentTime=0;mr.start();rec.textContent='Grabando…';await aud.play();btn.style.display='none';requestAnimationFrame(loop);aud.onended=()=>mr.state!=='inactive'&&mr.stop();};
+</script>
+</body>
+</html>

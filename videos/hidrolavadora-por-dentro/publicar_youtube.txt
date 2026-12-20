@@ -1,0 +1,36 @@
+TÍTULO (elige uno)
+1) ¿Qué hay DENTRO de una hidrolavadora? 🔧 La desarmamos
+2) Así funciona una hidrolavadora por dentro (en 1 minuto)
+3) ¿Cómo saca tanta presión? La desarmamos pieza por pieza 💦
+
+DESCRIPCIÓN
+Lupe quería saber cómo una hidrolavadora borra la mugre de un solo chorro… así que Don Chepe la desarmó pieza por pieza. 🔧💦
+Motor de gasolina → bomba de 3 pistones → boquilla. Y la válvula que evita que todo reviente.
+
+📊 Datos reales del video
+• Tiene dos partes: un motor de gasolina de 4 tiempos y una bomba de alta presión.
+• Motor: la bujía da una chispa, la mezcla de aire y gasolina se quema y empuja el pistón hacia abajo; la biela convierte ese empuje en giro del cigüeñal. Cada ciclo (admisión, compresión, explosión y escape) toma 2 vueltas del cigüeñal.
+• Estos motores pequeños trabajan a unas 3,400–3,600 vueltas por minuto (RPM).
+• Bomba axial: el eje hace girar un plato inclinado (plato oscilante) que empuja 3 pistones. Cada pistón tiene una válvula de succión y una de presión, que solo dejan pasar el agua en un sentido.
+• La boquilla tiene un orificio muy pequeño: al obligar a toda el agua a salir por ahí, sube la presión. Ejemplo del video: 3,300 PSI con 2.5 galones por minuto.
+• En una casa, el agua suele llegar a entre 40 y 60 PSI. 3,300 PSI es entre 55 y 82 veces más.
+• Al soltar el gatillo, la válvula de descarga (unloader) desvía el agua de regreso a la entrada de la bomba, para que la presión no se acumule.
+• ⚠️ Un chorro de alta presión puede meter agua bajo la piel. La herida parece pequeña, pero es una emergencia médica. Nunca lo apuntes a personas ni a animales.
+
+Fuentes
+• Ciclo de 4 tiempos: motor.es, «¿Qué es el ciclo Otto? Motores de dos y cuatro tiempos».
+• RPM: fichas técnicas de motores de 196–200 cc para hidrolavadora (potencia medida a 3,600 rpm) y de bombas axiales de 2.5 GPM (3,400 rpm).
+• Bomba de 3 pistones con plato oscilante y válvulas de succión y presión: Kärcher, «How does a pressure washer work?».
+• Válvula de descarga: patente US 6,857,444 B2, «Flow-actuated trapped-pressure unloader valve».
+• Presión del agua en casa: PNNL, Building America Solution Center, «Service Water Pressure» (recomienda no pasar de 60 psi).
+• Lesiones por inyección a alta presión: Manual MSD, «High-Pressure Injection Injuries».
+
+🎬 Serie «Así funciona por dentro», con Don Chepe (el mecánico) y Lupe (la curiosa). Video animado con fines educativos.
+
+#hidrolavadora #comofunciona #mecanica #motor #shorts
+
+ETIQUETAS (YouTube Studio → Más opciones → Etiquetas)
+hidrolavadora, cómo funciona una hidrolavadora, hidrolavadora por dentro, hidrolavadora de gasolina, bomba de alta presión, bomba axial, motor de 4 tiempos, válvula de descarga, mecánica, cómo funciona, Don Chepe y Lupe
+
+COMENTARIO FIJADO (para que la gente comente)
+¿Qué máquina desarmamos en el próximo video? 👇 ¿Motosierra, generador, podadora…?
