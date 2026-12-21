@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "ffmpeg": {
+      "command": "node",
+      "args": ["motor/mcp/ffmpeg-mcp.mjs"]
+    }
+  }
+}

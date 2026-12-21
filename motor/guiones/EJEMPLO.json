@@ -1,0 +1,15 @@
+{
+  "titulo": "Por qué el cielo es azul",
+  "voz": "es-GT-MartaNeural",
+  "velocidad": "+8%",
+  "musica": "tranquila",
+  "paleta": "dia",
+  "escenas": [
+    {"texto": "¿Por qué el cielo es *azul* y no blanco?", "titular": "EL CIELO", "icono": "pregunta", "dato": "¿AZUL?"},
+    {"texto": "La luz del sol parece blanca, pero trae *todos* los colores juntos.", "titular": "LUZ DEL SOL", "icono": "foco", "dato": "LUZ BLANCA"},
+    {"texto": "Al cruzar el aire, la luz azul se esparce unas *cinco veces* más que la roja.", "titular": "EL TRUCO", "icono": "mundo", "dato": "x5"},
+    {"texto": "Por eso, mires a donde mires, el cielo te manda luz *azul*.", "titular": "AZUL", "icono": "ojo", "dato": "AZUL"},
+    {"texto": "¿Y el atardecer? La luz cruza *más aire*, el azul se pierde y quedan rojos y naranjas.", "titular": "ATARDECER", "icono": "estrella", "dato": "MÁS AIRE"},
+    {"texto": "¿Qué otro misterio te explico? *¡Comenta!*", "titular": "COMENTA", "icono": "pregunta", "dato": "¿QUÉ SIGUE?", "gesto": "brazos"}
+  ]
+}

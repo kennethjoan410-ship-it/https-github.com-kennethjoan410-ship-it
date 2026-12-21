@@ -1,0 +1,20 @@
+{
+  "titulo": "Todo lo que hicimos desde un celular",
+  "voz": "es-GT-MartaNeural",
+  "velocidad": "+8%",
+  "musica": "alegre",
+  "paleta": "dia",
+  "escenas": [
+    {"texto": "Sin estudio, sin editor y solo con un celular: esto es *todo* lo que hicimos.", "titular": "TODO LO QUE HICIMOS", "imagen": "todo-lo-que-hemos-hecho/collage.jpg"},
+    {"texto": "Una página de lociones con un *bot* que responde solito.", "titular": "LOCIONES", "icono": "robot", "dato": "TIENDA + BOT"},
+    {"texto": "Reels de dinero: ¿quién es el *uno por ciento*?", "titular": "EL 1%", "imagen": "todo-lo-que-hemos-hecho/riqueza.jpg"},
+    {"texto": "Cómo invertir en *acciones*, explicado fácil.", "titular": "ACCIONES", "imagen": "todo-lo-que-hemos-hecho/acciones.jpg"},
+    {"texto": "El centavo que se *duplica* treinta días.", "titular": "EL CENTAVO", "imagen": "todo-lo-que-hemos-hecho/centavo.jpg"},
+    {"texto": "*Tres* edits de una hidrolavadora, con el audio de sus propios videos.", "titular": "3 EDITS", "imagen": "todo-lo-que-hemos-hecho/edits.jpg"},
+    {"texto": "Un reel sobre Anthropic, la empresa que creó a *Claude*.", "titular": "ANTHROPIC", "imagen": "todo-lo-que-hemos-hecho/anthropic.jpg"},
+    {"texto": "La leyenda de los hombres de *maíz*, del Popol Vuh, animada.", "titular": "POPOL VUH", "imagen": "todo-lo-que-hemos-hecho/maiz.jpg"},
+    {"texto": "Y la serie de Don Chepe y Lupe, que *desarman* máquinas pieza por pieza.", "titular": "POR DENTRO", "imagen": "todo-lo-que-hemos-hecho/serie.jpg"},
+    {"texto": "Y este mismo video lo armó un motor automático, en *un solo paso*.", "titular": "EL MOTOR", "icono": "engranaje", "dato": "1 PASO"},
+    {"texto": "¿De qué tema hacemos el próximo? *¡Comenta!*", "titular": "COMENTA", "icono": "pregunta", "dato": "¿QUÉ SIGUE?", "gesto": "brazos"}
+  ]
+}

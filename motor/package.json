@@ -1,0 +1,22 @@
+{
+  "name": "motor-de-reels",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Motor de reels verticales: personaje 2D en un mundo 3D low-poly, voz gratis y subtítulos palabra por palabra.",
+  "type": "module",
+  "scripts": {
+    "reel": "node scripts/hacer-reel.mjs",
+    "estudio": "remotion studio src/index.ts"
+  },
+  "dependencies": {
+    "@react-three/fiber": "9.8.2",
+    "@remotion/bundler": "4.0.551",
+    "@remotion/cli": "4.0.551",
+    "@remotion/renderer": "4.0.551",
+    "@remotion/three": "4.0.551",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.551",
+    "three": "0.188.0"
+  }
+}
