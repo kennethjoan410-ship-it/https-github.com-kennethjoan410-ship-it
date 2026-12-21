@@ -1,0 +1,45 @@
+TÍTULO (elige uno)
+1) ¿Cómo sale LUZ de la gasolina? ⚡ Desarmamos una planta eléctrica
+2) ¿Qué hay DENTRO de una planta eléctrica? ⚡ La desarmamos
+3) Así funciona una planta eléctrica por dentro (en 1 minuto)
+
+DESCRIPCIÓN
+¡Se fue la luz! Lupe quería saber cómo sale luz de la gasolina… así que Don Chepe desarmó la planta eléctrica pieza por pieza. ⚡🔧
+Motor de gasolina → alternador (un imán que gira entre bobinas de cobre) → luz.
+
+📊 Datos reales del video
+• La planta eléctrica tiene un motor de gasolina, como el de la hidrolavadora, que hace girar un alternador.
+• Dentro del alternador gira un imán entre bobinas de cobre. Al pasar el imán, empuja los electrones del cobre y así se produce la corriente eléctrica (inducción electromagnética).
+• En un alternador de 2 polos, cada vuelta del imán da 1 ciclo de corriente. Por eso gira a 3,600 vueltas por minuto: 3,600 ÷ 60 segundos = 60 ciclos por segundo (60 Hz).
+• En Guatemala, la corriente de la casa es de 120 V y 60 Hz.
+• El regulador (gobernador) mantiene esa velocidad: cuando conectas más aparatos, abre el acelerador y le da más gasolina al motor para que no se frene.
+
+⚠️ Seguridad (recomendaciones de la CPSC, la Comisión de Seguridad de Productos del Consumidor de EE. UU.)
+• Nunca la uses adentro de la casa, en el garaje, el sótano, una bodega o el corredor, aunque abras puertas y ventanas o pongas ventiladores.
+• El humo tiene monóxido de carbono: no tiene color ni olor y puede matar en minutos. Además se puede quedar en el lugar por horas, aun después de apagarla.
+• Úsala solo afuera, al menos a 20 pies (unos 6 metros) de la casa, lejos de puertas, ventanas y ventilas, y con el escape apuntando lejos de la casa.
+• Conecta los aparatos con extensiones gruesas hechas para exteriores.
+• Nunca la conectes a un tomacorriente para darle luz a toda la casa (se llama «retroalimentación»): pone en riesgo de electrocución a los trabajadores de la luz y a los vecinos.
+• Si te sientes mareado, débil o con dolor de cabeza mientras la usas, sal al aire libre de inmediato.
+• Antes de echarle gasolina, apágala y deja que se enfríe.
+
+Fuentes
+• Alternador (un imán que gira dentro de bobinas de cobre): Wikipedia, «Alternator». https://en.wikipedia.org/wiki/Alternator
+• 3,600 vueltas por minuto = 60 Hz en un alternador de 2 polos, y el gobernador que mantiene esa velocidad: manual de servicio Kohler 8.5RES. https://www.manualslib.com/manual/938554/Kohler-8-5res.html?page=84
+• 120 V y 60 Hz en Guatemala: Living in Guatemala, guía de adaptadores y voltaje. https://livinginguatemala.com/es/guias/adaptadores-voltaje-guatemala/
+• Seguridad con plantas eléctricas portátiles: CPSC, «Portable Generator Hazards» (2021) y «What to Know About Generators» (2022).
+  https://www.cpsc.gov/s3fs-public/5123_SafetyAlert_PortableGenerators_102021.pdf
+  https://cpsc.gov/s3fs-public/468-WhattoKnowGenerators_2022.pdf
+
+🎬 Serie «Así funciona por dentro», episodio 2, con Don Chepe (el mecánico) y Lupe (la curiosa). Video animado con fines educativos.
+
+#plantaelectrica #generador #comofunciona #electricidad #shorts
+
+ETIQUETAS (YouTube Studio → Más opciones → Etiquetas)
+planta eléctrica, generador eléctrico, planta eléctrica por dentro, cómo funciona una planta eléctrica, cómo funciona un generador, alternador, imán y bobinas, inducción electromagnética, 60 Hz, monóxido de carbono, cómo funciona, Don Chepe y Lupe
+
+MINIATURA
+miniatura.jpg (está en esta misma carpeta). Si al subir el Short la app te deja elegir la portada desde tu galería, usa esa imagen.
+
+COMENTARIO FIJADO (para que la gente comente)
+¿Qué máquina desarmamos en el próximo video? 👇 ¿Motosierra, podadora, motor de moto…?

@@ -36,6 +36,11 @@ Los mismos dos personajes salen en cada video nuevo. Si algún día quieres camb
 6. **Seguridad:** Don Chepe da la advertencia.
 7. **Cierre:** Lupe pide que comenten cuál será la próxima máquina.
 
+## Episodios
+
+1. **¿Qué hay dentro de una hidrolavadora?** (58.6 s): [videos/hidrolavadora-por-dentro](../videos/hidrolavadora-por-dentro/)
+2. **¿Cómo sale luz de la gasolina? La planta eléctrica por dentro** (54 s): [videos/planta-electrica-por-dentro](../videos/planta-electrica-por-dentro/)
+
 ## Cómo cambiar a un personaje
 
 1. En `personajes.js`, dentro de `PERSONAJES`, cambia `nombre`, `rol`, `acento` (el color del nombre) y los colores de piel, ropa y pelo.
