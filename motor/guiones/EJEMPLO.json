@@ -5,11 +5,12 @@
   "musica": "tranquila",
   "paleta": "dia",
   "escenas": [
-    {"texto": "¿Por qué el cielo es *azul* y no blanco?", "titular": "EL CIELO", "icono": "pregunta", "dato": "¿AZUL?"},
-    {"texto": "La luz del sol parece blanca, pero trae *todos* los colores juntos.", "titular": "LUZ DEL SOL", "icono": "foco", "dato": "LUZ BLANCA"},
-    {"texto": "Al cruzar el aire, la luz azul se esparce unas *cinco veces* más que la roja.", "titular": "EL TRUCO", "icono": "mundo", "dato": "x5"},
-    {"texto": "Por eso, mires a donde mires, el cielo te manda luz *azul*.", "titular": "AZUL", "icono": "ojo", "dato": "AZUL"},
-    {"texto": "¿Y el atardecer? La luz cruza *más aire*, el azul se pierde y quedan rojos y naranjas.", "titular": "ATARDECER", "icono": "estrella", "dato": "MÁS AIRE"},
+    {"texto": "¿Por qué el cielo es *azul*, si la luz del sol se ve blanca?", "titular": "EL CIELO", "icono": "pregunta", "dato": "¿AZUL?"},
+    {"texto": "Porque esa luz blanca en realidad trae *todos* los colores juntos, como un arcoíris escondido.", "titular": "LUZ DEL SOL", "icono": "foco", "dato": "LUZ BLANCA"},
+    {"texto": "Al cruzar el aire, choca con moléculas diminutas, y la luz azul se esparce unas *cinco veces* más que la roja.", "titular": "EL TRUCO", "icono": "rayo", "dato": "x5"},
+    {"texto": "Por eso, mires a donde mires, el cielo te manda luz *azul* desde todos lados.", "titular": "AZUL", "icono": "mundo", "dato": "AZUL"},
+    {"texto": "¿Y por qué no se ve violeta? Porque el sol manda menos violeta y nuestros ojos lo captan *peor*.", "titular": "¿Y EL VIOLETA?", "icono": "ojo", "dato": "¿VIOLETA?"},
+    {"texto": "¿Y el atardecer? La luz cruza *más aire*, el azul se pierde en el camino y quedan rojos y naranjas.", "titular": "ATARDECER", "icono": "estrella", "dato": "MÁS AIRE"},
     {"texto": "¿Qué otro misterio te explico? *¡Comenta!*", "titular": "COMENTA", "icono": "pregunta", "dato": "¿QUÉ SIGUE?", "gesto": "brazos"}
   ]
 }

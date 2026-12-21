@@ -70,6 +70,7 @@ function texturaDato(e: Escena, fuentesListas: boolean) {
 	ctx.fillStyle = 'rgba(255,255,255,0.10)';
 	for (let y = 20; y < H; y += 44) for (let x = (y / 44) % 2 ? 20 : 42; x < W; x += 44) ctx.fillRect(x, y, 6, 6);
 	const texto = (e.dato ?? '').toUpperCase();
+	let nLineas = 0;
 	if (texto && fuentesListas) {
 		ctx.textAlign = 'center';
 		ctx.textBaseline = 'middle';
@@ -91,7 +92,8 @@ function texturaDato(e: Escena, fuentesListas: boolean) {
 			lineas.push(actual);
 			if (lineas.length <= 2 && lineas.every((l) => ctx.measureText(l).width <= W * 0.86)) break;
 		}
-		const y0 = H * 0.15 - ((lineas.length - 1) * tam * 1.02) / 2 + (lineas.length - 1) * tam * 0.3;
+		nLineas = lineas.length;
+		const y0 = H * 0.15 - ((lineas.length - 1) * tam * 1.02) / 2 + (lineas.length - 1) * tam * 0.1;
 		lineas.forEach((l, i) => {
 			ctx.lineWidth = tam * 0.16;
 			ctx.strokeStyle = 'rgba(0,0,0,0.35)';
@@ -104,6 +106,8 @@ function texturaDato(e: Escena, fuentesListas: boolean) {
 	const t = new THREE.CanvasTexture(cv);
 	t.colorSpace = THREE.SRGBColorSpace;
 	t.anisotropy = 4;
+	// el ícono se acomoda según cuántos renglones ocupa el dato
+	t.userData.lineas = nLineas;
 	return t;
 }
 
@@ -116,6 +120,9 @@ const Pantalla: React.FC<{e: Escena; i: number; n: number; t: number; sig: Escen
 	const dato = useMemo(() => (e.imagen ? null : texturaDato(e, fuentesListas)), [e, fuentesListas]);
 	const tex = imagen ?? dato;
 	const icono = useMemo(() => (e.imagen ? null : crearIcono(e.icono)), [e]);
+	const dosLineas = ((dato?.userData.lineas as number | undefined) ?? 1) > 1;
+	const iconoY = e.dato ? (dosLineas ? 0.16 : 0.36) : 1.15;
+	const iconoEsc = e.dato ? (dosLineas ? 0.62 : 0.72) : 1.15;
 	const geos = useMemo(
 		() => ({
 			marco: new THREE.ExtrudeGeometry(rectRedondo(PANT_W, PANT_H, 0.36), {depth: PROF, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 2, curveSegments: 8}),
@@ -221,9 +228,9 @@ const Pantalla: React.FC<{e: Escena; i: number; n: number; t: number; sig: Escen
 					<mesh geometry={geos.bocina} material={mats.bocina} position={[0, PANT_H / 2 - 0.13, PROF + 0.055]} />
 					{icono ? (
 						<group
-							position={[0, e.dato ? 0.36 : 1.15, PROF + 0.9]}
+							position={[0, iconoY, PROF + 0.9]}
 							rotation={[0.12 * Math.sin(t * 1.7), Math.sin(t * 1.25 + i) * 0.7, 0]}
-							scale={(e.dato ? 0.72 : 1.15) * (1 + 0.04 * Math.sin(t * 3)) * easeOutBack(prog(t, sale + 0.25, sale + 0.7), 2)}
+							scale={iconoEsc * (1 + 0.04 * Math.sin(t * 3)) * easeOutBack(prog(t, sale + 0.25, sale + 0.7), 2)}
 						>
 							<primitive object={icono} />
 						</group>

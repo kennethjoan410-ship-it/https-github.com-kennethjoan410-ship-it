@@ -165,7 +165,6 @@ if (guion.escenas.length > 14) fallar('Máximo 14 escenas (el reel quedaría muy
 const trabajo = path.join(MOTOR, 'public', 'reel', slug);
 const salida = path.join(REPO, 'videos', 'reels', slug);
 mkdirSync(path.join(trabajo, 'img'), {recursive: true});
-mkdirSync(salida, {recursive: true});
 const musica = MUSICAS.includes(guion.musica) ? guion.musica : 'alegre';
 const n = guion.escenas.length;
 console.log(`🎬 "${guion.titulo ?? slug}" — ${n} escenas, voz ${guion.voz ?? 'es-GT-MartaNeural'}, música ${musica}`);
@@ -413,6 +412,7 @@ await renderMedia({
 
 // ------------------------------------------------------------ 7. unir video + audio, portada y hoja de revisión
 paso('Uniendo video y audio…');
+mkdirSync(salida, {recursive: true});
 const final = path.join(salida, `${slug}.mp4`);
 correr('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', mudo, '-i', mezcla, '-map', '0:v', '-map', '1:a', '-c', 'copy', '-shortest', '-movflags', '+faststart', final]);
 const mb = statSync(final).size / 1048576;
