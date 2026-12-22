@@ -9,6 +9,8 @@
     "estudio": "remotion studio src/index.ts"
   },
   "dependencies": {
+    "@fontsource/bangers": "^5.3.1",
+    "@napi-rs/canvas": "^1.2.1",
     "@react-three/fiber": "9.8.2",
     "@remotion/bundler": "4.0.551",
     "@remotion/cli": "4.0.551",
