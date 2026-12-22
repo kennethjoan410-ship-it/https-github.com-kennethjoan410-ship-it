@@ -150,7 +150,7 @@ export const Coco: React.FC<PropsCoco> = ({tiempos, soloMundo}) => {
 					<Rotulo t={t} desde={E.boton - 0.03} hasta={E.crece1 + 0.12} texto="Botón" color="#FFE98A" x={238} y={395} punto={enF([-0.3, 0.3, 0.3])} />
 					<Rotulo t={t} desde={E.agua1 - 0.06} hasta={E.siete - 0.02} texto="Agua" color="#7FDCF8" x={190} y={985} punto={enF([-0.12, CENTRO[1] - 0.12, 0])} />
 					<Rotulo t={t} desde={E.carne1 - 0.06} hasta={E.cierra1 - 0.02} texto="Carne" color="#FFFFFF" x={190} y={985} punto={enF([-0.12, CENTRO[1] - 0.29, 0])} />
-					<Rotulo t={t} desde={E.suave - 0.04} hasta={E.asoma - 0.12} texto="¡Por aquí!" color="#3EE07B" x={300} y={330} punto={enF([FRENTE[0] - 0.09, FRENTE[1] + 0.05, FRENTE[2]])} />
+					<Rotulo t={t} desde={E.suave - 0.04} hasta={E.asoma - 0.12} texto="¡Por aquí!" color="#3EE07B" x={238} y={330} punto={enF([FRENTE[0] - 0.09, FRENTE[1] + 0.05, FRENTE[2]])} />
 					<Rotulo t={t} desde={E.esponja - 0.05} hasta={E.rico - 0.12} texto="Esponja" color="#FFE27A" x={858} y={352} punto={enF([0.07, CENTRO[1] + 0.2, 0.14])} />
 					<Rotulo t={t} desde={E.agua2 - 0.05} hasta={E.come + 0.02} texto="Agua" color="#7FDCF8" x={170} y={985} punto={enF([-0.16, CENTRO[1] - 0.2, 0])} />
 					<Rotulo t={t} desde={E.carne2 - 0.05} hasta={E.rico - 0.02} texto="Carne" color="#FFFFFF" x={905} y={985} punto={enF([0.285, CENTRO[1] - 0.14, 0])} />

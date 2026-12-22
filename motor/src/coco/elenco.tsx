@@ -192,7 +192,7 @@ export function ajusteChispa(t: number, E: Ev, T: Tiempos, cam: THREE.Perspectiv
 		const saluda = meseta(t, E.hola - 0.1, E.hola, E.s11, E.s11 + 1);
 		const arriba = meseta(t, E.mas - 0.1, E.mas, E.cocos + 0.3, E.hola - 0.1);
 		return {
-			...enAire(cam, lerp(-260, 215, entra), 1668 + 15 * Math.sin(t * 3.3) + 9 * Math.sin(t * 5.1), 410, 1.05),
+			...enAire(cam, lerp(-260, 238, entra), 1668 + 15 * Math.sin(t * 3.3) + 9 * Math.sin(t * 5.1), 410, 1.05),
 			der: der + 0.25 + 1.8 * arriba + saluda * (2.0 + 0.45 * Math.sin(t * 16)),
 			izq: izq - 0.25 - 1.8 * arriba,
 			inclina: 0.1 * Math.sin(t * 2.3),
