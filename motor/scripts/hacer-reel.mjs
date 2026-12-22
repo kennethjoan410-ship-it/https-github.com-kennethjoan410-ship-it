@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*
   Hace un reel vertical completo a partir de un guion JSON:
-  voz (edge-tts) → tiempos de cada palabra → mezcla con música y efectos → mundo 3D en Remotion → MP4 final.
+  voz (ya grabada, o gratis con edge-tts) → tiempos de cada palabra → mezcla con música y efectos → mundo 3D en Remotion → MP4 final.
 
   uso:  node motor/scripts/hacer-reel.mjs motor/guiones/<tema>.json
         (o desde motor/:  npm run reel -- guiones/<tema>.json)
@@ -12,13 +12,14 @@
   {
     "titulo": "…", "voz": "es-GT-MartaNeural", "velocidad": "+8%", "musica": "alegre|tranquila|misterio|energia",
     "paleta": "dia|atardecer|noche",
+    "voz_grabada": "carpeta/con/escena_00.wav, escena_01.wav…",   (opcional: usa esa voz en vez de edge-tts)
     "escenas": [ {"texto": "Frase con *palabra importante*.", "titular": "IDEA CORTA", "imagen": "ruta/opcional.jpg",
                   "icono": "moneda", "dato": "70%", "color": "#FFD23F", "gesto": "saludo|senala|brazos|piensa|normal"} ]
   }
 */
 import {spawn, spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync} from 'node:fs';
+import {copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync} from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -167,7 +168,10 @@ const salida = path.join(REPO, 'videos', 'reels', slug);
 mkdirSync(path.join(trabajo, 'img'), {recursive: true});
 const musica = MUSICAS.includes(guion.musica) ? guion.musica : 'alegre';
 const n = guion.escenas.length;
-console.log(`🎬 "${guion.titulo ?? slug}" — ${n} escenas, voz ${guion.voz ?? 'es-GT-MartaNeural'}, música ${musica}`);
+// voz ya grabada (por ejemplo, de Tella): una carpeta junto al guion con escena_00.wav, escena_01.wav…
+const grabada = guion.voz_grabada ? path.resolve(path.dirname(guionAbs), guion.voz_grabada) : null;
+if (grabada && !existsSync(grabada)) fallar(`No encuentro la carpeta de la voz grabada: ${guion.voz_grabada}`);
+console.log(`🎬 "${guion.titulo ?? slug}" — ${n} escenas, voz ${grabada ? 'ya grabada' : (guion.voz ?? 'es-GT-MartaNeural')}, música ${musica}`);
 
 // imágenes (rutas relativas al guion)
 const imagenes = guion.escenas.map((e, i) => {
@@ -180,9 +184,11 @@ const imagenes = guion.escenas.map((e, i) => {
 });
 
 // ------------------------------------------------------------ 2. voz
-paso('Grabando la voz (edge-tts, gratis)…');
+paso(grabada ? 'Midiendo la voz grabada (el tiempo de cada palabra)…' : 'Grabando la voz (edge-tts, gratis)…');
 const textos = guion.escenas.map((e) => e.texto.replace(/\*/g, '').trim());
-const pedido = {voz: guion.voz ?? 'es-GT-MartaNeural', velocidad: guion.velocidad ?? '+8%', tono: guion.tono ?? '+0Hz', escenas: textos};
+const pedido = grabada
+	? {grabada: readdirSync(grabada).filter((f) => f.startsWith('escena_')).sort().map((f) => [f, statSync(path.join(grabada, f)).size, statSync(path.join(grabada, f)).mtimeMs]), escenas: textos}
+	: {voz: guion.voz ?? 'es-GT-MartaNeural', velocidad: guion.velocidad ?? '+8%', tono: guion.tono ?? '+0Hz', escenas: textos};
 const clave = createHash('sha1').update(JSON.stringify(pedido)).digest('hex');
 const carpetaVoz = path.join(trabajo, 'voz');
 const claveRuta = path.join(carpetaVoz, 'clave.txt');
@@ -192,8 +198,11 @@ if (existsSync(claveRuta) && readFileSync(claveRuta, 'utf8') === clave) {
 	rmSync(carpetaVoz, {recursive: true, force: true});
 	mkdirSync(carpetaVoz, {recursive: true});
 	writeFileSync(path.join(carpetaVoz, 'pedido.json'), JSON.stringify(pedido));
-	const r = spawnSync(PYTHON, [path.join(MOTOR, 'scripts', 'voz.py'), path.join(carpetaVoz, 'pedido.json'), carpetaVoz], {stdio: 'inherit'});
-	if (r.status !== 0) fallar('No se pudo generar la voz. ¿Está instalado edge-tts? (pip install edge-tts)');
+	const pedidoRuta = path.join(carpetaVoz, 'pedido.json');
+	const r = grabada
+		? spawnSync(PYTHON, [path.join(MOTOR, 'scripts', 'tiempos_voz.py'), pedidoRuta, grabada, carpetaVoz], {stdio: 'inherit'})
+		: spawnSync(PYTHON, [path.join(MOTOR, 'scripts', 'voz.py'), pedidoRuta, carpetaVoz], {stdio: 'inherit'});
+	if (r.status !== 0) fallar(grabada ? 'No se pudo medir la voz grabada. ¿Está instalado faster-whisper? (pip install faster-whisper)' : 'No se pudo generar la voz. ¿Está instalado edge-tts? (pip install edge-tts)');
 	writeFileSync(claveRuta, clave);
 }
 

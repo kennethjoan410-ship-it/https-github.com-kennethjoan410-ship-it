@@ -3,7 +3,7 @@
 Hace reels verticales (9:16, de 30 a 45 segundos) a partir de un guion corto:
 
 - **Chispa**, un personaje 2D original, en un **mundo 3D low-poly** con cámara que no para de moverse.
-- **Voz en español gratis** (edge-tts, sin claves).
+- **Voz en español**: la de Tella, como en los videos anteriores, ya grabada. También puede usar una voz gratis (edge-tts, sin claves).
 - **Subtítulos virales** que salen palabra por palabra, al ritmo de la voz.
 - **Música y efectos de sonido propios**, hechos por este mismo motor y sincronizados con lo que pasa en pantalla.
 
@@ -40,15 +40,15 @@ Para todo el video también puedes elegir:
 
 - `musica`: alegre, tranquila, misterio o energia.
 - `paleta`: dia, atardecer o noche.
-- `voz`: `es-GT-MartaNeural` o `es-GT-AndresNeural`.
-- `velocidad`: por ejemplo `+8%`.
+- `voz_grabada`: la carpeta con la voz ya grabada (ruta relativa al guion), con un audio por escena: `escena_00.wav`, `escena_01.wav`… El motor mide solo el tiempo de cada palabra.
+- Si no hay `voz_grabada`, usa la voz gratis: `voz` (`es-GT-MartaNeural` o `es-GT-AndresNeural`) y `velocidad` (por ejemplo `+8%`).
 
 ## Qué hay en cada carpeta
 
 | Carpeta | Contenido |
 |---|---|
 | `src/` | La plantilla de Remotion: el mundo 3D (`mundo/`), Chispa, las pantallas y los subtítulos (`ui/`). |
-| `scripts/` | `hacer-reel.mjs` (todo el proceso), `voz.py` (la voz), `crear_musica.py` y `crear_sfx.py`. |
+| `scripts/` | `hacer-reel.mjs` (todo el proceso), `tiempos_voz.py` (mide una voz ya grabada), `voz.py` (la voz gratis), `crear_musica.py` y `crear_sfx.py`. |
 | `musica/`, `sfx/` | Música y efectos ya hechos por los scripts de arriba. |
 | `public/fuentes/` | La letra Inter (licencia libre OFL). |
 | `mcp/ffmpeg-mcp.mjs` | Un servidor MCP con herramientas de ffmpeg. Está registrado en `.mcp.json` de la raíz. |
