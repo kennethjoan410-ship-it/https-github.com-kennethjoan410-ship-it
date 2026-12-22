@@ -553,10 +553,10 @@ for i, (e, x) in enumerate((('uno', 72), ('dos', 74), ('tres', 76), ('cuatro', 7
 	n(t - 0.02, 0.24, BAJ, (48, 47, 45, 44)[i], 82)
 	n(t + 0.24, 0.1, FAG, (39, 40, 41, 42)[i] + 12, 60 + 6 * i)  # …y el otro frotándose las manos
 	n(t + 0.24, 0.05, BAT, HH, 40 + 4 * i)
-t0 = E['finClave'] - 0.32  # ve la cuenta
-juntas(t0, 0.24, VIB, [72, 76, 79, 82], 62)
-redoble(t0 + 0.02, E['finClave'] - 0.06, BAT, CAJA, 24, 74, 18, 28)
-t0, t1 = E['finClave'] - 0.05, E['finClave'] + 0.42  # ¡zas!: se vacía
+t0 = E['claveLista']  # ya tiene la clave completa
+juntas(t0, 0.2, VIB, [72, 76, 79, 82], 62)
+redoble(t0 + 0.02, E['entraCuenta'] + 0.03, BAT, CAJA, 24, 74, 18, 28)
+t0, t1 = E['entraCuenta'] + 0.05, E['entraCuenta'] + 0.4  # ¡zas!: se vacía
 juntas(t0, 0.12, MET, [58, 62, 65, 68], 100)
 n(t0, 0.1, BAT, SPLASH, 84)
 escala(t0, t1, XIL, list(range(96, 66, -2)), 92, 60, 0.05)

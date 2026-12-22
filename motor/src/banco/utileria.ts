@@ -20,7 +20,7 @@ export class Fajo {
 		const o = rojo ? '#A8142E' : '#3B8F5E';
 		const c = new THREE.Group();
 		c.add(pieza(p, sCaja(0.3, 0.185, 0.02, 0, -0.01), o, 0, 0.02));
-		for (const y of [-0.085, -0.068]) c.add(malla(trazo([[-0.14, y], [0.14, y]], 0.006), p.de(TINTA, 0.55), 0.5));
+		for (const y of [-0.085, -0.068]) c.add(malla(trazo([[-0.14, y], [0.14, y]], 0.006), p.de(TINTA, 0.55), 0.65));
 		c.add(malla(geo(sCaja(0.29, 0.142, 0.016, 0, 0.014)), p.de(v), 0.8), malla(geo(sCaja(0.255, 0.108, 0.01, 0, 0.014)), p.de(rojo ? '#EE5A6E' : '#8ADBA6'), 1));
 		c.add(malla(geo(sElipse(0.03, 0.036, -0.09, 0.014)), p.de(v), 1.2), malla(geo(sElipse(0.03, 0.036, 0.09, 0.014)), p.de(v), 1.2));
 		c.add(malla(geo(sCaja(0.088, 0.2, 0.006, 0, -0.005)), p.de(TINTA), 1.3), malla(geo(sCaja(0.074, 0.186, 0.004, 0, -0.005)), p.de(rojo ? '#F6A9B2' : '#FFF6E2'), 1.5));

@@ -86,7 +86,7 @@ export class Memo extends Monito {
 		const a = malla(geo(sFranja(0.306, -0.06, 0.16, 0.012, 16, 0.3)), p.de(NEGRO), 1.2);
 		this.cabeza.add(a);
 		for (const [y, r] of [[0.045, 0.35], [-0.01, -0.12]]) {
-			const c = pieza(p, sSuave([[0, 0.026], [-0.12, 0.05], [-0.175, 0.012], [-0.11, -0.022], [0, -0.024]], 24), NEGRO, y > 0 ? -2 : -3.2, 0.014);
+			const c = pieza(p, sSuave([[0, 0.026], [-0.12, 0.05], [-0.175, 0.012], [-0.11, -0.022], [0, -0.024]], 24), NEGRO, y > 0 ? -2.4 : -3.4, 0.014);
 			c.position.x = -0.29;
 			c.position.y = y;
 			c.rotation.z = r;

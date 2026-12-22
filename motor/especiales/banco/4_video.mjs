@@ -2,6 +2,7 @@
 //   node 4_video.mjs                          video final (1080x1920)
 //   node 4_video.mjs --escala 0.4 --salida /ruta/borrador.mp4      borrador rápido
 //   node 4_video.mjs --desde 300 --hasta 420  solo vuelve a dibujar esos cuadros (se usan las partes ya hechas)
+//   --sin-unir deja solo las partes; --hilos N dice cuántas páginas dibujan a la vez
 import {bundle} from '@remotion/bundler';
 import {renderMedia, renderStill, selectComposition} from '@remotion/renderer';
 import {execFileSync} from 'node:child_process';
@@ -43,7 +44,7 @@ for (let a = 0, i = 0; a < total; a += LARGO, i++) {
 		if (fs.existsSync(archivo)) continue;
 		if (process.argv.includes('--desde')) continue;
 	}
-	await renderMedia({...comun, composition, inputProps: {}, codec: 'h264', crf: borrador ? 24 : 17, imageFormat: 'jpeg', jpegQuality: borrador ? 80 : 94, pixelFormat: 'yuv420p', colorSpace: 'bt709', muted: true, scale: escala, frameRange: [a, b], concurrency: os.cpus().length, outputLocation: archivo});
+	await renderMedia({...comun, composition, inputProps: {}, codec: 'h264', crf: borrador ? 24 : 17, imageFormat: 'jpeg', jpegQuality: borrador ? 80 : 94, pixelFormat: 'yuv420p', colorSpace: 'bt709', muted: true, scale: escala, frameRange: [a, b], concurrency: Number(arg('hilos', String(os.cpus().length))), outputLocation: archivo});
 	console.log(`cuadros ${a}-${b} listos (${seg()} s)`);
 }
 if (lista.every((f) => fs.existsSync(f)) && !process.argv.includes('--sin-unir')) {

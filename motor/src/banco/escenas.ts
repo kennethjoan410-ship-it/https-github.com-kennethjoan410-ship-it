@@ -65,6 +65,7 @@ export function crearObra(T: Tiempos, E: Ev) {
 	const pipo = new Pipo();
 	const marca = new Pipo();
 	const des = new Desconocido();
+	des.suelo = PISO2;
 	const monitos: Monito[] = [memo, rojo, chelo, cand, goyo, paz, ten, pipo, marca, des];
 	monitos.forEach((m) => raiz.add(m.g));
 	raiz.add(gal.g);
@@ -469,10 +470,10 @@ export function crearObra(T: Tiempos, E: Ev) {
 			{t: E.uno, q: {manoI: [-0.12, 0.05], formaI: PU, manoD: [0.4, -0.08], formaD: SE, mira: 0.6, curva: 0.1}},
 			{t: E.dos, q: {manoD: [0.42, -0.02]}},
 			{t: E.tres, q: {manoD: [0.4, -0.1]}},
-			{t: E.cuatro + 0.12, q: {manoI: [-0.3, 0.36], manoD: [0.3, 0.36], formaI: PU, formaD: PU, mira: 0, curva: 0, ojos: 'feliz', gesto: 1, y: PISO2 + 0.06}},
-			{t: E.cuatro + 0.32, q: {y: PISO2, curva: 0.1}},
-			{t: E.finClave + 0.1, q: {curva: -0.1, manoI: [-0.34, 0.24], manoD: [0.24, 0.42]}},
-			{t: E.robaron, q: {curva: 0.1, manoI: [-0.24, 0.42], manoD: [0.34, 0.24]}},
+			{t: E.claveLista + 0.02, d: 0.05, v: 1.3, q: {manoI: [-0.3, 0.36], manoD: [0.3, 0.36], formaI: PU, formaD: PU, mira: 0, curva: 0, ojos: 'feliz', gesto: 1, y: PISO2 + 0.06}},
+			{t: E.claveLista + 0.2, q: {y: PISO2, curva: 0.1}},
+			{t: E.entraCuenta + 0.14, q: {curva: -0.1, manoI: [-0.34, 0.24], manoD: [0.24, 0.42]}},
+			{t: E.entraCuenta + 0.42, q: {curva: 0.1, manoI: [-0.24, 0.42], manoD: [0.34, 0.24]}},
 			{t: E.grito2 + 0.2, q: {curva: -0.1, manoI: [-0.34, 0.24], manoD: [0.24, 0.42]}},
 		]),
 	};
@@ -480,7 +481,7 @@ export function crearObra(T: Tiempos, E: Ev) {
 	const bocaDes = (t: number) => {
 		const b = T.bocaD as number[];
 		const v = b?.[Math.round(t * 30)] ?? 0;
-		const risa = t > E.cuatro + 0.15 ? 0.45 + 0.35 * Math.sin(t * 21) : 0;
+		const risa = t > E.claveLista ? 0.45 + 0.35 * Math.sin(t * 21) : 0;
 		return Math.max(v, risa);
 	};
 
@@ -810,7 +811,7 @@ export function crearObra(T: Tiempos, E: Ev) {
 			const te = [E.uno, E.dos, E.tres, E.cuatro];
 			let llegaron = 0;
 			te.forEach((x, i) => {
-				const k = prog(t, x + 0.06, x + 0.62);
+				const k = prog(t, x + 0.02, x + 0.34);
 				const g = chispaCable[i];
 				g.visible = k > 0 && k < 1;
 				if (k >= 1) llegaron++;
@@ -820,8 +821,8 @@ export function crearObra(T: Tiempos, E: Ev) {
 				g.quaternion.copy(cam.quaternion);
 				g.scale.setScalar(1.25 * clamp(k * 8) * clamp((1 - k) * 8));
 			});
-			const vacia = prog(t, E.finClave - 0.05, E.finClave + 0.42);
-			edificio.pintar(llegaron, 1 - easeInOutSine(vacia), prog(t, E.finClave - 0.32, E.finClave - 0.3));
+			const vacia = prog(t, E.entraCuenta + 0.05, E.entraCuenta + 0.4);
+			edificio.pintar(llegaron, 1 - easeInOutSine(vacia), prog(t, E.entraCuenta, E.entraCuenta + 0.02));
 			edificio.luz(0.8 + 0.2 * Math.sin(t * 9));
 		} else {
 			// ---------------------------------------- 9. cierre

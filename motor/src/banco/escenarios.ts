@@ -589,8 +589,8 @@ export class Edificio implements Lugar {
 		const LOSA = '#F1E6CF';
 		o.caja(LOSA, W + 0.5, 0.2, 2.2, 0, -0.1, -0.7).caja(LOSA, W + 0.5, 0.24, 2.2, 0, PISO2 - 0.12, -0.7).caja(LOSA, W + 0.5, 0.2, 2.2, 0, PISO2 * 2 - 0.05, -0.7);
 		for (const l of [-1, 1]) o.caja(LOSA, 0.2, PISO2 * 2 + 0.1, 2.2, l * (W / 2 + 0.15), PISO2, -0.7);
-		// celda
-		o.caja('#7F8CA6', W + 0.1, 0.02, 2.1, 0, 0.01, -0.7);
+		// celda (el piso queda más abajo que la sombra de los pies; si están a la misma altura, la sombra parpadea)
+		o.caja('#7F8CA6', W + 0.1, 0.02, 2.1, 0, 0.002, -0.7);
 		for (const l of [-1, 1]) o.caja(l < 0 ? '#9DAAC2' : '#8D9AB3', 0.04, PISO2 - 0.24, 2.1, l * (W / 2 + 0.03), PISO2 / 2 - 0.1, -0.7);
 		// pasillo detrás de las rejas
 		o.caja('#5F7FA0', 2.4, PISO2, 0.05, 0.5, PISO2 / 2, -2.9).caja('#4A6582', 2.4, 0.9, 0.06, 0.5, 0.45, -2.88).caja('#55606F', 2.4, 0.02, 1.4, 0.5, 0.0, -2.3);
@@ -598,7 +598,7 @@ export class Edificio implements Lugar {
 		o.caja('#5B6780', 1.0, 0.06, 0.66, 0.96, 0.42, -1.25).caja('#EDE3CF', 0.96, 0.12, 0.62, 0.96, 0.5, -1.25).caja('#C9604A', 0.6, 0.135, 0.64, 1.14, 0.5, -1.25).caja('#FFFFFF', 0.26, 0.1, 0.46, 0.64, 0.6, -1.25);
 		for (const [x, z] of [[0.5, -0.97], [1.42, -0.97], [0.5, -1.54], [1.42, -1.54]]) o.cil('#5B6780', 0.025, 0.025, 0.42, x, 0.21, z, 8);
 		// cuarto oscuro de arriba
-		o.caja('#241F3D', W + 0.1, PISO2 - 0.3, 0.05, 0, PISO2 * 1.5 - 0.02, -1.74).caja('#1A162E', W + 0.1, 0.02, 2.1, 0, PISO2 + 0.012, -0.7);
+		o.caja('#241F3D', W + 0.1, PISO2 - 0.3, 0.05, 0, PISO2 * 1.5 - 0.02, -1.74).caja('#1A162E', W + 0.1, 0.02, 2.1, 0, PISO2 + 0.002, -0.7);
 		for (const l of [-1, 1]) o.caja(l < 0 ? '#2B254A' : '#1F1A36', 0.04, PISO2 - 0.3, 2.1, l * (W / 2 + 0.03), PISO2 * 1.5 - 0.02, -0.7);
 		// escritorio con teclado, tazas y teléfonos
 		o.caja('#4A3A5E', 1.7, 0.06, 0.6, 0.6, PISO2 + 0.78, -1.1).caja('#3A2D4C', 0.08, 0.76, 0.5, -0.16, PISO2 + 0.38, -1.1).caja('#3A2D4C', 0.08, 0.76, 0.5, 1.36, PISO2 + 0.38, -1.1);

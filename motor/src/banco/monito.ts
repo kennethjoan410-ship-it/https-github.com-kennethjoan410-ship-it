@@ -297,6 +297,8 @@ export class Monito {
 	/** en la cadera y las piernas (faldas, cinturón) */
 	falda = new THREE.Group();
 	sombra: THREE.Mesh;
+	/** altura del piso donde está parado: ahí se dibuja su sombra */
+	suelo = 0;
 	boca: Boca;
 	/** torso y ropa: todo lo que se dobla */
 	private pecho = new THREE.Group();
@@ -618,10 +620,11 @@ export class Monito {
 			this.agarre[i].position.set(b[0] + dx * palma, b[1] + dy * palma, (zb + AVANZA + GRUESO + 1.8) * CAPA);
 			this.agarre[i].rotation.z = objs[i];
 		});
-		const an = (m.cintura * 2 + 0.55) * (1 - 0.35 * clamp(y));
+		const vuela = y - this.suelo;
+		const an = (m.cintura * 2 + 0.55) * (1 - 0.35 * clamp(vuela));
 		this.sombra.scale.set(an, an * 0.62, 1);
-		this.sombra.position.y = MANCHA - y / (q.escala ?? 1);
-		(this.sombra.material as THREE.MeshBasicMaterial).opacity = 0.5 * (1 - 0.55 * clamp(y * 0.8));
+		this.sombra.position.y = MANCHA - vuela / (q.escala ?? 1);
+		(this.sombra.material as THREE.MeshBasicMaterial).opacity = 0.5 * (1 - 0.55 * clamp(vuela * 0.8));
 		this.p.tono(q.tono ?? BLANCO_LUZ);
 		// medidas para doblar la ropa junto con el tronco
 		this.tronco.updateWorldMatrix(true, false);

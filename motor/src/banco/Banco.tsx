@@ -60,7 +60,7 @@ export const Banco: React.FC<PropsBanco> = ({tiempos, soloMundo}) => {
 	const paso = [...pasos].reverse().find(([x]) => t >= x);
 	const flash = (e: number, a: number, d: number) => (t >= e && t < e + d ? a * (1 - (t - e) / d) : 0);
 	const luz = Math.max(flash(E.pum, 0.45, 0.12), flash(E.cero + 0.02, 0.35, 0.12));
-	const ySub = t < E.cada - 0.08 ? 1420 : t < E.c3 ? 1500 : t >= E.aviso - 0.1 && t < E.policia - 0.06 ? 1505 : t >= E.c7 && t < E.c8 ? 1490 : t > E.finLlamada && t < E.robaron - 0.1 ? 1010 : t > E.otro - 0.1 && t < E.hola - 0.1 ? 1505 : 1450;
+	const ySub = t < E.cada - 0.08 ? 1420 : t < E.c3 ? 1500 : t >= E.aviso - 0.1 && t < E.policia - 0.06 ? 1505 : t >= E.c7 && t < E.c8 ? 1490 : t > E.finLlamada && t < E.aMemo ? 1010 : t > E.otro - 0.1 && t < E.hola - 0.1 ? 1505 : 1450;
 	const boca = px([0.05, 1.42, 2.5]);
 	const lupa = px([-1.43, 0.47, -1.7]);
 	const rLupa = 0.42 * Math.abs(px([-1.43 + 1, 0.47, -1.7])[0] - lupa[0]);
@@ -148,7 +148,7 @@ export const Banco: React.FC<PropsBanco> = ({tiempos, soloMundo}) => {
 						¿Me da su <span style={{color: '#E0263C'}}>clave</span>?”
 					</Globo>
 					<Marcador t={t} desde={E.grito2 + 0.05} hasta={E.c9 + 0.02} a={{nombre: 'Memo', color: MORADO, puntos: 0, cambio: -9}} b={{nombre: 'Llamada', color: '#4A5468', puntos: 1, cambio: E.grito2 + 0.3}} />
-					<Pum t={t} desde={E.finClave + 0.02} hasta={E.robaron - 0.08} x={px([PANTALLA[0], PANTALLA[1], PANTALLA[2]])[0]} y={px([PANTALLA[0], PANTALLA[1] - 0.7, PANTALLA[2]])[1]} texto="¡Zas!" tam={90} />
+					<Pum t={t} desde={E.entraCuenta + 0.08} hasta={E.aMemo - 0.02} x={px([PANTALLA[0], PANTALLA[1], PANTALLA[2]])[0]} y={px([PANTALLA[0], PANTALLA[1] - 0.7, PANTALLA[2]])[1]} texto="¡Zas!" tam={90} />
 
 					{/* 9. cierre */}
 					<Sello t={t} desde={E.tuclave + 0.02} hasta={E.yate - 0.05} x={540} y={400} texto="Nunca la des" tam={118} giro={-4} />

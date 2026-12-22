@@ -34,6 +34,11 @@ Para revisar sin esperar:
 
 - `node 4_video.mjs --escala 0.4 --salida borrador.mp4` hace un borrador.
 - `node 4_video.mjs --desde 300 --hasta 420` vuelve a dibujar solo esos cuadros.
+- Para que el video completo tarde la mitad, dibújalo en tres terminales a la vez y al final únelo:
+  - `node 4_video.mjs --desde 0 --hasta 599 --sin-unir --hilos 2`
+  - `node 4_video.mjs --desde 600 --hasta 1199 --sin-unir --hilos 2`
+  - `node 4_video.mjs --desde 1200 --hasta 1772 --sin-unir --hilos 2`
+  - `node 4_video.mjs --desde 99999` une las partes, pega el sonido y hace la portada.
 - `node ver_eventos.mjs` dice en qué segundo pasa cada cosa y cada pisada.
 - `node ver.mjs Banco <lista.json> <hoja.jpg>` saca fotos sueltas.
 
@@ -64,7 +69,7 @@ La llamada del estafador no tiene voz: es un "bla bla" hecho por código, y lo q
 | Hay un botón que avisa a la policía sin sonar | Reglas de seguridad de bancos de Estados Unidos (12 CFR 326.3), Wikipedia |
 | La caja fuerte tiene reloj y hay que esperar | ASU POP Center, Wikipedia |
 | Algunos fajos llevan tinta y otros rastreador | FBI, ASU POP Center, Wikipedia |
-| Nunca des tu clave por teléfono: el banco no la pide así | AARP, con la Asociación de Banqueros de Estados Unidos |
+| Nunca des tu clave: el banco no pide claves completas; si algo no cuadra, cuelga y llama tú | Banco de España |
 
 En el video, la tinta y el rastreador llevan la nota "lo usan algunos bancos", porque no todos los usan. El video no dice cuántos minutos hay que esperar, porque cambia en cada banco, ni da cifras de Guatemala, porque no encontramos una fuente confiable.
 
@@ -75,4 +80,4 @@ En el video, la tinta y el rastreador llevan la nota "lo usan algunos bancos", p
 - Alarma que avisa a la policía: https://www.law.cornell.edu/cfr/text/12/326.3 (regla) y https://en.wikipedia.org/wiki/Panic_button (botón escondido y sin ruido)
 - Cajas con reloj: https://en.wikipedia.org/wiki/Time-delay_combination_locks
 - Fajos con tinta: https://en.wikipedia.org/wiki/Dye_pack
-- AARP, suplantación bancaria: https://www.aarp.org/espanol/dinero/estafas-y-fraudes/info-2023/suplantacion-bancaria-por-mensaje-de-texto.html
+- Banco de España, *Consejos para prevenir el fraude en operaciones bancarias*: https://www.bde.es/f/webbe/INF/MenuHorizontal/AreasActuacion/conducta/ficheros/Sesion1GuiaConsejosparaprevenirelfraudeenoperacionesbancarias.pdf

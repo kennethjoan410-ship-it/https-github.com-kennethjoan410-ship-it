@@ -73,7 +73,7 @@ function armarTomas(E: Ev): Toma[] {
 			const k = [E.uno, E.dos, E.tres, E.cuatro].reduce((a, x) => a + easeOutCubic(prog(t, x - 0.04, x + 0.16)), 0);
 			return p([-0.03 * k, 2.95, lerp(9.7, 9.5, prog(t, E.delbanco, E.uno)) - 0.21 * k], [-0.03 * k, 2.92 + 0.01 * k, -0.7], 38, 45);
 		}},
-		{t: E.robaron - 0.1, dur: 0.2, ease: golpe, f: (t) => p([-0.2, 1.4, lerp(3.55, 3.35, prog(t, E.robaron, E.c9))], [-0.38, 1.28, -0.8], 38, 130)},
+		{t: E.aMemo, dur: 0.2, ease: golpe, f: (t) => p([-0.2, 1.4, lerp(3.55, 3.35, prog(t, E.aMemo, E.c9))], [-0.38, 1.28, -0.8], 38, 130)},
 		// 9. cierre
 		{t: E.c9, dur: 0, f: (t) => p([0.12, 1.45, lerp(6.75, 6.4, prog(t, E.c9, E.tellama))], [0.04, 1.32, 2.7], 40)},
 		{t: E.tellama - 0.12, dur: 0.3, ease: easeInOutCubic, f: (t) => p([0.05, 1.4, lerp(6.65, 6.5, prog(t, E.tellama, E.nunca))], [0.04, 1.27, 2.7], 41.5)},

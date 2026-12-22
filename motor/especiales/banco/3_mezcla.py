@@ -426,14 +426,14 @@ poner(E['llamada'] + 0.43, pop(280, 800, 0.11), -12)
 ef(E['finLlamada'] + 0.08, 'latigo2', -15, r=0.9)
 for i, e in enumerate(('uno', 'dos', 'tres', 'cuatro')):  # le va dictando la clave
 	poner(E[e] + 0.05, pit(TECLAS[i + 1][0], 0.13, TECLAS[i + 1][1]), -15)
-	ef(E[e] + 0.09, 'aire', -19, r=1.0 + 0.1 * i)
-	poner(E[e] + 0.6, tic(1700 + 150 * i, 0.03), -16, -0.3)
-ef(E['cuatro'] + 0.3, 'risita', -12, r=0.8, lado=-0.2, filtro='highpass=f=380,lowpass=f=3300')
-poner(E['finClave'] - 0.32, pit(1250, 0.07), -17)
-ef(E['finClave'] - 0.03, 'latigo', -11, 0.1, 0.75, r=1.4)
-ef(E['finClave'] - 0.02, 'monedas', -9, 0.12, 0.84, r=1.35)
-ef(E['finClave'] + 0.0, 'apaga', -14, 0.1, 1.3, r=[2.4, 1.2], sale=0.2)
-ef(E['finClave'] + 0.16, 'monedas2', -13, r=1.2, lado=0.4)
+	ef(E[e] + 0.0, 'aire', -19, r=1.15 + 0.1 * i)
+	poner(E[e] + 0.33, tic(1700 + 150 * i, 0.03), -14, -0.3)
+ef(E['claveLista'] + 0.0, 'risita', -12, r=0.8, lado=-0.2, filtro='highpass=f=380,lowpass=f=3300')
+poner(E['entraCuenta'], pit(1250, 0.07), -17)  # abre la cuenta…
+ef(E['entraCuenta'] + 0.05, 'latigo', -11, 0.1, 0.75, r=1.4)  # …y la vacía
+ef(E['entraCuenta'] + 0.06, 'monedas', -9, 0.12, 0.84, r=1.35)
+ef(E['entraCuenta'] + 0.07, 'apaga', -14, 0.1, 1.3, r=[2.4, 1.2], sale=0.2)
+ef(E['entraCuenta'] + 0.2, 'monedas2', -13, r=1.2, lado=0.4)
 ef(E['robaron'] - 0.12, 'cuelga', -12, 0.72, 0.88, r=0.95, lado=-0.4)  # suelta la bocina
 poner(E['robaron'] + 0.3, linea_muerta(E['c9'] - E['robaron'] - 0.32), -25, -0.5)
 ef(E['grito2'] + 0.02, 'drama', -14, 0, 0.7, sale=0.4, pista=GOLPES)

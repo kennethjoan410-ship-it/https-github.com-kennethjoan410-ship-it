@@ -94,6 +94,9 @@ export function sacarEventos(T: Tiempos) {
 		tres: w('clave', 6),
 		cuatro: w('clave', 7),
 		finClave: L('clave').fin,
+		claveLista: w('clave', 7) + 0.34, // ya llegaron los cuatro números
+		entraCuenta: w('clave', 7) + 0.57, // el estafador abre la cuenta y la vacía
+		aMemo: w('robaron', 1) - 0.12, // la cámara corre a la cara de Memo
 		robaron: L('robaron').inicio,
 		grito2: w('robaron', 1),
 		// 9. cierre
