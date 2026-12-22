@@ -15,6 +15,8 @@ export const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 export const prog = (t: number, a: number, b: number) => clamp((t - a) / (b - a));
 export const suave = (k: number) => k * k * (3 - 2 * k);
 export const easeInOutCubic = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+/** la más pareja: sirve para que los días pasen sin parecer destellos */
+export const easeInOutSine = (k: number) => 0.5 - 0.5 * Math.cos(Math.PI * k);
 export const easeInOutQuint = (k: number) => (k < 0.5 ? 16 * k ** 5 : 1 - Math.pow(-2 * k + 2, 5) / 2);
 export const easeOutCubic = (k: number) => 1 - Math.pow(1 - k, 3);
 export const easeOutBack = (k: number, s = 1.70158) => 1 + (s + 1) * Math.pow(k - 1, 3) + s * Math.pow(k - 1, 2);

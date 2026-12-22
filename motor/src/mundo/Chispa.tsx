@@ -11,6 +11,7 @@ import {ALTO_ESCENARIO, azar, clamp, easeOutCubic, escenaEn, FPS, prog} from '..
 
 const CONTORNO = '#2A1A12';
 const ESCALA = 0.7;
+const QUIETO = new THREE.Quaternion();
 
 function elipse(rx: number, ry: number, cx = 0, cy = 0, seg = 48) {
 	const s = new THREE.Shape();
@@ -62,11 +63,45 @@ function degradado(g: THREE.BufferGeometry, abajo: string, arriba: string, y0: n
 	return g;
 }
 
+function arcoFeliz() {
+	const s = new THREE.Shape();
+	s.absarc(0, -0.05, 0.115, 0.12 * Math.PI, 0.88 * Math.PI, false);
+	s.absarc(0, -0.05, 0.07, 0.88 * Math.PI, 0.12 * Math.PI, true);
+	return new THREE.ShapeGeometry(s, 20);
+}
+
 const basico = (color: string, extra: THREE.MeshBasicMaterialParameters = {}) => new THREE.MeshBasicMaterial({color, ...extra});
 
 type Golpe = {t: number; a: number; d: number};
 
-export const Chispa: React.FC<{props: PropsReel; frame: number; camara: [number, number, number]}> = ({props, frame, camara}) => {
+/** Para los videos especiales: poner a Chispa donde sea, con la pose y los accesorios que hagan falta. */
+export type AjusteChispa = {
+	/** dónde van sus pies */
+	pos: [number, number, number];
+	escala?: number;
+	/** ángulos de los brazos en radianes (si no se dan, usa el gesto de la escena) */
+	der?: number;
+	izq?: number;
+	inclina?: number;
+	/** a qué altura está el eje cuando se inclina (0 = los pies) */
+	pivote?: number;
+	/** salto extra, además de los brinquitos al hablar */
+	salto?: number;
+	cejas?: number;
+	/** giro completo (para ir flotando de frente a la cámara) */
+	frente?: THREE.Quaternion;
+	ojos?: 'normal' | 'feliz' | 'susto';
+	/** abre la boca aunque no esté hablando */
+	boca?: number;
+	/** brinquitos con cada palabra: 1 normal, 0 nada */
+	brincos?: number;
+	/** dibujitos encima (gorro, lentes) y detrás del cuerpo */
+	encima?: React.ReactNode;
+	atras?: React.ReactNode;
+	enMano?: React.ReactNode;
+};
+
+export const Chispa: React.FC<{props: PropsReel; frame: number; camara: [number, number, number]; ajuste?: AjusteChispa}> = ({props, frame, camara, ajuste: aj}) => {
 	const t = frame / FPS;
 	const recursos = useMemo(() => {
 		const g = {
@@ -88,6 +123,10 @@ export const Chispa: React.FC<{props: PropsReel; frame: number; camara: [number,
 			gotaGrande: gota(0.4, 0.68),
 			gotaChica: gota(0.28, 0.46),
 			sombra: elipse(0.75, 0.75),
+			feliz: arcoFeliz(),
+			ojoSusto: elipse(0.13, 0.165),
+			ojoSustoBlanco: elipse(0.105, 0.14),
+			pupilaSusto: elipse(0.035, 0.042),
 		};
 		g.brazoBorde.translate(0, 0.03, 0);
 		const m = {
@@ -133,12 +172,18 @@ export const Chispa: React.FC<{props: PropsReel; frame: number; camara: [number,
 		const pre = (t - (s.t - 0.08)) / 0.08;
 		if (pre >= 0 && pre < 1) aplastar = Math.max(aplastar, (s.a / 0.32) * 0.06 * Math.sin(Math.PI * pre));
 	}
+	if (aj) {
+		const b = aj.brincos ?? 1;
+		salto = salto * b + (aj.salto ?? 0);
+		estirar *= b;
+		aplastar *= b;
+	}
 	const respira = 0.014 * Math.sin(t * Math.PI * 0.9);
 	const sy = 1 + estirar - aplastar + respira;
 	const sx = 1 - estirar * 0.6 + aplastar * 0.8 - respira * 0.4;
 
 	// ---- boca ----
-	const abre = clamp(props.boca[Math.min(props.boca.length - 1, frame)] ?? 0);
+	const abre = Math.max(clamp(props.boca[Math.min(props.boca.length - 1, frame)] ?? 0), aj?.boca ?? 0);
 	const hablando = clamp(props.boca.slice(Math.max(0, frame - 6), frame + 1).reduce((a, b) => Math.max(a, b), 0) * 1.6);
 
 	// ---- parpadeo ----
@@ -179,8 +224,18 @@ export const Chispa: React.FC<{props: PropsReel; frame: number; camara: [number,
 	// cejas arriba en las palabras importantes
 	for (const p of props.palabras) if (p.enfasis && t >= p.inicio - 0.05 && t <= p.fin + 0.15) cejas = Math.max(cejas, 0.045);
 
+	if (aj) {
+		if (aj.der !== undefined) der = aj.der + balanceo * 0.7;
+		if (aj.izq !== undefined) izq = aj.izq - balanceo * 0.5;
+		inclina += aj.inclina ?? 0;
+		cejas += aj.cejas ?? 0;
+	}
+
+	const pivote = aj?.pivote ?? 0;
+
 	// ---- mira a la cámara ----
-	const giro = Math.atan2(camara[0], camara[2]);
+	const giro = aj?.frente ? 0 : aj ? Math.atan2(camara[0] - aj.pos[0], camara[2] - aj.pos[2]) : Math.atan2(camara[0], camara[2]);
+	const ojos = aj?.ojos ?? 'normal';
 	const z = (k: number) => k * 0.004;
 	const fuegoAnim = (k: number) => ({
 		sy: 1 + 0.07 * Math.sin(t * 9 + k * 2.1) + 0.04 * Math.sin(t * 15 + k),
@@ -191,10 +246,13 @@ export const Chispa: React.FC<{props: PropsReel; frame: number; camara: [number,
 	const f2 = fuegoAnim(2);
 
 	return (
-		<group position={[0, ALTO_ESCENARIO + 0.06, 0]} scale={ESCALA}>
-			<mesh geometry={g.sombra} material={m.sombra} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 0]} scale={[1 - salto * 0.8, 0.55 - salto * 0.4, 1]} />
+		<group position={aj ? aj.pos : [0, ALTO_ESCENARIO + 0.06, 0]} scale={aj?.escala ?? ESCALA} quaternion={aj?.frente ?? QUIETO}>
+			{aj?.frente ? null : (
+				<mesh geometry={g.sombra} material={m.sombra} rotation={[-Math.PI / 2, 0, 0]} position={[0, aj ? 0.03 : 0.012, 0]} scale={[Math.max(0.2, 1 - salto * 0.8), Math.max(0.1, 0.55 - salto * 0.4), 1]} />
+			)}
 			<group rotation={[0, giro, 0]}>
-				<group position={[0, salto, 0]} scale={[sx, sy, 1]} rotation={[0, 0, inclina]}>
+				<group position={[pivote * Math.sin(inclina), salto + pivote * (1 - Math.cos(inclina)), 0]} scale={[sx, sy, 1]} rotation={[0, 0, inclina]}>
+					{aj?.atras}
 					{/* copete de fuego (detrás del cuerpo) */}
 					{[
 						{x: 0.02, y: 1.12, r: -0.08, gr: true, a: f0},
@@ -215,6 +273,7 @@ export const Chispa: React.FC<{props: PropsReel; frame: number; camara: [number,
 						<group key={k} position={[b.x, 0.8, z(3)]} rotation={[0, 0, b.a]}>
 							<mesh geometry={g.brazoBorde} material={m.borde} />
 							<mesh geometry={g.brazo} material={m.brazo} position={[0, 0, z(1)]} />
+							{k === 0 ? aj?.enMano : null}
 						</group>
 					))}
 					{/* pies */}
@@ -232,7 +291,15 @@ export const Chispa: React.FC<{props: PropsReel; frame: number; camara: [number,
 					{/* cara */}
 					{[0.21, -0.21].map((x, k) => (
 						<group key={k} position={[x, 0.9, z(9)]}>
-							<group scale={[1, ojoY, 1]}>
+							{ojos === 'feliz' ? <mesh geometry={g.feliz} material={m.oscuro} /> : null}
+							{ojos === 'susto' ? (
+								<>
+									<mesh geometry={g.ojoSusto} material={m.oscuro} />
+									<mesh geometry={g.ojoSustoBlanco} material={m.blanco} position={[0, 0, z(1)]} />
+									<mesh geometry={g.pupilaSusto} material={m.oscuro} position={[0, 0, z(2)]} />
+								</>
+							) : null}
+							<group scale={[1, ojoY, 1]} visible={ojos === 'normal'}>
 								<mesh geometry={g.ojo} material={m.oscuro} />
 								{ojoY > 0.5 ? (
 									<>
@@ -251,6 +318,7 @@ export const Chispa: React.FC<{props: PropsReel; frame: number; camara: [number,
 						<mesh geometry={g.boca} material={m.boca} />
 						<mesh geometry={g.lengua} material={m.lengua} position={[0, -0.095, z(1)]} />
 					</group>
+					{aj?.encima ? <group position={[0, 0, z(13)]}>{aj.encima}</group> : null}
 				</group>
 			</group>
 		</group>

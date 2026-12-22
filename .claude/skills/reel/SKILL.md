@@ -11,6 +11,7 @@ Tema pedido: **$ARGUMENTS**
 ## 0. ¿Qué tipo de reel es?
 
 - **Nombra a Don Chepe, Lupe o Soledad, o pide un "episodio":** ve a [Episodio de Don Chepe y Lupe](#episodio-de-don-chepe-y-lupe).
+- **Pide uno "como el del coco", o un tema de cómo nace o cómo funciona algo que merece su propio mundo 3D:** parte de `motor/especiales/coco/` (su guía es `LEEME.md`) y de `motor/src/coco/`.
 - **Cualquier otro tema:** reel con Chispa (pasos 2 a 5). El motor vive en `motor/`; su guía es `motor/LEEME.md`.
 
 En los dos casos la voz se graba como dice el paso 1.

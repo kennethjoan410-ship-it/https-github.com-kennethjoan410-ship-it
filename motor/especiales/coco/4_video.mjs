@@ -1,0 +1,59 @@
+// Dibuja el video y le pega el sonido.
+//   node 4_video.mjs                          video final (1080x1920)
+//   node 4_video.mjs --escala 0.4 --salida /ruta/borrador.mp4      borrador rápido
+//   node 4_video.mjs --desde 300 --hasta 420  solo vuelve a dibujar esos cuadros (se usan las partes ya hechas)
+import {bundle} from '@remotion/bundler';
+import {renderMedia, renderStill, selectComposition} from '@remotion/renderer';
+import {execFileSync} from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+const AQUI = path.dirname(fileURLToPath(import.meta.url));
+const MOTOR = path.resolve(AQUI, '../..');
+const TRABAJO = path.join(MOTOR, 'public/reel/coco');
+const FINAL = path.resolve(MOTOR, '../videos/reels/como-nace-un-coco');
+const arg = (n, d) => {
+	const i = process.argv.indexOf(`--${n}`);
+	return i < 0 ? d : process.argv[i + 1];
+};
+const escala = Number(arg('escala', '1'));
+const borrador = escala !== 1;
+const salida = path.resolve(arg('salida', path.join(FINAL, 'como-nace-un-coco.mp4')));
+const LARGO = 120; // cuadros por parte
+const partes = path.join(TRABAJO, borrador ? 'partes-borrador' : 'partes');
+fs.mkdirSync(partes, {recursive: true});
+fs.mkdirSync(path.dirname(salida), {recursive: true});
+
+const t0 = Date.now();
+const seg = () => ((Date.now() - t0) / 1000).toFixed(0);
+const serveUrl = await bundle({entryPoint: path.join(MOTOR, 'src/index.ts'), publicDir: path.join(MOTOR, 'public')});
+const comun = {serveUrl, browserExecutable: '/opt/pw-browsers/chromium_headless_shell', chromiumOptions: {gl: 'swangle'}, timeoutInMilliseconds: 180000, logLevel: 'error'};
+const composition = await selectComposition({...comun, id: 'Coco', inputProps: {}});
+const total = composition.durationInFrames;
+const desde = Number(arg('desde', '0'));
+const hasta = Math.min(total - 1, Number(arg('hasta', String(total - 1))));
+const lista = [];
+for (let a = 0, i = 0; a < total; a += LARGO, i++) {
+	const b = Math.min(total - 1, a + LARGO - 1);
+	const archivo = path.join(partes, `p${String(i).padStart(2, '0')}.mp4`);
+	lista.push(archivo);
+	if (b < desde || a > hasta) {
+		if (fs.existsSync(archivo)) continue;
+		if (process.argv.includes('--desde')) continue;
+	}
+	await renderMedia({...comun, composition, inputProps: {}, codec: 'h264', crf: borrador ? 24 : 17, imageFormat: 'jpeg', jpegQuality: borrador ? 80 : 94, pixelFormat: 'yuv420p', colorSpace: 'bt709', muted: true, scale: escala, frameRange: [a, b], concurrency: os.cpus().length, outputLocation: archivo});
+	console.log(`cuadros ${a}-${b} listos (${seg()} s)`);
+}
+if (lista.every((f) => fs.existsSync(f)) && !process.argv.includes('--sin-unir')) {
+	const txt = path.join(partes, 'lista.txt');
+	fs.writeFileSync(txt, lista.map((f) => `file '${f}'`).join('\n'));
+	const mezcla = path.join(TRABAJO, 'mezcla.wav');
+	const audio = fs.existsSync(mezcla) ? ['-i', mezcla, '-map', '0:v', '-map', '1:a', '-c:a', 'aac', '-b:a', '256k'] : [];
+	// las partes se guardan con mucha calidad; al unirlas se achica el archivo para que baje rápido al celular
+	const imagen = borrador ? ['-c:v', 'copy'] : ['-c:v', 'libx264', '-preset', 'slow', '-tune', 'animation', '-crf', arg('crf', '20'), '-maxrate', '12M', '-bufsize', '24M', '-pix_fmt', 'yuv420p', '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709'];
+	execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', txt, ...audio, ...imagen, '-movflags', '+faststart', '-t', String(total / composition.fps), salida]);
+	if (!borrador) await renderStill({...comun, composition, inputProps: {}, frame: Number(arg('portada', '104')), imageFormat: 'jpeg', jpegQuality: 94, output: path.join(FINAL, 'portada.jpg')});
+	console.log(`listo: ${salida} (${seg()} s)`);
+}

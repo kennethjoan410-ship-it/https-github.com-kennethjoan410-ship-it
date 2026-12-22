@@ -1,0 +1,27 @@
+{
+  "titulo": "Así nace un coco",
+  "velocidad": {"L": 1.13, "C": 1.05},
+  "lineas": [
+    {"id": "gancho",  "q": "L", "toma": "C", "n": 0,  "texto": "¡Este coco tiene *TRES *ojos! Y va a nacer… por *uno."},
+    {"id": "porunojo","q": "C", "toma": "B", "n": 1,  "texto": "¿¡Por un OJO!?", "hueco": 0.02},
+    {"id": "boton",   "q": "L", "toma": "B", "n": 2,  "texto": "Todo empieza en la palmera, con una florecita redonda llamada *botón.", "hueco": 0.14},
+    {"id": "crece",   "q": "L", "toma": "B", "n": 3,  "texto": "¡Crece, crece, crece! Y por dentro se llena de *agua."},
+    {"id": "carne",   "q": "L", "toma": "B", "n": 4,  "texto": "A los siete meses empieza a formarse la *carne *blanca."},
+    {"id": "maduro",  "q": "L", "toma": "C", "n": 5,  "texto": "Y como al año, cuando ya está *maduro…"},
+    {"id": "ayno",    "q": "C", "toma": "B", "n": 6,  "texto": "Ay, no… ¡AAAAAAH!", "hueco": 0.12},
+    {"id": "pum",     "q": "L", "toma": "B", "n": 7,  "texto": "*¡PUM! ¡Cae al suelo!", "hueco": 0.02},
+    {"id": "auch",    "q": "C", "toma": "C", "n": 3,  "texto": "¡Auch! ¡Mi coco!", "hueco": 0.06},
+    {"id": "mar",     "q": "L", "toma": "B", "n": 9,  "texto": "¿Cayó al mar? ¡Flota! Puede aguantar vivo unos *ciento *diez *días.", "hueco": 0.12},
+    {"id": "llegamos","q": "C", "toma": "A", "n": 10, "texto": "¿Ya llegamos?", "hueco": 0.12},
+    {"id": "playa",   "q": "L", "toma": "B", "n": 11, "texto": "Llega a una playa, le llueve, y el ojo más *suave se abre.", "hueco": 0.14},
+    {"id": "esponja", "q": "L", "toma": "B", "n": 12, "texto": "¡Adentro crece una *esponja! Se toma el agua y se come la carne.", "hueco": 0.12},
+    {"id": "rico",    "q": "C", "toma": "B", "n": 13, "texto": "¡Mmm, qué rico!", "hueco": 0.06},
+    {"id": "cascara", "q": "L", "toma": "B", "n": 14, "texto": "¡Con esa fuerza, el brote *rompe la *cáscara! Tarda unos *dos *meses."},
+    {"id": "naci",    "q": "C", "toma": "C", "n": 4,  "texto": "¡Nací! ¡Ya nací!", "hueco": 0.08},
+    {"id": "palmera", "q": "L", "toma": "B", "n": 16, "texto": "¡Y así nace otra palmera, que va a dar *más *cocos!", "hueco": 0.1},
+    {"id": "hola",    "q": "C", "toma": "A", "n": 17, "texto": "¡Hola!", "hueco": 0.02},
+    {"id": "pregunta","q": "L", "toma": "A", "n": 18, "texto": "¿Qué te gusta más: el *agua o la *carne?", "hueco": 0.18},
+    {"id": "nocoman", "q": "C", "toma": "B", "n": 18, "texto": "¡Oigan, a mí NO me coman!", "hueco": 0.04},
+    {"id": "comenta", "q": "L", "toma": "B", "n": 19, "texto": "*¡Comenta!", "hueco": 0.06}
+  ]
+}

@@ -1,0 +1,53 @@
+# Efectos de sonido del reel del coco.
+# Son de la biblioteca de efectos de vidIQ, así que los audios no se guardan en el repositorio.
+# Para volver a mezclar: busca cada uno en la biblioteca, bájalo por su número (la segunda columna)
+# y guárdalo como motor/public/reel/coco/sfx/<nombre>.wav
+# Los demás ruiditos (pops, tics, estirones, rodar) los fabrica 3_mezcla.py.
+
+arena           F6N9-5zvmFzfBTASuye5eQUiv2f-GxT1VXGi6bsIWYo
+aves            Nt_4TOr1uqDLtY7Nlqu3mfyz2Kp_XU4PgbooddnHmZU
+brillo          m0OaQUZZDELbSLoMdGBvbRfJcvOcymzJYJT7FZwRUKM
+brillo2         fGDeRGV7diBMYuP2kqcu7CQW2syTIpS4JejMqnf0pco
+burbujas        VwmiV7G2gTugSb4LjvAjJjkG4t1ZS-zjdlA_jIdKJt4
+cae_aire        sxfBxK3MQA4UzMQwRoL_QMqmTVvnZjuuQhmPq5DVRRQ
+chapoteo        KZl9R025AXkFRnoErje7Tk1eQ84gW2DagZYkgfq6KR8
+charco          VweFBbauQv_-f2lMEFgTiHRsa2uUrPn_OmzwRACOkd0
+chorro          fIjJIVY_0Kp9zfMG4FVm9ob3v1DL8QTWc7cqGQP9AyU
+crack_hielo     aQc_72rAkCvX15k2dN0eczv5Di5erchOD8NpnaYU0W0
+crack_polimero  2ZqqJCBrvjw_i_aOww0lcfCSYe5VpE06Dv4IEyYn0J8
+crack_tiempo    M1wTAJ-oRnDVCdMy43fTiKS0glHU-BRlTywrBtVcszc
+crepita_b       -wANX-QC6grHZAovTy_v7g-rhmdSHN1opH5PHomWftM
+crujido_puerta  pvVXlkcgdrvseuxK8Osbxp8m-ICy-GVHeTqWn1fKWTU
+crunch_papa     tU-dIK_zgCXt45wXE7vsPYt5WCwWaUeQZuEbBGsWqdg
+fiesta          mHw2bqpN4WKxivEQfxekRcAnVHfB3Kj-e1EZOcJu9mk
+gaviota         XWUv4shYklOgwvER3o4LEE8YUV8lxyMyvGLMwJrBoWc
+golpe_concreto  yifHFHY7fUXg_UQU_HJTfewPQqH9iL_a1LopjcuNEVc
+golpe_puerta    g01WJwTSjnjUDHF5ao6ZY3V6UoS_wh5kYABLlM5A9bc
+golpe_seco      K4zHveetnwAWqmYPJByxRrEvCmQiriz_YILsY5UN9nQ
+gotas           nziUd2aR4uj0q7dYkVGyagOlVsUZwYSziJl6XLBq0UU
+grillos         eUpRWgjRRu8TKA6ADUar0-nxUKpauuVWpKNnWHHTSI4
+hojas           52BPo1VxiGOTVG18m0uXW5ak9mpsaLGBb2BvejEyj7s
+impacto_cajon   JtJWzzuzlnsjO-l_Fva0L9ganxWSQIj6NIrTbZyO3LQ
+lluvia          APJv5ZJ660veR0-5eCkoobg59VJpLckeLZQ2FSk2yhk
+mordida         B2mq76GP5yYSteprEtC_jXy7vMg4L9odV8ecxDrxejQ
+mordidas        HJ85l4ffYASqr-zJTNaD3xPZ1br8HTIIAuKTRshPiF8
+nieve_pasos     SswADRBnZ8uO32F6AIyMhkVWIMi-nYTaWZR2vVIQZig
+nube            Kn4284ybPfR7-RCjVr888eNIvwkupIKfaVsUWzXAWIg
+nudo            ctqWLmhiJGd99gNJStk2eDMGEBGgAWYCiaaXBFxrBB0
+olas_fuerte     LsXt-LQvaIbM_s4JitjPFkXljYI5ymvNNiZi0jWiLDY
+olas_suaves     MAMmHlRj48B1rDxEUf9x-YfO5H9JPIliy-XFYD21wuU
+parpadeo        pg7clCdHhZNnMJi9fblqLS9v5oOa4iYsyiWzk20wOdc
+parpadeo2       MfXP12v3fi6-B1i2Ms2cOvcaf3X2ZE_x9-S5xI-edHo
+piscina         N9V3vUPF2lzRKFrqhsss_kHf6Aff3U8HsRUkademuQQ
+polvo           jpZtoVfn-6IEMmTNoivTP3FvTwCh0aODTMm8HINUkPE
+resorte         6cDAs0KrGOoxipmwbma05gonV9zc5HhpDGrinaOvdkU
+resorte2        03wL0SyGlz8kTT4qRaHk-y8QPLXarkS85RT1Yi8xBU4
+splat           bDGvZ0X76OCyME2lcNkdgFCIhuZpVIXjUwF2BzmFXTk
+trago           EAmKWvhYWhCTaUQeVv9hhawePrYPgYpfdNoTUTvmpbU
+trueno_a        wG7LMLZRoho2azVaF8Maaoj9Aoa_fKEwpx8ToAnLSXQ
+viento          CWvgZd_w3Dk1-aGvIILb5DPWvWSvHuAs35ge46K_zUU
+vitoreo         iY5rp8J54D1903gpj3onXouERj6xlQr8PRHEZNJf8MU
+whoosh_high     RtKvgoyWvsZ7ELTT18rdZDGRz4daJFC2EBS5s8xgCw8
+whoosh_low      WxpLLPTHFTfKNTH-xGpW8scCCjN0yAkGZWZeQWmVwCM
+whoosh_mid      hkGfEK1d5-3pZHTh05OastGaSbBIiIG81z4TettFXGA
+zambullida      1oGvt7_ZccruKFmQoeWoGL91btnpTp_k7Y2I8O5MNak
