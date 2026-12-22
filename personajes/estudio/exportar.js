@@ -64,7 +64,7 @@ async function trabajador(url, carpeta, yo, cuantos, total) {
 		ff.stdin.end();
 		if (await new Promise((r) => ff.on('close', r))) throw new Error(`ffmpeg falló en el pedazo ${k}`);
 		fs.renameSync(parte, pedazo(carpeta, k));
-		console.log(`  listo de ${(desde / FPS).toFixed(0)} a ${(hasta / FPS).toFixed(0)} s`);
+		console.log(`  listo de ${+(desde / FPS).toFixed(1)} a ${+(hasta / FPS).toFixed(1)} s`);
 	}
 	await nav.close();
 }
