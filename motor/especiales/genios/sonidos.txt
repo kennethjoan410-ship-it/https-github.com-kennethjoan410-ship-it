@@ -1,0 +1,15 @@
+# Efectos de sonido grabados que usa la pelea.
+# Son de la biblioteca de efectos de vidIQ, así que los audios no se guardan en el repositorio.
+# Para volver a mezclar: busca cada uno en la biblioteca, bájalo por su número (la segunda columna)
+# y guárdalo como <nombre>.wav en una carpeta; esa carpeta se le pasa a prueba_sonido.py.
+# Lo demás (puñetazos, aire, pisadas, silbido, coco hueco, pajaritos, electricidad…) lo fabrica sonido.py.
+
+brillo          m0OaQUZZDELbSLoMdGBvbRfJcvOcymzJYJT7FZwRUKM
+golpe_concreto  yifHFHY7fUXg_UQU_HJTfewPQqH9iL_a1LopjcuNEVc
+golpe_seco      K4zHveetnwAWqmYPJByxRrEvCmQiriz_YILsY5UN9nQ
+pum             QCnjYatR_kHuEB8xsejA03hfrfqfXF_mX8rBUqSl7Ig
+pum_crujido     _7Z4xhHLV2CH-rBE89eOAT2eRAbg7rjKQXPnHlywXkA
+resorte_c       6UaOATjfqsz3uxJTd40qGveasSBDIQkEmvHH9w-dKUo
+tela            b36G79fMD0HRpR8B4e7XJlEjYSlWCh9SCgtCACvKwdY
+toc             ClRMBNRoX28Tq_fXewYgzzmtVV5tgh_xQdEZHXlKQeA
+trueno_a        wG7LMLZRoho2azVaF8Maaoj9Aoa_fKEwpx8ToAnLSXQ

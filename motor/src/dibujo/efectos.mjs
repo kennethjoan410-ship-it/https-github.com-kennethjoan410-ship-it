@@ -47,6 +47,7 @@ export const onda = (x, cx, cy, t, o = {}) => {
 	x.save(); x.globalAlpha *= limita((1 - t) * 2.2);
 	x.fillStyle = borde; x.fill(aro(q + w * 0.62, q - w * 0.62), 'evenodd');
 	x.fillStyle = color; x.fill(aro(q + w * 0.4, q - w * 0.36), 'evenodd');
+	if (o.doble !== false) { const v = q * 0.84, z = w * 0.24; x.globalAlpha *= 0.85; x.fillStyle = color; x.fill(aro(v + z, v - z), 'evenodd'); }
 	x.restore();
 };
 
@@ -82,14 +83,20 @@ export const barrido = (x, W, H, t, o = {}) => {
 /** nube de polvo de caricatura. dir: hacia dónde sale (-1, 0 = los dos lados, 1) */
 export const polvo = (x, cx, cy, t, o = {}) => {
 	if (t <= 0 || t >= 1) return;
-	const {r = 50, n = 13, dir = 0, abre = 190, alto = 62, color = '#fff1d2', sombra = '#dcb98a', sem = 1, tinta} = o;
-	const al = azar(sem), p = [];
+	const {r = 50, n = 13, dir = 0, abre = 190, alto = 62, color = '#fff1d2', sombra = '#dcb98a', sem = 1, tinta = '#5b3f3a'} = o;
+	const al = azar(sem), p = [], rizos = [];
 	for (let i = 0; i < n; i++) {
-		const s = dir || (i % 2 ? 1 : -1), k = Math.pow(al(), 1.3), d = abre * (0.08 + 1.05 * k) * sale(t, 2.6), q = r * (1.15 - 0.6 * k) * (0.75 + 0.5 * al()) * Math.sin(Math.PI * Math.pow(limita(t * 1.02), 0.45));
-		if (q < 2) continue;
-		p.push({pts: ovalo(cx + s * d, cy - alto * al() * sale(t, 1.8) * (1 - 0.3 * k) - q * 0.55, q * 1.08, q, 0, 18), lista: true, semilla: i + sem});
+		// k = 0 pegado al golpe (bolas grandes) … 1 en la punta (bolitas que se adelantan)
+		const k = i / (n - 1 || 1), s = dir || (i % 2 ? 1 : -1), u = limita(t * (1.15 - 0.25 * k)), d = abre * (0.06 + 0.98 * k) * (0.32 + 0.68 * sale(t, 3.4)) * (0.9 + 0.2 * al());
+		const q = r * lerp(1.12, 0.42, k) * (0.8 + 0.4 * al()) * Math.sin(Math.PI * Math.pow(limita(u), 0.6));
+		if (q < r * (t < 0.3 ? 0.06 : 0.3)) continue; // al final se deshace: no quedan canicas
+		const X = cx + s * d, Y = cy - alto * (0.25 + al()) * sale(t, 1.7) * Math.sin(Math.PI * (0.18 + 0.7 * k)) - q * 0.5;
+		p.push({pts: ovalo(X, Y, q * 1.06, q, 0, 20), lista: true, semilla: i + sem});
+		if (q > r * 0.4) rizos.push([X, Y, q, s, al()]);
 	}
-	if (p.length) grupo(x, p, {color, sombra, sombraD: r * 0.26, grosor: 5.2, ...(tinta ? {tinta} : {})});
+	if (!p.length) return;
+	grupo(x, p, {color, sombra, sombraD: r * 0.24, grosor: 4.6, tinta});
+	for (const [X, Y, q, s, k] of rizos) { const c = []; for (let j = 0; j <= 9; j++) { const a = (0.2 + k) * 2 + s * (j / 9) * 3.3, w = q * lerp(0.62, 0.24, j / 9); c.push([X + Math.cos(a) * w, Y + Math.sin(a) * w]); } trazo(x, c, {lista: true, grosor: 3.6, color: tinta, puntas: [0, 0.6], tiemble: 0}); }
 };
 
 /** chispas que saltan y caen */
@@ -145,7 +152,7 @@ export const aura = (x, cx, cy, alto, ancho, toma, o = {}) => {
 			p.push([bx, by]);
 			if (i < n) { const t2 = (i + 0.5) / n, g2 = Math.PI * (1.12 - 1.24 * t2); p.push([cx + Math.cos(g2) * (ancho * 0.62 * k + l * 0.34) + viento * sube * 0.6, cy - alto * 0.48 * k - Math.sin(g2) * alto * 0.52 * k - l * (0.35 + 0.75 * sube), 1]); }
 		}
-		x.globalAlpha = alfaC; x.fillStyle = color; x.fill(camino(curva(p, true, 16)));
+		const d = x.createLinearGradient(0, cy - alto * 1.15, 0, cy); d.addColorStop(0, alfa(color, alfaC)); d.addColorStop(0.45, alfa(color, alfaC)); d.addColorStop(0.95, alfa(color, 0)); x.fillStyle = d; x.fill(camino(curva(p, true, 16)));
 	};
 	x.save();
 	capa(1.16, colores[0], a * 0.75, sem); capa(1.0, colores[1], a, sem + 5);

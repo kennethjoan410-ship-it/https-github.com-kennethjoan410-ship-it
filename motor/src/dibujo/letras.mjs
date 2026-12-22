@@ -41,6 +41,6 @@ export const letrero = (x, texto, cx, cy, o = {}) => {
 };
 
 /** entrada de sello: llega grande y se asienta con rebote. s = segundos desde que entra */
-export const sello = (s, dur = 0.22) => (s < 0 ? 0 : s >= dur ? 1 : lerp(2.6, 1, atras(tramo(s, 0, dur), 1.2)));
+export const sello = (s, dur = 0.22, de = 1.7) => (s < 0 ? 0 : s >= dur ? 1 : lerp(de, 1, atras(tramo(s, 0, dur), 1.2)));
 /** entrada de brinco: sale de la nada, se pasa y regresa */
 export const brinco = (s, dur = 0.26) => (s < 0 ? 0 : s >= dur ? 1 : Math.max(0.02, atras(tramo(s, 0, dur), 2.6)));

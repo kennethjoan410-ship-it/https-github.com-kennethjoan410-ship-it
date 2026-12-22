@@ -8,6 +8,18 @@ import P from './poses.mjs';
 const CARA = {giro: 1, abre: 0.95, enojo: 0.1, mira: [0.15, 0], cejas: 0, bocaAbre: 0, bocaAncho: 48, sonrisa: 0, dientes: 'arriba', sorpresa: 0, ladea: 0, sacaLengua: 0, bigote: 0, abajo: 0.1, carga: 0, feliz: false, mareado: false};
 const CUERPO = {newton: cuerpoNewton, einstein: cuerpoEinstein};
 
+/**
+ * Congela el golpe: en cada [cuando, dura] el tiempo casi se detiene y después corre un poquito más rápido
+ * hasta alcanzar el tiempo real, para que lo que sigue no se atrase.
+ */
+export const congela = (golpes, alcanza = 0.22, lento = 0.07) => (t) => {
+	for (const [t0, d] of golpes) {
+		if (t > t0 && t <= t0 + d) return t0 + (t - t0) * lento;
+		if (t > t0 + d && t < t0 + d + alcanza) { const a = t0 + d * lento; return lerp(a, t0 + d + alcanza, (t - t0 - d) / alcanza); }
+	}
+	return t;
+};
+
 /** pose con nombre + cambios */
 export const pose = (nombre, extra = {}) => {
 	const b = nombre ? P[nombre] : {};
@@ -111,6 +123,20 @@ export class Actor {
 		x.save(); x.fillStyle = o.color || 'rgba(30,14,46,.42)'; x.beginPath(); x.ellipse(c[0], o.piso ?? 4, an, an * 0.15, 0, 0, 7); x.fill(); x.restore();
 	}
 }
+
+/**
+ * Acomoda la pose para que una mano o un pie llegue justo al punto [X, Y] del mundo.
+ * Regresa {x, p}: dónde va parado el personaje y la pose ya ajustada.
+ */
+export const apunta = (tipo, base, parte, [X, Y], o = {}) => {
+	const {extra = 58, y = 0, g = 0, campo = parte} = o;
+	let p = {...base, [campo]: [...base[campo]]}, q = [0, 0];
+	for (let i = 0; i < 14; i++) {
+		q = new Actor(tipo, [[0, {p, x: 0, y, g}]], {vivo: 0, parpadea: false}).lugar(0, parte, extra);
+		p = {...p, [campo]: [p[campo][0], p[campo][1] + (Y - q[1]) * 0.8]};
+	}
+	return {x: X - q[0], p};
+};
 
 // ---------------------------------------------------------------- cámara y luz
 export class Camara {

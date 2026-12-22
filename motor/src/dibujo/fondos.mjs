@@ -153,7 +153,7 @@ export const mundoEinstein = () => {
 	for (const [X, Y, e] of sitios) {
 		luz(y, X, Y, 120 * e, 'rgba(255,240,170,.75)');
 		y.lineCap = 'round';
-		for (const [r, n, w, k] of [[72, 17, 9, '#f3d36b'], [52, 13, 10, '#ffe88f'], [32, 9, 11, '#fff4bd']]) for (let i = 0; i < n; i++) { const a = (i / n) * TAU + ae() * 0.12; y.strokeStyle = k; y.lineWidth = w * e; y.beginPath(); y.arc(X, Y, r * e, a, a + 0.26); y.stroke(); }
+		for (const [r, n, w, k] of [[72, 17, 9, '#f3d36b'], [52, 13, 10, '#ffe88f'], [32, 9, 11, '#fff4bd']]) for (let i = 0; i < n; i++) { const a = (i / n) * TAU + ae() * 0.3, q = r * e * (0.9 + 0.2 * ae()); y.strokeStyle = ae() < 0.25 ? '#fffbe2' : k; y.lineWidth = w * e * (0.55 + 0.7 * ae()); y.beginPath(); y.arc(X, Y, q, a, a + 0.16 + 0.2 * ae()); y.stroke(); }
 		y.fillStyle = '#fffdf0'; y.beginPath(); y.arc(X, Y, 18 * e, 0, 7); y.fill();
 	}
 	// polvo de estrellas
