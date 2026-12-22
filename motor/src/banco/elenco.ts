@@ -1,6 +1,7 @@
 import * as THREE from 'three';
+import {azar} from '../util';
 import {arco, CAPA, forma, geo, type P2, Palito, sCaja, sElipse, sFranja, sPuntos, sSuave, TINTA, trazo} from './figuras';
-import {malla, Monito, pieza, Pinturas, suaveRedonda} from './monito';
+import {malla, MANCHA, Monito, pieza, Pinturas, PISA, suaveRedonda} from './monito';
 
 /* El elenco del video del banco: todos nuevos. */
 
@@ -26,6 +27,18 @@ export const signoDinero = (k: number): THREE.BufferGeometry[] => {
 	];
 	return [trazo(s, 0.026 * k), trazo([[0, 0.105 * k], [0, -0.105 * k]], 0.022 * k)];
 };
+
+/** mancha de tinta con gotas alrededor */
+export function sMancha(r: number, semilla = 1, n = 11) {
+	const q = azar(Math.abs(Math.round(semilla * 97)) + 5);
+	const ps: P2[] = [];
+	for (let i = 0; i < n * 2; i++) {
+		const a = (i / (n * 2)) * Math.PI * 2;
+		const k = i % 2 ? 0.62 + q() * 0.12 : 0.85 + q() * 0.5;
+		ps.push([Math.cos(a) * r * k, Math.sin(a) * r * k]);
+	}
+	return sSuave(ps, 90, 0.6);
+}
 
 /** el costal remendado de Memo */
 export class Costal {
@@ -55,23 +68,25 @@ export class Costal {
 export class Memo extends Monito {
 	costal: Costal;
 	private pompon: THREE.Group;
-	constructor() {
-		super({pierna: 0.55, torso: 0.45, hombro: 0.15, cintura: 0.128, cabeza: 0.3, brazo: 0.55, piel: '#F8D4A8', ropa: '#FFF8EA', manga: '#FFF8EA', rayaManga: NEGRO, pantalon: '#3A3F66', zapato: DORADO, suela: '#FFFFFF', antifaz: NEGRO});
+	/** tinta: ya le reventó el fajo y quedó rojo */
+	constructor(tinta = false) {
+		const r = tinta ? (c: string) => '#' + new THREE.Color(c).lerp(new THREE.Color('#E3173A'), c === '#F8D4A8' ? 0.5 : 0.74).getHexString() : (c: string) => c;
+		super({pierna: 0.55, torso: 0.45, hombro: 0.15, cintura: 0.128, cabeza: 0.3, brazo: 0.545, anchoBrazo: [0.043, 0.036, 0.028], mano: 1.16, guante: r('#7D52CC'), orillaGuante: r('#A681EA'), piel: r('#F8D4A8'), ropa: r('#FFF8EA'), manga: r('#FFF8EA'), rayaManga: NEGRO, pantalon: tinta ? '#5B2A50' : '#3A3F66', zapato: r(DORADO), suela: r('#FFFFFF'), antifaz: NEGRO});
 		const p = this.p;
 		for (const [a, b] of [[0.045, 0.105], [0.165, 0.225], [0.285, 0.345]]) this.vestir(this.formaTorso(a, b), NEGRO);
 		// orejas
 		for (const l of [-1, 1]) {
-			const o = pieza(p, sElipse(0.056, 0.066), '#F8D4A8', -1.5);
+			const o = pieza(p, sElipse(0.056, 0.066), r('#F8D4A8'), -1.5);
 			o.position.x = l * 0.306;
 			o.position.y = -0.04;
-			o.add(malla(trazo(arco([l * -0.004, 0.03], [l * 0.032, 0.0], [l * -0.004, -0.03]), 0.014), p.de('#C98E62'), 1));
+			o.add(malla(trazo(arco([l * -0.004, 0.03], [l * 0.032, 0.0], [l * -0.004, -0.03]), 0.014), p.de(r('#C98E62')), 1));
 			this.cabeza.add(o);
 		}
 		// antifaz con nudo
-		const a = malla(geo(sFranja(0.306, -0.06, 0.102, 0.012, 16, 0.3)), p.de(NEGRO), 1.2);
+		const a = malla(geo(sFranja(0.306, -0.06, 0.16, 0.012, 16, 0.3)), p.de(NEGRO), 1.2);
 		this.cabeza.add(a);
 		for (const [y, r] of [[0.045, 0.35], [-0.01, -0.12]]) {
-			const c = pieza(p, sSuave([[0, 0.026], [-0.12, 0.05], [-0.175, 0.012], [-0.11, -0.022], [0, -0.024]], 24), NEGRO, -2, 0.014);
+			const c = pieza(p, sSuave([[0, 0.026], [-0.12, 0.05], [-0.175, 0.012], [-0.11, -0.022], [0, -0.024]], 24), NEGRO, y > 0 ? -2 : -3.2, 0.014);
 			c.position.x = -0.29;
 			c.position.y = y;
 			c.rotation.z = r;
@@ -91,18 +106,33 @@ export class Memo extends Monito {
 			const q = (i / 48) * Math.PI * 2;
 			const r = 0.082 * (1 + 0.11 * Math.sin(q * 9));
 			return [Math.cos(q) * r, Math.sin(q) * r];
-		})), DORADO, 0.4);
-		this.pompon.position.set(0.02, 0.49, 0.4 * CAPA);
-		this.pelo.add(mechon, this.pompon, pieza(p, domo, '#7D52CC', 1), pieza(p, vuelta, '#9A70E3', 2.4));
-		for (let i = -3; i <= 3; i++) this.raya(this.pelo, [[i * 0.085, 0.192 - Math.abs(i) * 0.008], [i * 0.087, 0.268 - Math.abs(i) * 0.008]], 0.012, 3.4, '#6A41B5');
+		})), r(DORADO), -1);
+		this.pompon.position.set(0.02, 0.49, -1 * CAPA);
+		this.pelo.add(mechon, this.pompon, pieza(p, domo, r('#7D52CC'), 1), pieza(p, vuelta, r('#9A70E3'), 2.4));
+		for (let i = -3; i <= 3; i++) this.raya(this.pelo, [[i * 0.085, 0.192 - Math.abs(i) * 0.008], [i * 0.087, 0.268 - Math.abs(i) * 0.008]], 0.012, 3.4, r('#6A41B5'));
 		// curita y barba de tres días
-		const c = pieza(p, sCaja(0.105, 0.046, 0.02), '#F0AE7C', 2, 0.011);
+		const c = pieza(p, sCaja(0.105, 0.046, 0.02), r('#F0AE7C'), 2, 0.011);
 		c.position.x = 0.172;
 		c.position.y = -0.135;
 		c.rotation.z = 0.5;
-		c.add(malla(geo(sCaja(0.034, 0.03, 0.004)), p.de('#FBE3CC'), 1));
+		c.add(malla(geo(sCaja(0.034, 0.03, 0.004)), p.de(r('#FBE3CC')), 1));
 		this.cara.add(c);
-		for (const [x, y] of [[-0.1, -0.205], [-0.055, -0.228], [0, -0.236], [0.055, -0.228], [0.1, -0.205], [-0.028, -0.206], [0.03, -0.206]] as P2[]) this.raya(this.cara, [[x, y + 0.006], [x, y - 0.006]], 0.009, 1, '#9C6B4A');
+		for (const [x, y] of [[-0.1, -0.205], [-0.055, -0.228], [0, -0.236], [0.055, -0.228], [0.1, -0.205], [-0.028, -0.206], [0.03, -0.206]] as P2[]) this.raya(this.cara, [[x, y + 0.006], [x, y - 0.006]], 0.009, 1, r('#9C6B4A'));
+		if (tinta) {
+			// goterones: en la cara, el gorro y la camisa
+			const g = (a: THREE.Object3D, x: number, y: number, k: number, z: number, giro = 0) => {
+				const q = malla(geo(sMancha(k, x * 31 + y * 17)), p.de('#C40F30'), z);
+				q.position.x = x;
+				q.position.y = y;
+				q.rotation.z = giro;
+				a.add(q);
+			};
+			g(this.cara, -0.17, -0.12, 0.075, 1.4, 0.4);
+			g(this.pelo, 0.12, 0.33, 0.1, 3.6, 1);
+			g(this.pelo, -0.2, 0.24, 0.07, 3.6, 2);
+			g(this.ropa, -0.05, 0.25, 0.1, 0.8, 0.3);
+			g(this.ropa, 0.07, 0.1, 0.075, 0.8, 2);
+		}
 		this.costal = new Costal(p);
 	}
 	moverPompon(x: number, y: number) {
@@ -121,7 +151,7 @@ export function taza(p: Pinturas) {
 
 export class Chelo extends Monito {
 	constructor() {
-		super({pierna: 0.42, torso: 0.47, hombro: 0.165, cintura: 0.195, panza: 0.02, cabeza: 0.3, brazo: 0.5, piel: '#EFC199', ropa: '#1DA69B', pantalon: '#C98E62', zapato: '#7A3656', colorCejas: '#8A8D9C'});
+		super({pierna: 0.42, torso: 0.47, hombro: 0.165, cintura: 0.195, panza: 0.02, cabeza: 0.3, brazo: 0.46, anchoBrazo: [0.047, 0.04, 0.032], puno: '#FFF3DA', piel: '#EFC199', ropa: '#1DA69B', pantalon: '#C98E62', zapato: '#7A3656', colorCejas: '#8A8D9C'});
 		const p = this.p;
 		const H = this.m.torso;
 		this.falda.add(pieza(p, sPuntos([[-0.2, 0.05], [0.2, 0.05], [0.245, -0.2], [-0.245, -0.2]]), '#74407A', 0));
@@ -159,20 +189,20 @@ export class Chelo extends Monito {
 		for (const l of [-1, 1]) {
 			const pts: P2[] = [[l * 0.012, 0.05], [l * 0.09, 0.077], [l * 0.17, 0.088], [l * 0.232, 0.122], [l * 0.212, 0.03], [l * 0.17, -0.045], [l * 0.095, -0.062], [l * 0.028, -0.03]];
 			const c = new THREE.CatmullRomCurve3(pts.map((q) => new THREE.Vector3(q[0], q[1], 0)), true, 'catmullrom', 0.4).getPoints(40).map((v): P2 => [v.x, v.y]);
-			this.cara.add(malla(geo(sPuntos(c.slice(0, -1))), p.de('#FFFFFF', 0.2), 6.4), malla(trazo(c, 0.042), p.de(TINTA), 6.6), malla(trazo(c, 0.018), p.de('#E8384F'), 7));
-			const ar = pieza(p, sElipse(0.026, 0.026), '#FFFFFF', 0.5, 0.012);
+			this.cara.add(malla(geo(sPuntos(c.slice(0, -1))), p.de('#FFFFFF', 0.2), 8.8), malla(trazo(c, 0.042), p.de(TINTA), 9.2), malla(trazo(c, 0.018), p.de('#E8384F'), 9.6));
+			const ar = pieza(p, sElipse(0.026, 0.026), '#FFFFFF', 1.2, 0.012);
 			ar.position.x = l * 0.302;
 			ar.position.y = -0.135;
 			this.cabeza.add(ar);
 		}
-		this.raya(this.cara, [[-0.02, 0.045], [0.02, 0.045]], 0.02, 7, '#E8384F');
+		this.raya(this.cara, [[-0.02, 0.045], [0.02, 0.045]], 0.02, 9.6, '#E8384F');
 		for (const l of [-1, 1]) this.raya(this.cara, arco([l * 0.195, -0.05], [l * 0.21, -0.07], [l * 0.205, -0.095], 4), 0.01, 1, '#B57F58');
 	}
 }
 
 export class Candado extends Monito {
 	constructor() {
-		super({pierna: 0.76, torso: 0.52, hombro: 0.152, cintura: 0.122, cabeza: 0.248, cabezaY: 0.302, cuello: 0.075, brazo: 0.62, piel: '#F6DABD', ropa: '#2B3F7A', pantalon: '#2B3F7A', zapato: '#1D1A22', bocaY: -0.168});
+		super({pierna: 0.76, torso: 0.52, hombro: 0.152, cintura: 0.122, cabeza: 0.248, cabezaY: 0.302, cuello: 0.075, brazo: 0.63, anchoBrazo: [0.039, 0.033, 0.027], puno: '#FFFFFF', piel: '#F6DABD', ropa: '#2B3F7A', pantalon: '#2B3F7A', zapato: '#1D1A22', bocaY: -0.168});
 		const p = this.p;
 		const H = this.m.torso;
 		const cuello = pieza(p, sCaja(0.1, 0.17, 0.02), '#F6DABD', 7);
@@ -221,7 +251,7 @@ export class Candado extends Monito {
 export class Goyo extends Monito {
 	burbuja = new THREE.Group();
 	constructor() {
-		super({pierna: 0.45, torso: 0.55, hombro: 0.205, cintura: 0.235, panza: 0.07, cabeza: 0.3, brazo: 0.56, piel: '#CD9464', ropa: '#9CC6E6', pantalon: '#2F3A63', zapato: '#1D1A22', grosorPierna: 0.066, grosorBrazo: 0.056, bocaY: -0.172, bocaAlto: 0.075, colorCejas: '#4B3D37'});
+		super({pierna: 0.45, torso: 0.55, hombro: 0.205, cintura: 0.235, panza: 0.07, cabeza: 0.3, brazo: 0.53, anchoBrazo: [0.05, 0.043, 0.034], mangaHasta: 0.35, mano: 1.28, piel: '#CD9464', ropa: '#9CC6E6', pantalon: '#2F3A63', zapato: '#1D1A22', anchoPierna: [0.046, 0.037, 0.031], bocaY: -0.172, bocaAlto: 0.075, colorCejas: '#4B3D37'});
 		const p = this.p;
 		const H = this.m.torso;
 		this.vestir(this.formaTorso(0.002, 0.085), NEGRO);
@@ -290,7 +320,7 @@ export class Goyo extends Monito {
 export class Paz extends Monito {
 	private cola: Palito;
 	constructor() {
-		super({pierna: 0.58, torso: 0.46, hombro: 0.162, cintura: 0.132, cabeza: 0.288, brazo: 0.53, piel: '#A86C46', ropa: '#2F57B8', pantalon: '#21306A', zapato: '#1D1A22', colorCejas: '#2B1A18'});
+		super({pierna: 0.58, torso: 0.46, hombro: 0.162, cintura: 0.132, cabeza: 0.288, brazo: 0.52, anchoBrazo: [0.041, 0.034, 0.027], mangaHasta: 0.35, piel: '#A86C46', ropa: '#2F57B8', pantalon: '#21306A', zapato: '#1D1A22', colorCejas: '#2B1A18'});
 		const p = this.p;
 		const H = this.m.torso;
 		this.vestir(this.formaTorso(0.002, 0.07), '#15131A');
@@ -346,7 +376,7 @@ export class Paz extends Monito {
 		for (const l of [-1, 1]) {
 			this.raya(this.cara, [[l * 0.135, 0.045], [l * 0.17, 0.066]], 0.013, 4);
 			this.raya(this.cara, [[l * 0.138, 0.024], [l * 0.176, 0.034]], 0.013, 4);
-			const ar = pieza(p, sElipse(0.018, 0.018), DORADO, 0.5, 0.01);
+			const ar = pieza(p, sElipse(0.018, 0.018), DORADO, 1.2, 0.01);
 			ar.position.x = l * 0.292;
 			ar.position.y = -0.14;
 			this.cabeza.add(ar);
@@ -372,7 +402,7 @@ export class Galleta {
 	private boca: THREE.Group;
 	private ojo: THREE.Group;
 	private ojoFeliz: THREE.Mesh;
-	private sombra: THREE.Mesh;
+	sombra: THREE.Mesh;
 	constructor() {
 		const p = this.p;
 		const PELO = '#E3A24B';
@@ -423,7 +453,8 @@ export class Galleta {
 		this.voltea.add(this.cuerpo);
 		this.sombra = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({map: suaveRedonda(), color: '#120A18', transparent: true, opacity: 0.5, depthWrite: false}));
 		this.sombra.rotation.x = -Math.PI / 2;
-		this.sombra.position.y = 0.012;
+		this.sombra.position.y = MANCHA;
+		this.voltea.position.y = PISA;
 		this.sombra.renderOrder = 1;
 		this.sombra.scale.set(0.95, 0.5, 1);
 		this.g.add(this.voltea, this.sombra);
@@ -469,7 +500,7 @@ export class Tencha extends Monito {
 	baston: THREE.Group;
 	bolsa: THREE.Group;
 	constructor() {
-		super({pierna: 0.3, torso: 0.43, hombro: 0.15, cintura: 0.19, cabeza: 0.285, brazo: 0.46, piel: '#DDA277', ropa: '#F4F0E6', manga: '#E2557F', pantalon: '#C98E62', zapato: '#6B3E2E', colorCejas: '#C9CBD6'});
+		super({pierna: 0.3, torso: 0.43, hombro: 0.15, cintura: 0.19, cabeza: 0.285, brazo: 0.4, anchoBrazo: [0.045, 0.037, 0.028], mangaHasta: 0.76, piel: '#DDA277', ropa: '#F4F0E6', manga: '#E2557F', pantalon: '#C98E62', zapato: '#6B3E2E', colorCejas: '#C9CBD6'});
 		const p = this.p;
 		const H = this.m.torso;
 		// falda larga con franja de tejido
@@ -534,7 +565,7 @@ export class Tencha extends Monito {
 export class Pipo extends Monito {
 	paleta: THREE.Group;
 	constructor() {
-		super({pierna: 0.26, torso: 0.3, hombro: 0.112, cintura: 0.118, cabeza: 0.275, brazo: 0.33, piel: '#F3C08F', ropa: '#FF7A45', pantalon: '#3C6FD1', zapato: '#F4F4F8', suela: '#E8384F', grosorBrazo: 0.042, grosorPierna: 0.05, colorCejas: '#6B3E1F'});
+		super({pierna: 0.26, torso: 0.3, hombro: 0.112, cintura: 0.118, cabeza: 0.275, brazo: 0.29, anchoBrazo: [0.036, 0.029, 0.024], mangaHasta: 0.37, mano: 0.98, piel: '#F3C08F', ropa: '#FF7A45', pantalon: '#3C6FD1', zapato: '#F4F4F8', suela: '#E8384F', anchoPierna: [0.032, 0.028, 0.025], colorCejas: '#6B3E1F'});
 		const p = this.p;
 		this.vestir(this.formaTorso(0.11, 0.165), '#FFE066');
 		this.raya(this.ropa, [[-0.045, 0.285], [0, 0.262], [0.045, 0.285]], 0.013, 1);
@@ -571,7 +602,7 @@ export class Pipo extends Monito {
 export class Desconocido extends Monito {
 	celular: THREE.Group;
 	constructor() {
-		super({pierna: 0.5, torso: 0.5, hombro: 0.185, cintura: 0.168, cabeza: 0.26, brazo: 0.54, piel: '#2B2540', ropa: '#4A5468', pantalon: '#2C3040', zapato: '#15131A', antifaz: '#2B2540', tintaBoca: '#8DFFB4', sinRubor: true});
+		super({pierna: 0.5, torso: 0.5, hombro: 0.185, cintura: 0.168, cabeza: 0.26, brazo: 0.545, anchoBrazo: [0.048, 0.041, 0.034], puno: '#3A4356', guante: '#6D5FA8', piel: '#2B2540', ropa: '#4A5468', pantalon: '#2C3040', zapato: '#15131A', antifaz: '#2B2540', tintaBoca: '#8DFFB4', sinRubor: true});
 		const p = this.p;
 		const H = this.m.torso;
 		// capucha: por detrás y con orilla por delante

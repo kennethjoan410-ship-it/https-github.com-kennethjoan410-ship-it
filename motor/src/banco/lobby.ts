@@ -50,7 +50,7 @@ export const redondo = (c: CanvasRenderingContext2D, x: number, y: number, w: nu
 	c.beginPath();
 	c.roundRect(x, y, w, h, r);
 };
-const letra = (c: CanvasRenderingContext2D, t: string, x: number, y: number, tam: number, color: string, peso = 900) => {
+export const letra = (c: CanvasRenderingContext2D, t: string, x: number, y: number, tam: number, color: string, peso = 900) => {
 	c.font = `${peso} ${tam}px InterDisplay`;
 	c.textAlign = 'center';
 	c.textBaseline = 'middle';
@@ -95,7 +95,7 @@ export class Vigilante {
 }
 
 /** maceta de hojas grandes */
-function planta(s: number, x: number, z: number, semilla: number) {
+export function planta(s: number, x: number, z: number, semilla: number) {
 	const o = new Obra();
 	o.cil('#C75F3A', 0.17 * s, 0.24 * s, 0.4 * s, x, 0.2 * s, z, 9).cil('#DE7A4F', 0.25 * s, 0.26 * s, 0.07 * s, x, 0.41 * s, z, 9).cil('#5A3826', 0.21 * s, 0.21 * s, 0.02, x, 0.44 * s, z, 9);
 	const r = azar(semilla);
@@ -132,10 +132,63 @@ export function haz(r0: number, r1: number, h: number, color: string, fuerza = 0
 	return m;
 }
 
-const curva = (a: V3, b: V3, cae: number, r: number, color: string) => {
+export const curva = (a: V3, b: V3, cae: number, r: number, color: string) => {
 	const c = new THREE.QuadraticBezierCurve3(new THREE.Vector3(...a), new THREE.Vector3((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - cae * 2, (a[2] + b[2]) / 2), new THREE.Vector3(...b));
 	return malla(new THREE.TubeGeometry(c, 14, r, 7), lam(color));
 };
+
+/** letrero verde con el cochinito */
+export const letreroBanco = () =>
+	letrero(3.9, 0.98, (c, W, H) => {
+		redondo(c, 6, 6, W - 12, H - 12, 46);
+		c.fillStyle = '#1D2030';
+		c.fill();
+		redondo(c, 14, 14, W - 28, H - 28, 40);
+		c.fillStyle = '#E9B949';
+		c.fill();
+		redondo(c, 28, 28, W - 56, H - 56, 30);
+		c.fillStyle = '#1F5E5F';
+		c.fill();
+		// cochinito
+		const x = H * 0.62;
+		const y = H * 0.52;
+		c.lineWidth = 9;
+		c.strokeStyle = '#1D2030';
+		c.fillStyle = '#FF9DB5';
+		const f = () => {
+			c.fill();
+			c.stroke();
+		};
+		for (const dx of [-42, 34]) {
+			redondo(c, x + dx - 12, y + 34, 26, 42, 8);
+			f();
+		}
+		c.beginPath();
+		c.moveTo(x - 50, y - 44);
+		c.lineTo(x - 60, y - 84);
+		c.lineTo(x - 18, y - 60);
+		c.closePath();
+		f();
+		c.beginPath();
+		c.ellipse(x, y, 88, 62, 0, 0, 7);
+		f();
+		c.beginPath();
+		c.ellipse(x - 82, y + 6, 24, 27, 0, 0, 7);
+		f();
+		c.fillStyle = '#1D2030';
+		for (const q of [-90, -76]) {
+			c.beginPath();
+			c.ellipse(x + q, y + 6, 4, 8, 0, 0, 7);
+			c.fill();
+		}
+		c.beginPath();
+		c.arc(x - 42, y - 14, 8, 0, 7);
+		c.fill();
+		redondo(c, x - 8, y - 57, 46, 11, 5);
+		c.fill();
+		letra(c, 'BANCO', W * 0.585, H * 0.32, H * 0.26, '#FFE9A8', 700);
+		letra(c, 'SEGURITO', W * 0.6, H * 0.63, H * 0.42, '#FFFFFF');
+	}, 260);
 
 export const BOVEDA: V3 = [2.75, 1.62, -5.3];
 export const MOSTRADOR = {z: -1.75, alto: 0.88};
@@ -146,6 +199,7 @@ export class Lobby {
 	camaras: Vigilante[] = [];
 	volante = new THREE.Group();
 	puerta = new THREE.Group();
+	cordones = new THREE.Group();
 	agujas: [THREE.Object3D, THREE.Object3D];
 	sol = new THREE.DirectionalLight('#FFEFD0', 2.5);
 	constructor() {
@@ -168,7 +222,7 @@ export class Lobby {
 		fondo.position.set(0, -0.012, 2);
 		fondo.receiveShadow = true;
 		const alf = new Obra();
-		alf.caja('#E9B949', 1.96, 0.014, 11, -0.2, 0.007, 4.5).caja('#C23B4E', 1.76, 0.02, 11, -0.2, 0.01, 4.5);
+		alf.caja('#E9B949', 1.96, 0.006, 11, -0.2, 0.003, 4.5).caja('#C23B4E', 1.76, 0.01, 11, -0.2, 0.005, 4.5);
 		raiz.add(piso, fondo, alf.fin(false));
 
 		// paredes
@@ -318,56 +372,7 @@ export class Lobby {
 		raiz.add(this.puerta);
 
 		// letrero grande
-		const nom = letrero(3.9, 0.98, (c, W, H) => {
-			redondo(c, 6, 6, W - 12, H - 12, 46);
-			c.fillStyle = '#1D2030';
-			c.fill();
-			redondo(c, 14, 14, W - 28, H - 28, 40);
-			c.fillStyle = '#E9B949';
-			c.fill();
-			redondo(c, 28, 28, W - 56, H - 56, 30);
-			c.fillStyle = '#1F5E5F';
-			c.fill();
-			// cochinito
-			const x = H * 0.62;
-			const y = H * 0.52;
-			c.lineWidth = 9;
-			c.strokeStyle = '#1D2030';
-			c.fillStyle = '#FF9DB5';
-			const f = () => {
-				c.fill();
-				c.stroke();
-			};
-			for (const dx of [-42, 34]) {
-				redondo(c, x + dx - 12, y + 34, 26, 42, 8);
-				f();
-			}
-			c.beginPath();
-			c.moveTo(x - 50, y - 44);
-			c.lineTo(x - 60, y - 84);
-			c.lineTo(x - 18, y - 60);
-			c.closePath();
-			f();
-			c.beginPath();
-			c.ellipse(x, y, 88, 62, 0, 0, 7);
-			f();
-			c.beginPath();
-			c.ellipse(x - 82, y + 6, 24, 27, 0, 0, 7);
-			f();
-			c.fillStyle = '#1D2030';
-			for (const q of [-90, -76]) {
-				c.beginPath();
-				c.ellipse(x + q, y + 6, 4, 8, 0, 0, 7);
-				c.fill();
-			}
-			c.beginPath();
-			c.arc(x - 42, y - 14, 8, 0, 7);
-			c.fill();
-			redondo(c, x - 8, y - 57, 46, 11, 5);
-			c.fill();
-			letra(c, 'BANCO', W * 0.585, H * 0.32, H * 0.26, '#FFE9A8', 700);
-			letra(c, 'SEGURITO', W * 0.6, H * 0.63, H * 0.42, '#FFFFFF');
-		}, 260);
+		const nom = letreroBanco();
 		nom.position.set(-0.92, 3.12, -4.96);
 		const nb = new Obra();
 		nb.caja('#1D2030', 3.8, 0.88, 0.1, -0.92, 3.12, -5.03);
@@ -411,7 +416,8 @@ export class Lobby {
 		const cc = new Obra();
 		const postes: V3[] = [[-2.3, 0, 0.15], [-1.35, 0, 0.15], [0.95, 0, 0.15], [1.9, 0, 0.15]];
 		for (const [x, , z] of postes) cc.cil(ORO, 0.17, 0.13, 0.05, x, 0.025, z, 16).cil(ORO, 0.032, 0.032, 0.86, x, 0.47, z, 10).mas(new THREE.IcosahedronGeometry(0.068, 1), ORO, [x, 0.94, z]);
-		raiz.add(cc.fin(), curva([-2.3, 0.82, 0.15], [-1.35, 0.82, 0.15], 0.16, 0.036, '#C23B4E'), curva([0.95, 0.82, 0.15], [1.9, 0.82, 0.15], 0.16, 0.036, '#C23B4E'));
+		this.cordones.add(cc.fin(), curva([-2.3, 0.82, 0.15], [-1.35, 0.82, 0.15], 0.16, 0.036, '#C23B4E'), curva([0.95, 0.82, 0.15], [1.9, 0.82, 0.15], 0.16, 0.036, '#C23B4E'));
+		raiz.add(this.cordones);
 		raiz.add(planta(1.25, -4.55, 0.35, 3), planta(1.15, 4.75, -4.3, 8), planta(1.1, 0.55, -4.75, 12));
 
 		// cámaras de vigilancia

@@ -53,7 +53,7 @@ Para todo el video también puedes elegir:
 | `public/fuentes/` | La letra Inter (licencia libre OFL). |
 | `mcp/ffmpeg-mcp.mjs` | Un servidor MCP con herramientas de ffmpeg. Está registrado en `.mcp.json` de la raíz. |
 | `guiones/` | Los guiones y sus imágenes. |
-| `especiales/` | Reels con su propio mundo 3D, hechos por pasos. El primero es `coco/` ("Así nace un coco"); su guía es `especiales/coco/LEEME.md`. |
+| `especiales/` | Reels con su propio mundo 3D, hechos por pasos: `coco/` ("Así nace un coco") y `banco/` (el robo imposible, con muñecos de palitos). Cada uno tiene su guía en `LEEME.md`. |
 
 Herramientas del servidor ffmpeg:
 

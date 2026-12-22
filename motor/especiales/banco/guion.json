@@ -1,0 +1,47 @@
+{
+  "titulo": "¿Por qué ya casi nadie puede robar un banco?",
+  "velocidad": {
+    "M": 1.13,
+    "T": 1.12,
+    "G": 1.17,
+    "C": 1.15,
+    "K": 1.15,
+    "P": 1.1,
+    "D": 1
+  },
+  "volumen": {
+    "M": -17.5,
+    "T": -17.5,
+    "G": -17,
+    "C": -17.5,
+    "K": -17.5,
+    "P": -17.5,
+    "D": -21
+  },
+  "entrada": 0.12,
+  "cola": 0.62,
+  "lineas": [
+    {"id": "asalto", "q": "M", "toma": "B", "n": 4, "texto": "¡Esto es un *ASALTO!"},
+    {"id": "cola", "q": "T", "toma": "B", "n": 0, "texto": "¡Oiga! ¡Haga *cola, joven!", "hueco": 0.05},
+    {"id": "hoy", "q": "G", "toma": "B", "n": 1, "texto": "Hoy, robar un banco es casi *IMPOSIBLE. Mira.", "hueco": 0.1},
+    {"id": "paso1", "q": "M", "toma": "A", "n": 3, "texto": "Paso *uno: ¡que nadie me vea!", "hueco": 0.14},
+    {"id": "tarde", "q": "G", "toma": "A", "n": 4, "texto": "Tarde. De cada cien bancos robados, *noventa *y *siete tenían cámaras.", "hueco": 0.1},
+    {"id": "paso2", "q": "M", "toma": "A", "n": 5, "texto": "Paso *dos: ¡que nadie avise!", "hueco": 0.12},
+    {"id": "billetes", "q": "C", "toma": "A", "n": 6, "texto": "¿Billetes *grandes o *chiquitos, mijo?", "hueco": 0.06},
+    {"id": "aviso", "q": "G", "toma": "A", "n": 7, "texto": "Ya *avisó. Ese botón llama a la *policía… y no suena.", "hueco": 0.12},
+    {"id": "paso3", "q": "M", "toma": "A", "n": 8, "texto": "Paso *tres: ¡abra la caja fuerte!", "hueco": 0.12},
+    {"id": "reloj", "q": "K", "toma": "A", "n": 9, "texto": "¡No puedo ni yo! Tiene *reloj: hay que esperar.", "hueco": 0.08},
+    {"id": "esto", "q": "M", "toma": "A", "n": 10, "texto": "¡Pues me llevo *esto!", "hueco": 0.24},
+    {"id": "sorpresa", "q": "G", "toma": "A", "n": 11, "texto": "Uy… ese fajo trae *sorpresa.", "hueco": 0.1},
+    {"id": "camisa", "q": "M", "toma": "B", "n": 5, "texto": "¡Ay! ¡Mi camisa!", "hueco": 0.4},
+    {"id": "nosirve", "q": "G", "toma": "A", "n": 12, "texto": "Ese dinero ya *no *sirve.", "hueco": 0.06},
+    {"id": "escondo", "q": "M", "toma": "A", "n": 13, "texto": "Aquí nadie me encuentra…", "hueco": 0.2},
+    {"id": "rastreador", "q": "G", "toma": "B", "n": 2, "texto": "Y otro fajo… ¡trae *rastreador!", "hueco": 0.08},
+    {"id": "hola", "q": "P", "toma": "B", "n": 3, "texto": "¡Hola, Memo!", "hueco": 0.24},
+    {"id": "datos", "q": "G", "toma": "A", "n": 16, "texto": "En Estados Unidos bajaron de más de *nueve *mil asaltos al año, a poco más de *mil. ¿Y en Dinamarca? En dos mil veintidós… *¡CERO!", "hueco": 0.16},
+    {"id": "llamada", "q": "D", "texto": "Le llamo de su banco. ¿Me da su clave?", "hueco": 0.62},
+    {"id": "clave", "q": "M", "toma": "A", "n": 17, "texto": "¿Del banco? ¿Mi clave? Uno, dos, tres, *cuatro.", "hueco": 0.08},
+    {"id": "robaron", "q": "M", "toma": "A", "n": 18, "texto": "¡Me *ROBARON!", "hueco": 0.36},
+    {"id": "final", "q": "G", "toma": "A", "n": 19, "texto": "El ladrón de hoy ya no entra al banco: ¡te llama a *TI! *Nunca des tu clave. ¿Ya te llamaron? *¡COMENTA!", "hueco": 0.14, "tramos": [[0.47, 2.48, 1.03], [2.74, 7.8, 0]]}
+  ]
+}

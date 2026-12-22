@@ -1,57 +1,61 @@
 import {useThree} from '@react-three/fiber';
 import {ThreeCanvas} from '@remotion/three';
 import React, {useLayoutEffect, useMemo} from 'react';
-import {AbsoluteFill, useCurrentFrame} from 'remotion';
+import {AbsoluteFill} from 'remotion';
 import * as THREE from 'three';
-import {FPS} from '../util';
-import {Candado, Chelo, Desconocido, Galleta, Goyo, Memo, Paz, Pipo, taza, Tencha} from './elenco';
-import type {Postura} from './monito';
+import {Actor, type Clave, type Tramo} from './actuar';
+import {Memo, Paz} from './elenco';
 
-/* Hoja de prueba: todos los personajes en fila, para revisarlos de cerca. */
+/* Tira de movimiento: el mismo personaje en momentos seguidos, uno al lado del otro.
+   Sirve para revisar que los brazos y los pasos se muevan sueltos. */
 
-const Mesa: React.FC<{t: number; cara: string}> = ({t, cara}) => {
+const RUTINAS: Record<string, {claves: Clave[]; tramos?: Tramo[]; t0: number; paso: number}> = {
+	// saluda, señala, se asusta
+	gestos: {
+		t0: 0, paso: 0.1,
+		claves: [
+			{t: 0, q: {}, corte: true},
+			{t: 0.2, q: {manoD: [0.32, 0.36], formaD: 'abierta', curva: 0.1, cadera: 0.03, cabeza: 0.08}},
+			{t: 0.75, q: {manoD: [0.46, 0.16], formaD: 'senala', manoI: [-0.05, -0.24], formaI: 'puno', curva: -0.1, cadera: -0.03, mira: 0.8, cabeza: 0}},
+			{t: 1.35, q: {manoI: [-0.3, 0.4], manoD: [0.3, 0.4], formaI: 'abierta', formaD: 'abierta', ojos: 'susto', curva: 0, y: 0.12, mira: 0, boca: 0.8}, d: 0.06},
+			{t: 1.6, q: {y: 0, baja: 0.05}},
+		],
+	},
+	camina: {t0: 0.3, paso: 0.09, claves: [{t: 0, q: {}, corte: true}], tramos: [{t0: 0, t1: 2.4, de: [0, 0], a: [2.6, 0]}]},
+	corre: {t0: 0.3, paso: 0.05, claves: [{t: 0, q: {formaI: 'puno', formaD: 'puno'}, corte: true}], tramos: [{t0: 0, t1: 1.4, de: [0, 0], a: [4.6, 0], corre: 1, paso: 0.55}]},
+	puntillas: {
+		t0: 0.3, paso: 0.12,
+		claves: [{t: 0, q: {manoI: [-0.02, -0.12], manoD: [0.16, -0.1], formaI: 'junta', formaD: 'junta', giroI: -0.9, giroD: -0.9, curva: 0.3, cabeza: -0.1, hombros: 0.03, mira: 0.8}, corte: true}],
+		tramos: [{t0: 0, t1: 3.2, de: [0, 0], a: [1.7, 0], puntillas: 1, alto: 0.12, paso: 0.3}],
+	},
+};
+const N = 12;
+
+const Mesa: React.FC<{rutina: string; quien: string}> = ({rutina, quien}) => {
 	const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
 	const {raiz, poner} = useMemo(() => {
 		const raiz = new THREE.Group();
-		const memo = new Memo();
-		const chelo = new Chelo();
-		const cand = new Candado();
-		const goyo = new Goyo();
-		const paz = new Paz();
-		const gall = new Galleta();
-		const ten = new Tencha();
-		const pipo = new Pipo();
-		const des = new Desconocido();
-		memo.enD.add(memo.costal.g);
-		const tz = taza(chelo.p);
-		chelo.enD.add(tz);
-		ten.enD.add(ten.baston);
-		ten.enI.add(ten.bolsa);
-		pipo.enD.add(pipo.paleta);
-		des.enD.add(des.celular);
-		raiz.add(memo.g, chelo.g, cand.g, goyo.g, paz.g, gall.g, ten.g, pipo.g, des.g);
-		const piso = new THREE.Mesh(new THREE.PlaneGeometry(30, 12), new THREE.MeshBasicMaterial({color: '#CBBFA8'}));
+		const r = RUTINAS[rutina];
+		const ms = Array.from({length: N}, () => (quien === 'paz' ? new Paz() : new Memo()));
+		const a = new Actor(r.claves, {t0: 0, t1: 4, semilla: 3, m: ms[0].m, tramos: r.tramos});
+		ms.forEach((m) => raiz.add(m.g));
+		const piso = new THREE.Mesh(new THREE.PlaneGeometry(40, 12), new THREE.MeshBasicMaterial({color: '#CBBFA8'}));
 		piso.rotation.x = -Math.PI / 2;
 		raiz.add(piso);
-		const poner = (cam: THREE.Vector3) => {
-			const b: Postura = cara === 'habla' ? {boca: 0.75, gesto: 0.7, mira: 0.7} : cara === 'susto' ? {ojos: 'susto', boca: 0.8, gesto: -0.4, cejas: 0.8, cejasSuben: 1} : cara === 'malo' ? {cejas: -1, gesto: -0.6, mira: -0.8} : cara === 'dormido' ? {ojos: 'dormido', gesto: 0.1} : {};
-			memo.poner({x: -4.0, ...b, manoD: [0.2, -0.36], manoI: [-0.3, 0.3], dedoI: 1.9, codoI: -1}, cam);
-			chelo.poner({x: -3.0, ...b, manoD: [0.18, -0.16], codoD: 1}, cam);
-			cand.poner({x: -2.0, ...b}, cam);
-			goyo.poner({x: -0.95, ...b}, cam);
-			goyo.dormir(cara === 'dormido' ? 1 : 0);
-			paz.poner({x: 0.2, ...b, manoI: [-0.14, -0.2], codoI: -1}, cam);
-			gall.poner({x: 1.12, cola: Math.sin(t * 9), boca: cara === 'habla' ? 1 : 0, feliz: cara === 'normal'}, cam);
-			ten.poner({x: 2.1, ...b, manoD: [0.13, -0.3], manoI: [-0.12, -0.3]}, cam);
-			pipo.poner({x: 2.95, ...b, manoD: [0.17, 0.02], codoD: 1}, cam);
-			des.poner({x: 3.95, ...b, manoD: [0.19, 0.04], codoD: 1}, cam);
-		};
+		const poner = (cam: THREE.Vector3) =>
+			ms.forEach((m, i) => {
+				const q = a.en(r.t0 + i * r.paso);
+				// cada uno en su lugar; lo que ya caminó se marca con la distancia
+				m.poner({...q, x: ((i % 6) - 2.5) * 1.5 + (rutina === 'gestos' ? 0 : (q.x ?? 0) * 0.0), y: (q.y ?? 0) + (i < 6 ? 2.2 : 0)}, cam);
+			});
 		return {raiz, poner};
-	}, [cara, t]);
+	}, [rutina, quien]);
 	useLayoutEffect(() => {
-		camera.position.set(0, 1.25, 10);
-		camera.lookAt(0, 0.86, 0);
-		camera.fov = 29;
+		camera.position.set(0, 1.9, 40);
+		camera.lookAt(0, 1.9, 0);
+		camera.fov = 6.1;
+		camera.near = 10;
+		camera.far = 80;
 		camera.updateProjectionMatrix();
 		camera.updateMatrixWorld(true);
 		poner(camera.position);
@@ -59,13 +63,10 @@ const Mesa: React.FC<{t: number; cara: string}> = ({t, cara}) => {
 	return <primitive object={raiz} />;
 };
 
-export const Hoja: React.FC<{cara: string}> = ({cara}) => {
-	const t = useCurrentFrame() / FPS;
-	return (
-		<AbsoluteFill style={{backgroundColor: '#E9DFCB'}}>
-			<ThreeCanvas width={2400} height={1080} flat dpr={1} gl={{antialias: true}}>
-				<Mesa t={t} cara={cara} />
-			</ThreeCanvas>
-		</AbsoluteFill>
-	);
-};
+export const Hoja: React.FC<{rutina: string; quien: string}> = ({rutina, quien}) => (
+	<AbsoluteFill style={{backgroundColor: '#E9DFCB'}}>
+		<ThreeCanvas width={2400} height={1080} flat dpr={1} gl={{antialias: true}}>
+			<Mesa rutina={rutina} quien={quien} />
+		</ThreeCanvas>
+	</AbsoluteFill>
+);

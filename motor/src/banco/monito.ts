@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import {clamp, lerp} from '../util';
-import {arco, Boca, BLANCO, BORDE, CAPA, geo, geoBorde, forma, type P2, Palito, sCaja, sElipse, sPuntos, sSuave, TINTA, trazo} from './figuras';
+import {arco, Boca, BLANCO, BORDE, CAPA, geo, geoBorde, forma, type P2, sCaja, sElipse, sPuntos, sSuave, TINTA, trazo} from './figuras';
+import {AVANZA, type Forma, GRUESO, Mano, Miembro} from './miembro';
 
-/* El esqueleto de todos los monitos: cabeza redonda, brazos y piernas de palito, ropa plana con contorno.
+/* El esqueleto de todos los monitos: cabeza redonda, brazos con codo y manos con dedos, tronco que se dobla, ropa plana con contorno.
    Medidas en metros. x crece a la derecha de la pantalla; la figura siempre le da la cara a la cámara. */
 
 export type Ojos = 'normal' | 'feliz' | 'susto' | 'dormido' | 'medio';
@@ -25,8 +26,19 @@ export type Medidas = {
 	pantalon: string;
 	zapato: string;
 	suela?: string;
-	grosorBrazo?: number;
-	grosorPierna?: number;
+	/** medio ancho del brazo en el hombro, el codo y la muñeca */
+	anchoBrazo?: [number, number, number];
+	/** manga corta: hasta qué parte del brazo llega la tela (0 a 1) */
+	mangaHasta?: number;
+	/** orilla de la manga larga */
+	puno?: string;
+	/** tamaño de la mano */
+	mano?: number;
+	/** color del guante (si lleva) y de su orilla */
+	guante?: string;
+	orillaGuante?: string;
+	/** medio ancho de la pierna en la cadera, la rodilla y el tobillo */
+	anchoPierna?: [number, number, number];
 	/** ojos blancos sobre antifaz, en vez de puntos */
 	antifaz?: string;
 	colorCejas?: string;
@@ -66,24 +78,47 @@ export type Postura = {
 	boca?: number;
 	gesto?: number;
 	anchoBoca?: number;
-	/** manos, medidas desde el hombro de ese lado (metros) */
+	/** dobla el tronco como caña (radianes que gira de la cadera a los hombros) */
+	curva?: number;
+	/** la cadera se va de lado sin mover los pies (metros) */
+	cadera?: number;
+	/** encoge los hombros (metros) */
+	hombros?: number;
+	/** muñecas, medidas desde el hombro de ese lado (metros) */
 	manoI?: P2;
 	manoD?: P2;
-	codoI?: number;
-	codoD?: number;
-	/** hacia dónde apunta el dedo (radianes); sin valor, mano cerrada */
-	dedoI?: number;
-	dedoD?: number;
+	/** hacia dónde se abre el codo; sin valor, hacia afuera y abajo */
+	codoI?: P2;
+	codoD?: P2;
+	/** forma de cada mano */
+	formaI?: Forma;
+	formaD?: Forma;
+	/** quiebre de la muñeca: gira la mano a partir del antebrazo (radianes, positivo contra el reloj) */
+	giroI?: number;
+	giroD?: number;
+	/** 1 o -1: de qué lado queda el pulgar; sin valor, hacia adentro y arriba */
+	ladoI?: number;
+	ladoD?: number;
+	/** giro de lo que lleva en la mano */
+	objI?: number;
+	objD?: number;
 	/** pies, medidos desde el piso debajo de la cadera */
 	pieI?: P2;
 	pieD?: P2;
 	puntaI?: number;
 	puntaD?: number;
+	/** gira el zapato sobre el tobillo (radianes, positivo contra el reloj) */
+	pieGiroI?: number;
+	pieGiroD?: number;
+	/** hacia dónde van las rodillas: -1, 1; 0 cada una para afuera */
 	rodilla?: number;
 	/** cuánto baja la cadera (agacharse, sentarse) */
 	baja?: number;
 	brazoIAtras?: boolean;
 	brazoDAtras?: boolean;
+	/** todo el brazo delante de la cara, desde el hombro (sin valor, se decide solo) */
+	brazoIFrente?: boolean;
+	brazoDFrente?: boolean;
 	/** aplasta y estira: 1 normal, menos de 1 aplastado */
 	estira?: number;
 	visible?: boolean;
@@ -91,15 +126,50 @@ export type Postura = {
 	tono?: THREE.Color;
 };
 
+/** datos para doblar el tronco dentro de la tarjeta de video */
+type Doblez = {uIda: {value: THREE.Matrix4}; uVuelta: {value: THREE.Matrix4}; uK: {value: number}; uH: {value: number}};
+const DOBLA = `
+	vec4 dMundo = modelMatrix * vec4( transformed, 1.0 );
+	vec4 dL = uIda * dMundo;
+	float dY = clamp( dL.y, 0.0, uH );
+	float dA = uK * dY;
+	float dR = dL.y - dY;
+	float dS = sin( dA );
+	float dC = cos( dA );
+	vec2 dE = abs( uK ) < 0.0001 ? vec2( 0.0, dY ) : vec2( ( 1.0 - dC ) / uK, dS / uK );
+	dL.xy = dE + vec2( dS * dR + dC * dL.x, dC * dR - dS * dL.x );
+	vec4 mvPosition = viewMatrix * ( uVuelta * dL );
+	gl_Position = projectionMatrix * mvPosition;
+`;
+
 /** guarda los colores de un personaje para poder teñirlo con la luz de la escena */
 export class Pinturas {
 	private todas = new Map<string, {m: THREE.MeshBasicMaterial; c: THREE.Color; o: number}>();
+	/** el mismo color, pero para telas que se doblan con el tronco */
+	doblada(m: THREE.MeshBasicMaterial, u: Doblez) {
+		if (m.name.endsWith('~')) return m;
+		const k = m.name + '~';
+		let e = this.todas.get(k);
+		if (!e) {
+			const base = this.todas.get(m.name)!;
+			const n = m.clone();
+			n.name = k;
+			n.onBeforeCompile = (sh) => {
+				Object.assign(sh.uniforms, u);
+				sh.vertexShader = 'uniform mat4 uIda;\nuniform mat4 uVuelta;\nuniform float uK;\nuniform float uH;\n' + sh.vertexShader.replace('#include <project_vertex>', DOBLA);
+			};
+			n.customProgramCacheKey = () => 'tronco-que-se-dobla';
+			e = {m: n, c: base.c, o: base.o};
+			this.todas.set(k, e);
+		}
+		return e.m;
+	}
 	de(color: string, op = 1) {
 		const k = color + op;
 		let e = this.todas.get(k);
 		if (!e) {
 			const c = new THREE.Color(color);
-			e = {m: new THREE.MeshBasicMaterial({color: c, side: THREE.DoubleSide, transparent: op < 1, opacity: op, depthWrite: op >= 1}), c, o: op};
+			e = {m: new THREE.MeshBasicMaterial({color: c, side: THREE.DoubleSide, transparent: op < 1, opacity: op, depthWrite: op >= 1, name: k}), c, o: op};
 			this.todas.set(k, e);
 		}
 		return e.m;
@@ -145,6 +215,11 @@ export function suaveRedonda() {
 	return texSombra;
 }
 
+const TOBILLO = 0.062;
+/** alto del contorno de la suela más el de la alfombra: así el piso no corta los zapatos */
+export const PISA = 0.032;
+/** altura de la mancha de sombra: por encima de losas y alfombras */
+export const MANCHA = 0.02;
 const R = 0.3; // la cara se dibuja para una cabeza de 30 cm de radio y luego se escala
 
 class Ojo {
@@ -223,10 +298,15 @@ export class Monito {
 	falda = new THREE.Group();
 	sombra: THREE.Mesh;
 	boca: Boca;
-	private brazos: [Palito, Palito];
-	private piernas: [Palito, Palito];
-	private manos: [THREE.Group, THREE.Group];
-	private dedos: [THREE.Mesh, THREE.Mesh];
+	/** torso y ropa: todo lo que se dobla */
+	private pecho = new THREE.Group();
+	private nRopa = -1;
+	private kCurva = 0;
+	private doblez: Doblez = {uIda: {value: new THREE.Matrix4()}, uVuelta: {value: new THREE.Matrix4()}, uK: {value: 0}, uH: {value: 1}};
+	private brazos: [Miembro, Miembro];
+	private piernas: [Miembro, Miembro];
+	private manos: [Mano, Mano];
+	private agarre: [THREE.Group, THREE.Group];
 	private zapatos: [THREE.Group, THREE.Group];
 	private ojos: [Ojo, Ojo];
 	private cejas: [THREE.Mesh, THREE.Mesh];
@@ -238,8 +318,8 @@ export class Monito {
 		const p = this.p;
 		const ry = m.cabezaY ?? m.cabeza * 1.02;
 		// piernas y zapatos
-		const gp = m.grosorPierna ?? 0.052;
-		this.piernas = [new Palito(p.de(TINTA), p.de(m.pantalon), gp), new Palito(p.de(TINTA), p.de(m.pantalon), gp)];
+		const pierna = () => new Miembro(p, {r: m.anchoPierna ?? [0.036, 0.029, 0.025], tela: m.pantalon, fundido: false});
+		this.piernas = [pierna(), pierna()];
 		const sz = forma((s) => {
 			s.moveTo(-0.05, 0);
 			s.lineTo(0.112, 0);
@@ -254,17 +334,25 @@ export class Monito {
 			if (m.suela) g.add(malla(geo(sCaja(0.196, 0.022, 0.01, 0.033, 0.013)), p.de(m.suela), 1));
 			return g;
 		};
-		this.zapatos = [zapato(), zapato()];
+		// el zapato gira sobre el tobillo
+		const tobillo = () => {
+			const g = new THREE.Group();
+			const z = zapato();
+			z.position.y = -TOBILLO;
+			g.add(z);
+			return g;
+		};
+		this.zapatos = [tobillo(), tobillo()];
 		const piernas = new THREE.Group();
 		this.piernas.forEach((x, i) => {
-			x.g.position.z = i * CAPA;
-			piernas.add(x.g);
+			x.frente.position.z = i * CAPA;
+			piernas.add(x.frente);
 		});
 		this.zapatos.forEach((x, i) => {
 			x.position.z = (2.2 + i * 1.5) * CAPA;
 			piernas.add(x);
 		});
-		this.falda.position.z = 6 * CAPA;
+		this.falda.position.z = 4 * CAPA;
 		// torso
 		const st = this.formaTorso(0, m.torso);
 		const torso = pieza(p, st, m.ropa, 9, BORDE, TINTA, true);
@@ -313,36 +401,54 @@ export class Monito {
 		this.peloAtras.position.z = -3 * CAPA;
 		this.cabeza.add(this.peloAtras, this.nariz, this.fondoCabeza, this.cara, this.pelo);
 		// brazos y manos
-		const gb = m.grosorBrazo ?? 0.046;
-		const rayas = m.rayaManga ? {m: p.de(m.rayaManga), tramos: [[0.08, 0.22], [0.36, 0.5], [0.64, 0.78]] as [number, number][]} : undefined;
-		const mm = p.de(m.manga ?? m.ropa);
-		this.brazos = [new Palito(p.de(TINTA), mm, gb, BORDE, rayas), new Palito(p.de(TINTA), mm, gb, BORDE, rayas)];
-		const mano = () => {
-			const g = new THREE.Group();
-			g.add(malla(geoBorde(sElipse(0.053, 0.053), 0.022), p.de(TINTA)), malla(geo(sElipse(0.053, 0.053)), p.de(m.piel), 0.5));
-			return g;
-		};
-		const dedo = () => {
-			const g = malla(trazo([[0, 0.03], [0, 0.125]], 0.036), p.de(m.piel), 0.7);
-			g.add(malla(trazo([[0, 0.03], [0, 0.125]], 0.036 + 0.044), p.de(TINTA), -0.9));
-			return g;
-		};
+		const brazo = () =>
+			new Miembro(p, {
+				r: m.anchoBrazo ?? [0.041, 0.035, 0.028],
+				tela: m.manga ?? m.ropa,
+				hasta: m.mangaHasta,
+				piel: m.piel,
+				puno: m.puno,
+				rayas: m.rayaManga ? {color: m.rayaManga, tramos: [[0.2, 0.3], [0.425, 0.525], [0.65, 0.75]]} : undefined,
+			});
+		this.brazos = [brazo(), brazo()];
+		const mano = () => new Mano(p, m.guante ?? m.piel, m.mano ?? 1.12, m.orillaGuante);
 		this.manos = [mano(), mano()];
-		this.dedos = [dedo(), dedo()];
-		this.manos.forEach((h, i) => {
-			h.add(this.dedos[i], i ? this.enD : this.enI);
-			(i ? this.enD : this.enI).position.z = 2 * CAPA;
-		});
+		this.agarre = [new THREE.Group(), new THREE.Group()];
+		this.agarre[0].add(this.enI);
+		this.agarre[1].add(this.enD);
 		this.atras.position.z = -8 * CAPA;
-		this.tronco.add(this.atras, torso, this.ropa, this.volumen, this.cabeza);
-		this.brazos.forEach((b, i) => this.tronco.add(b.g, this.manos[i]));
+		this.pecho.add(torso, this.ropa, this.volumen);
+		this.tronco.add(this.atras, this.pecho, this.cabeza);
+		this.brazos.forEach((b, i) => this.tronco.add(b.atras, b.frente, this.manos[i].g, this.agarre[i]));
 		this.cuerpo.add(piernas, this.falda, this.tronco);
 		this.sombra = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({map: suaveRedonda(), color: '#120A18', transparent: true, opacity: 0.5, depthWrite: false}));
 		this.sombra.rotation.x = -Math.PI / 2;
-		this.sombra.position.y = 0.012;
+		this.sombra.position.y = MANCHA;
+		this.cuerpo.position.y = PISA;
 		this.sombra.renderOrder = 1;
 		this.g.add(this.cuerpo, this.sombra);
 		this.poner({}, new THREE.Vector3(0, 1, 10));
+	}
+	/** cambia la ropa a pinturas que se doblan (una sola vez, cuando ya está toda puesta) */
+	private preparar() {
+		if (this.nRopa === this.ropa.children.length) return;
+		this.nRopa = this.ropa.children.length;
+		this.pecho.traverse((o) => {
+			const x = o as THREE.Mesh;
+			if (x.isMesh) x.material = this.p.doblada(x.material as THREE.MeshBasicMaterial, this.doblez);
+		});
+	}
+	/** dónde cae un punto del tronco ya doblado (desde la cadera) y cuánto gira ahí */
+	doblado(x: number, y: number): [number, number, number] {
+		const H = this.m.torso;
+		const k = this.kCurva;
+		const yy = clamp(y, 0, H);
+		const a = k * yy;
+		const s = Math.sin(a);
+		const c = Math.cos(a);
+		const cx = Math.abs(k) < 1e-4 ? 0 : (1 - c) / k;
+		const cy = Math.abs(k) < 1e-4 ? yy : s / k;
+		return [cx + s * (y - yy) + c * x, cy + c * (y - yy) - s * x, a];
 	}
 	/** medio ancho del torso a cierta altura desde la cadera */
 	medio(y: number) {
@@ -414,31 +520,38 @@ export class Monito {
 		this.g.position.set(x, y, z);
 		this.g.rotation.y = Math.atan2(cam.x - x, cam.z - z);
 		this.g.scale.setScalar(q.escala ?? 1);
+		this.preparar();
+		this.kCurva = (q.curva ?? 0) / m.torso;
 		const est = q.estira ?? 1;
 		this.cuerpo.scale.set(1 / Math.sqrt(est), est, 1);
 		this.cuerpo.rotation.z = -(q.giro ?? 0);
 		const cad = m.pierna - (q.baja ?? 0);
 		const cx = m.cintura * 0.52;
+		const lx = q.cadera ?? 0;
 		const pies: [P2, P2] = [q.pieI ?? [-cx - 0.012, 0], q.pieD ?? [cx + 0.012, 0]];
 		const puntas = [q.puntaI ?? -1, q.puntaD ?? 1];
 		const rod = q.rodilla ?? 0;
+		const gira = [q.pieGiroI ?? 0, q.pieGiroD ?? 0];
 		pies.forEach((f, i) => {
 			const l = i ? 1 : -1;
-			this.piernas[i].doblar([l * cx, cad + 0.03], [f[0], f[1] + 0.06], m.pierna - 0.03, (rod || l) * (rod ? 1 : -1));
+			this.piernas[i].alcanzar([l * cx + lx, cad + 0.03], [f[0], f[1] + TOBILLO], m.pierna + 0.03 - TOBILLO + 0.004, [rod || l, 0.15], 0.95, 0.4);
 			this.zapatos[i].position.x = f[0];
-			this.zapatos[i].position.y = f[1];
+			this.zapatos[i].position.y = f[1] + TOBILLO;
+			this.zapatos[i].rotation.z = gira[i];
 			this.zapatos[i].scale.x = puntas[i];
 		});
+		this.falda.position.x = lx;
 		this.falda.position.y = cad;
+		this.tronco.position.x = lx;
 		this.tronco.position.y = cad;
 		this.tronco.rotation.z = -(q.tronco ?? 0);
 		// cabeza
 		const ry = m.cabezaY ?? m.cabeza * 1.02;
-		const base = m.torso + (m.cuello ?? 0) - 0.035;
-		const inc = -(q.cabeza ?? 0);
+		const base = this.doblado(0, m.torso + (m.cuello ?? 0) - 0.035);
+		const inc = -(q.cabeza ?? 0) - base[2];
 		const alto = ry + (q.cabezaSube ?? 0);
 		this.cabeza.rotation.z = inc;
-		this.cabeza.position.set(-Math.sin(inc) * alto, base + Math.cos(inc) * alto, 16 * CAPA);
+		this.cabeza.position.set(base[0] - Math.sin(inc) * alto, base[1] + Math.cos(inc) * alto, 16 * CAPA);
 		const mira = clamp(q.mira ?? 0, -1, 1);
 		const kc = m.cabeza / R;
 		this.cara.position.x = mira * 0.088 * kc;
@@ -458,29 +571,64 @@ export class Monito {
 		});
 		this.boca.poner(clamp(q.boca ?? 0), q.gesto ?? 0.6, q.anchoBoca ?? 0.085);
 		// brazos
-		const hy = m.torso - 0.085;
-		const hx = this.medio(hy) - 0.03;
-		const man: [P2, P2] = [q.manoI ?? [-0.085, -m.brazo * 0.91], q.manoD ?? [0.085, -m.brazo * 0.91]];
-		const cod = [q.codoI ?? 1, q.codoD ?? -1];
+		const r0 = (m.anchoBrazo ?? [0.041])[0];
+		const hy = m.torso - r0 - 0.03;
+		const hx = this.medio(hy) - 0.022;
+		const man: [P2, P2] = [q.manoI ?? [-0.07, -m.brazo * 0.975], q.manoD ?? [0.07, -m.brazo * 0.975]];
+		const cod: [P2, P2] = [q.codoI ?? [-1, -0.35], q.codoD ?? [1, -0.35]];
 		const atras = [q.brazoIAtras, q.brazoDAtras];
-		const dedo = [q.dedoI, q.dedoD];
+		const formas = [q.formaI ?? 'relajada', q.formaD ?? 'relajada'];
+		const quiebre = [q.giroI ?? 0, q.giroD ?? 0];
+		const lados = [q.ladoI, q.ladoD];
+		const objs = [q.objI ?? 0, q.objD ?? 0];
 		man.forEach((h, i) => {
 			const l = i ? 1 : -1;
-			const d = Math.hypot(h[0], h[1]);
-			const k = Math.min(1, m.brazo / Math.max(d, 1e-4));
-			const b: P2 = [l * hx + h[0] * k, hy + h[1] * k];
-			this.brazos[i].doblar([l * hx, hy], b, m.brazo, cod[i]);
-			const zb = atras[i] ? -5 : 30 + i * 3;
-			this.brazos[i].g.position.z = zb * CAPA;
-			this.manos[i].position.set(b[0], b[1], (zb + 1.2) * CAPA);
-			this.dedos[i].visible = dedo[i] !== undefined;
-			if (dedo[i] !== undefined) this.dedos[i].rotation.z = (dedo[i] as number) - Math.PI / 2;
+			// el hombro acompaña al brazo cuando sube
+			const alza = 0.035 * clamp((h[1] / m.brazo + 0.1) / 0.9) + (q.hombros ?? 0);
+			const c = this.doblado(l * hx, hy);
+			const a: P2 = [c[0], c[1] + alza];
+			const br = this.brazos[i];
+			// el hombro sale de atrás de la barbilla y la mano queda delante de la cara
+			const zb = atras[i] ? -20 : 32 + i * 16;
+			br.hondo = atras[i] ? [zb, zb + 0.01, zb - 0.4] : [14.2, zb, 4.6 + i * 0.2];
+			br.nacer(0.12, 0.4);
+			let b = br.alcanzar(a, [c[0] + h[0], c[1] + h[1]], m.brazo, cod[i]);
+			br.fundir(!atras[i]);
+			// si el brazo sube por delante de la cara, sale completo por delante de la barbilla
+			const cruza = [0.45, 0.6, 0.75].some((k) => Math.hypot((lerp(a[0], br.codo[0], k) - this.cabeza.position.x) / m.cabeza, (lerp(a[1], br.codo[1], k) - this.cabeza.position.y) / ry) < 1.04);
+			if (!atras[i] && ((i ? q.brazoDFrente : q.brazoIFrente) ?? cruza)) {
+				br.hondo = [zb - 0.01, zb, 4.6 + i * 0.2];
+				br.nacer(0.03, 0.16);
+				b = br.alcanzar(a, [c[0] + h[0], c[1] + h[1]], m.brazo, cod[i]);
+			}
+			// la mano sigue al antebrazo
+			const rumbo = br.rumbo + quiebre[i];
+			const dx = Math.cos(rumbo);
+			const dy = Math.sin(rumbo);
+			// pulgar hacia adentro y hacia arriba
+			const vuelta = dy * -l * 0.6 - dx * 0.8;
+			// al darse vuelta, la mano pasa de canto en vez de brincar
+			const lado = lados[i] ?? (vuelta >= 0 ? 1 : -1) * clamp(0.3 + Math.abs(vuelta) * 7, 0.3, 1);
+			const mn = this.manos[i];
+			mn.poner(formas[i]);
+			mn.g.position.set(b[0], b[1], (zb + AVANZA + GRUESO) * CAPA);
+			mn.g.rotation.z = rumbo - Math.PI / 2;
+			mn.g.scale.x = lado;
+			const palma = 0.047 * (m.mano ?? 1.12);
+			this.agarre[i].position.set(b[0] + dx * palma, b[1] + dy * palma, (zb + AVANZA + GRUESO + 1.8) * CAPA);
+			this.agarre[i].rotation.z = objs[i];
 		});
 		const an = (m.cintura * 2 + 0.55) * (1 - 0.35 * clamp(y));
 		this.sombra.scale.set(an, an * 0.62, 1);
-		this.sombra.position.y = 0.012 - y / (q.escala ?? 1);
+		this.sombra.position.y = MANCHA - y / (q.escala ?? 1);
 		(this.sombra.material as THREE.MeshBasicMaterial).opacity = 0.5 * (1 - 0.55 * clamp(y * 0.8));
 		this.p.tono(q.tono ?? BLANCO_LUZ);
+		// medidas para doblar la ropa junto con el tronco
+		this.tronco.updateWorldMatrix(true, false);
+		this.doblez.uVuelta.value.copy(this.tronco.matrixWorld);
+		this.doblez.uIda.value.copy(this.tronco.matrixWorld).invert();
+		this.doblez.uK.value = this.kCurva;
+		this.doblez.uH.value = m.torso;
 	}
 }
 const BLANCO_LUZ = new THREE.Color(1, 1, 1);
