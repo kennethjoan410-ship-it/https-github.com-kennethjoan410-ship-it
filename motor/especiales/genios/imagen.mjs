@@ -49,8 +49,8 @@ aura(x, 548, 1856, 760, 330, 2, {fuerza: 1, a: 0.4, sem: 9, colores: ['#25a9ec',
 figura('einstein', pose('gancho', {frente: 'L'}), 214, 1838, 0.6, NOCHE, {d: 1, viento: [-20, 20]});
 figura('einstein', corre(0.86, {zancada: 145}), 886, 1836, 0.6, NOCHE, {viento: [52, 0]});
 figura('einstein', pose('risa', {manoC: [20, 100], manoL: [150, -60], formaC: 'relajada', formaL: 'senala', cara: {feliz: false, abre: 1, enojo: 0.2, sonrisa: 0.9, bocaAbre: 0.6, bocaAncho: 46, cejas: 0.5}}), 556, 1890, 0.79, NOCHE);
-reloj(x, 922, 1130, {esc: 0.8, giro: 0.14, hora: 0.12}); poder('TIEMPO LENTO', 888, 1262, 50);
-malla(x, 676, 1112, {esc: 0.6}); poder('ESPACIO CURVO', 664, 1222, 48);
+reloj(x, 922, 1130, {esc: 0.8, giro: 0.14, hora: 0.12}); poder('TIEMPO LENTO', 916, 1270, 45);
+malla(x, 676, 1112, {esc: 0.6}); poder('ESPACIO CURVO', 652, 1220, 45);
 x.restore();
 
 // ---------------------------------------------------------------- la división y los nombres
