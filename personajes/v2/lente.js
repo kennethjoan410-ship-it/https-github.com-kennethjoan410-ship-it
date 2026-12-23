@@ -21,8 +21,10 @@ export function crearLente(r,W,H,{muestras=4}={}){
       gl_FragColor=vec4(clamp(1.-o/14.*2.1,0.,1.),0.,0.,1.);}`);
   const mO2=mat({...nf,tO:v(O.texture),tD:v(dep),uPx:px2},`uniform sampler2D tO,tD;uniform vec2 uPx;void main(){float z=dz(tD,vUv),s=0.,w=0.;for(int j=-2;j<2;j++)for(int i=-2;i<2;i++){vec2 u=vUv+(vec2(float(i),float(j))+.5)*uPx*1.0;float q=exp(-abs(dz(tD,u)-z)*70./z);s+=texture2D(tO,u).x*q;w+=q;}gl_FragColor=vec4(w>1e-3?s/w:texture2D(tO,vUv).x);}`);
   /* imagen a la mitad con cuánto se desenfoca cada punto (círculo de confusión, con signo) */
-  const mB=mat({...nf,tC:v(A.texture),tD:v(dep),tO:v(O2.texture),uPx:px,uFo:v(2),uA:v(30),uM:v(20),uAO:v(1)},`uniform sampler2D tC,tD,tO;uniform vec2 uPx;uniform float uFo,uA,uM,uAO;void main(){vec3 c=vec3(0.);float w=0.,co=0.,m=1e9;for(int i=0;i<4;i++){vec2 o=vec2(i<2?-.5:.5,(i==0||i==2)?-.5:.5)*uPx;vec3 s=texture2D(tC,vUv+o).rgb;float q=1./(1.+max(s.r,max(s.g,s.b)));c+=s*q;w+=q;m=min(m,dz(tD,vUv+o));}
-      float k=clamp(uA*(m-uFo)/m,-uM,uM);gl_FragColor=vec4(c/w*mix(1.,texture2D(tO,vUv).x,uAO),k);}`);
+  const mB=mat({...nf,tC:v(A.texture),tD:v(dep),tO:v(O2.texture),uPx:px,uFo:v(2),uA:v(30),uM:v(20),uAO:v(1)},`uniform sampler2D tC,tD,tO;uniform vec2 uPx;uniform float uFo,uA,uM,uAO;void main(){vec3 c=vec3(0.);float w=0.,m=1e9;for(int i=0;i<4;i++){vec2 o=vec2(i<2?-.5:.5,(i==0||i==2)?-.5:.5)*uPx;m=min(m,dz(tD,vUv+o));}
+      float k=clamp(uA*(m-uFo)/m,-uM,uM),tope=mix(40.,1.6,smoothstep(1.5,6.,abs(k)));  /* en lo borroso los brillitos no pasan de este tope: si no, salen puntitos */
+      for(int i=0;i<4;i++){vec2 o=vec2(i<2?-.5:.5,(i==0||i==2)?-.5:.5)*uPx;vec3 s=min(texture2D(tC,vUv+o).rgb,vec3(tope));float q=1./(1.+max(s.r,max(s.g,s.b)));c+=s*q;w+=q;}
+      gl_FragColor=vec4(c/w*mix(1.,texture2D(tO,vUv).x,uAO),k);}`);
   /* por cuadritos: cuánto es lo más borroso cerca, para no gastar muestras donde todo está nítido */
   const wT=Math.ceil(w2/8),hT=Math.ceil(h2/8),nn={minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter},T1=RT(wT,hT,nn),T2=RT(wT,hT,nn);
   const mT1=mat({...nf,tB:v(B.texture),uPx:px2},`uniform sampler2D tB;uniform vec2 uPx;void main(){float m=0.;vec2 o=floor(gl_FragCoord.xy)*8.;for(int j=0;j<8;j++)for(int i=0;i<8;i++)m=max(m,abs(texture2D(tB,(o+vec2(float(i),float(j))+.5)*uPx).a));gl_FragColor=vec4(m);}`);

@@ -7,7 +7,7 @@ import {conCarita} from '../../../personajes/v2/carita.js';
 import {V3,TAU,fis,M,uno} from './decorados.js';
 export function crearBebe(){const g=new THREE.Group(),PI_='#e2a583';
   const cabF=(x,y,z)=>{let d=elipsoide(x,y,z,0,0.018,-0.004,0.158,0.146,0.150);d=smin(d,esfera(Math.sqrt(x*x+0.0016),y,z,0.076,-0.050,0.044,0.080),0.09);const a=Math.abs(x);d=smin(d,elipsoide(a,y,z,0.158,-0.014,-0.006,0.018,0.029,0.022),0.008);return z>0.1?smin(d,elipsoide(x,y,z,0,-0.034,0.150,0.0125,0.0100,0.0110),0.009):d;};
-  const ca=conCarita({f:cabF,caja:[[-0.195,-0.155,-0.175],[0.195,0.185,0.180]],paso:0.0080,color:PI_,ojo:{x:0.0620,y:-0.0080,W:0.0225,H:0.0300},boca:{W:0.0215,y:-0.0740,esc:0.72},rubor:{x:0.0980,y:-0.0500,rx:0.0300,ry:0.0215,k:0.62,c:'#ff6f73'},forma:{baja:0.014},lejos:0.22}),cab=new THREE.Group();cab.add(ca.g);g.add(cab);
+  const ca=conCarita({f:cabF,caja:[[-0.195,-0.155,-0.175],[0.195,0.185,0.180]],paso:0.0080,color:PI_,ojo:{x:0.0620,y:-0.0080,W:0.0225,H:0.0300},boca:{W:0.0215,y:-0.0740,esc:0.72,dientes:0},rubor:{x:0.0980,y:-0.0500,rx:0.0300,ry:0.0215,k:0.62,c:'#ff6f73'},forma:{baja:0.014},lejos:0.22}),cab=new THREE.Group();cab.add(ca.g);g.add(cab);
   /* un rizito */
   const riz=new THREE.CatmullRomCurve3([[0,0.150,0.020],[0.012,0.178,0.030],[-0.006,0.200,0.036],[-0.022,0.186,0.044],[-0.012,0.172,0.050]].map(p=>V3(...p)));cab.add(M(new THREE.TubeGeometry(riz,40,0.0085,10),fis('#4a2a18',{roughness:0.6,clearcoat:0})));for(const [x,y,z] of [[0,0.150,0.020],[-0.012,0.172,0.050]])cab.add(M(new THREE.SphereGeometry(0.0085,12,8),fis('#4a2a18',{roughness:0.6,clearcoat:0}),[x,y,z]));
   /* cuerpo enroscado con su pijama, piernitas y pies */

@@ -62,7 +62,7 @@ export function pielTierna({cara=false,pecas=null,rp=.0023,forma,felpa=0,extraU=
 export function ponBoca(u,B,e={}){const b=cl(e.boca||0,0,1.1),s=cl(e.sonrisa||0,-1,1.1),sp=Math.max(s,0),tr=cl(e.trompa||0),an=cl(e.ancho||0,-1,1),yw=ss(0.62,1.0,b),k=B.esc||1;
   const w=B.W*(1+0.34*sp*(1-0.45*yw)+0.24*an*(1-0.5*yw)-0.46*tr*(1-yw))*lerp(1,1.42,yw)*(1-0.10*ss(0.05,0.5,b)*(1-sp)),hu=k*lerp(0.0065*ss(0.02,0.4,b)*(1-0.5*sp+0.9*tr),0.0300,yw),hd=k*lerp(0.0480*Math.pow(b,0.82)*(1-0.12*tr),0.0550,yw);const cu=k*lerp(0.0225*s,0.0095*s,ss(0.05,0.5,b))*(1-yw);
   u.uB1.value.set(w,hu,hd,cu);u.uB2.value.set(k*0.010*(e.lado||0),B.y+k*(0.0035*sp-0.004*yw-(B.barba||0)*b),cl(e.lado||0,-1,1)*0.7,k*0.0025);
-  const di=ss(0.10,0.30,b)*(1-0.75*tr)*(1-yw)*(0.35+0.65*sp);u.uB3.value.set(di*Math.min(k*0.0118,0.36*(hu+hd)),lerp(0.12,0.20,yw)*hd+k*0.010*(e.lengua||0)*b,lerp(0.40,0.48,yw),Math.max(lerp(0.50,0.62,yw)*hd,0.001)*(1+0.25*(e.lengua||0)));
+  const di=(B.dientes??1)*ss(0.10,0.30,b)*(1-0.75*tr)*(1-yw)*(0.35+0.65*sp);u.uB3.value.set(di*Math.min(k*0.0118,0.36*(hu+hd)),lerp(0.12,0.20,yw)*hd+k*0.010*(e.lengua||0)*b,lerp(0.40,0.48,yw),Math.max(lerp(0.50,0.62,yw)*hd,0.001)*(1+0.25*(e.lengua||0)));
   u.uQj.value=cl(0.25*ss(0,0.6,b)+0.75*yw);u.uInf.value=e.inflar||0;u.uCac.value=cl(0.75*sp+(e.cachetes||0));u.uRuK.value=B.rubor*(0.80+0.25*cl(sp+(e.cachetes||0)));return sp;}
 
 /* pelo de plastilina: brillo suave y ancho */
