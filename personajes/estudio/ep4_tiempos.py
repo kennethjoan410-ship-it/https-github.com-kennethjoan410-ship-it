@@ -20,7 +20,16 @@ L=[
  ('15','lupe',47.05,[('Yo',.14,.32),('no',.32,.5),('voy',.5,.82),('a…',.82,1.26),('no',1.46,1.86),('voy',1.86,2.18),('a…',2.18,2.56),('¡aaaaahhh!',3.12,4.5)]),
  ('16','chepe',51.95,[('¿Y',.34,.52),('usted',.52,.9),('cuántos',.9,1.36),('lleva?',1.36,1.72),('Mándeselo',1.96,2.3),('a',2.3,2.38),('su',2.38,2.48),('familia:',2.48,2.92),('¡el',3.16,3.28),('que',3.28,3.4),('bostece',3.4,3.8),('primero…',3.8,4.36),('lava',4.48,4.72),('los',4.72,4.98),('trastes!',4.98,5.46)])]
 DUR=58.9
-o={'dur':DUR,'lineas':[{'id':i,'q':q,'s':s,'w':[[p,round(s+a,3),round(s+b,3)] for p,a,b in w]} for i,q,s,w in L]}
+# cortes entre tomas (las letras son las de js/tomas.js)
+C=dict(b=3.28,c=7.30,d=8.62,e=10.28,f=12.02,g=14.60,h=16.08,i=17.45,j=18.70,k=20.50,l=22.10,m=22.86,n=25.75,o=28.20,p=31.40,q=34.60,r=36.62,s=39.50,t=42.72,u=44.82,v=47.00,w=51.90,x=54.92,fin=DUR)
+# bostezos que se ven: quién, cuándo empieza, cuánto dura y en qué tomas vale
+BOS=[('chepe',4.70,2.55,0,'e'),('chepe',10.20,2.6,'e','f'),('chepe',16.02,3.1,'h','j'),('chepe',16.6,5.2,'j','k'),('chepe',39.35,2.4,'s','t'),('chepe',57.95,2.5,'x',99),('canelo',29.75,1.75,0,'p'),('canelo',41.12,1.65,'s','t'),('lupe',49.60,2.45,'v','w')]
+# bostezos que suma el contador: cuándo, cuántos y en cuánto tiempo
+CUENTA=[(5.55,1,0),(12.55,11,1.35),(16.85,1,0),(24.55,3,.5),(30.42,1,0),(32.05,21,1.55),(37.75,1,0),(40.05,1,0),(41.75,1,0),(45.35,11,1.3),(50.35,1,0),(58.70,1,0)]
+# música: desde, hasta, golpes, ¿los personajes rebotan?
+RITMO=[(0,'b',6,1),('c','e',6,1),('e','g',8,1),('g','k',12,1),('k','n',10,1),('n','o',5,1),('o','q',12,1),('q','s',9,0),('s','t',6,1),('t','v',8,1),('w','fin',14,1)]
+T=lambda x:C[x] if isinstance(x,str) else x
+o={'dur':DUR,'cortes':C,'bos':[{'q':q,'t':t,'d':d,'a':T(a),'b':T(b)} for q,t,d,a,b in BOS],'cuenta':[{'t':t,'n':n,'dura':d} for t,n,d in CUENTA],'ritmo':[[T(a),T(b),n,s] for a,b,n,s in RITMO],'lineas':[{'id':i,'q':q,'s':s,'w':[[p,round(s+a,3),round(s+b,3)] for p,a,b in w]} for i,q,s,w in L]}
 ant=0
 for l in o['lineas']:
     a,b=l['w'][0][1],l['w'][-1][2];print(l['id'],l['q'],'%.2f'%l['s'],'habla %.2f-%.2f'%(a,b),'hueco %.2f'%(a-ant));ant=b

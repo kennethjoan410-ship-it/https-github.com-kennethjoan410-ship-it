@@ -73,14 +73,14 @@ export const A={
   chepeE:new Actuacion([[-3,{manoI:MEDIO[0],manoD:MEDIO[1],cab:{lado:0.06}}],[19.1,{manoI:{p:[0.48,0.42,0.04]},cab:{lado:-0.05},pecho:{lado:0.05}},{w:0.8}],[19.9,{manoD:{p:[0.54,0.34,0.04]},cab:{lado:0.05},pecho:{lado:-0.02}},{w:0.8}]],{base:B({pos:[-0.195,0.16,0],yaw:0.10})}),
   /* Lupe con el cronómetro */
   lupeD:new Actuacion([
-    [-3,{manoI:{p:[0.02,-0.44,0.72],codo:[1,-0.6,-0.2],d:[-0.10,0.80,0.45],n:[-1,0.0,0.05],dedos:MANOS.agarrar},manoD:{p:[0.02,-0.44,0.72],codo:[1,-0.6,-0.2],d:[-0.10,0.80,0.45],n:[-1,0.0,0.05],dedos:MANOS.agarrar},cab:{lado:0.06,giro:-0.05},cara:{sonrisa:0.8,cejas:0.5}}],
-    [18.70,{manoI:{p:[0.02,-0.26,0.82]},manoD:{p:[0.02,-0.26,0.82]},pecho:{incl:0.05},cab:{lado:-0.05,incl:0.05},cara:{cejas:0.7}}],
+    [-3,{manoI:{p:[0.02,-0.66,0.66],codo:[1,-0.6,-0.2],d:[-0.10,0.80,0.45],n:[-1,0.0,0.05],dedos:MANOS.agarrar},manoD:{p:[0.02,-0.66,0.66],codo:[1,-0.6,-0.2],d:[-0.10,0.80,0.45],n:[-1,0.0,0.05],dedos:MANOS.agarrar},cab:{lado:0.06,giro:-0.05},cara:{sonrisa:0.8,cejas:0.5}}],
+    [18.70,{manoI:{p:[0.02,-0.52,0.76]},manoD:{p:[0.02,-0.52,0.76]},pecho:{incl:0.05},cab:{lado:-0.05,incl:0.05},cara:{cejas:0.7}}],
     [19.36,{cab:{lado:0.08,incl:-0.02},cara:{cejas:1.0,sonrisa:0.9}}],
-    [19.85,{manoI:{p:[0.02,-0.20,0.92]},manoD:{p:[0.02,-0.20,0.92]},pecho:{incl:0.12},cab:{lado:-0.04},cara:{cachetes:0.4,sonrisa:1.0}}]],{base:B({pos:[0.225,0.47,0],yaw:-0.20})}),
+    [19.85,{manoI:{p:[0.02,-0.46,0.84]},manoD:{p:[0.02,-0.46,0.84]},pecho:{incl:0.12},cab:{lado:-0.04},cara:{cachetes:0.4,sonrisa:1.0}}]],{base:B({pos:[0.225,0.47,0],yaw:-0.20})}),
 
   /* ---------- ¿será porque falta oxígeno? ---------- */
   lupeE:new Actuacion([
-    [-3,{manoI:{p:[0.52,-0.10,0.45],codo:[1,-0.2,-0.5],d:[0.4,-0.2,0.8],n:[0,-1,0.1],dedos:MANOS.suave,mundo:{w:1,p:[0.20,0.66,0.50]}},manoD:{p:[0.26,0.05,0.55],codo:[0.8,-1,0.1],d:[-0.3,0.9,0.3],n:[0.1,0.1,-1],dedos:MANOS.uno,cabeza:{w:1,p:[0.052,-0.235,0.185],d:[-0.42,0.86,0.22],n:[0.35,0.10,-0.9]}},cab:{lado:0.12,giro:-0.06,incl:-0.05},pecho:{lado:-0.02},cara:{sonrisa:0.15,cejas:0.55,cejaL:0.8,enojo:0.15,trompa:0.15}}],
+    [-3,{manoI:{p:[0.52,-0.10,0.45],codo:[1,-0.2,-0.5],d:[0.4,-0.2,0.8],n:[0,-1,0.1],dedos:MANOS.suave,mundo:{w:1,p:[0.185,0.765,0.475]}},manoD:{p:[0.26,0.05,0.55],codo:[0.8,-1,0.1],d:[-0.3,0.9,0.3],n:[0.1,0.1,-1],dedos:MANOS.uno,cabeza:{w:1,p:[0.052,-0.235,0.185],d:[-0.42,0.86,0.22],n:[0.35,0.10,-0.9]}},cab:{lado:0.12,giro:-0.06,incl:-0.05},pecho:{lado:-0.02},cara:{sonrisa:0.15,cejas:0.55,cejaL:0.8,enojo:0.15,trompa:0.15}}],
     [20.95,{cab:{lado:0.02,giro:0.16,incl:0.02},cara:{cejas:0.9}}],
     [21.38,{cab:{lado:0.13,giro:0.05,incl:-0.04},pecho:{giro:0.08},cara:{cejas:1.0,sonrisa:0.45}}]],{base:B({pos:[-0.135,0.40,0],yaw:0.12,cad:{x:-0.010,lado:-0.03}})}),
   /* "¡No!": menea el dedo y la cabeza */
@@ -114,7 +114,7 @@ export const A={
     [52.28,{manoD:{p:[0.24,0.02,0.90],codo:[0.9,-0.7,-0.2],d:[-0.36,0.20,0.90],n:[-0.60,-0.60,0.25],dedos:MANOS.senalar},pecho:{incl:0.14,giro:0.10},cab:{incl:0.0,lado:-0.06},cara:{cejas:0.95,sonrisa:0.7,cejaL:0.4},pos:[0,0.54,0]}],
     [52.80,{manoD:{p:[0.30,-0.06,0.76]},cab:{lado:0.08},pecho:{incl:0.09}}],[53.15,{manoD:{p:[0.24,0.03,0.92]},cab:{lado:-0.02},pecho:{incl:0.13},cara:{sonrisa:0.95}}],
     /* enseña el teléfono */
-    [53.70,{manoI:{p:[0.30,0.02,0.66],codo:[1,-0.8,-0.2],d:[-0.06,1,0.02],n:[-0.10,0.02,1],dedos:MANOS.agarrar},manoD:{p:[0.50,-0.40,0.40],codo:[1,-0.4,-0.4],d:[0.3,-0.1,0.9],n:[-0.3,0.8,0.2],dedos:MANOS.suave},pecho:{incl:0.05,giro:-0.10},cab:{lado:0.07,giro:0.06},cara:{cejas:0.6,sonrisa:1.0,cejaL:0,cachetes:0.35}}],
+    [53.70,{manoI:{p:[0.30,0.02,0.66],codo:[1,-0.8,-0.2],d:[-0.06,1,0.02],n:[-0.10,0.02,1],dedos:MANOS.tapar},manoD:{p:[0.50,-0.40,0.40],codo:[1,-0.4,-0.4],d:[0.3,-0.1,0.9],n:[-0.3,0.8,0.2],dedos:MANOS.suave},pecho:{incl:0.05,giro:-0.10},cab:{lado:0.07,giro:0.06},cara:{cejas:0.6,sonrisa:1.0,cejaL:0,cachetes:0.35}}],
     [54.10,{manoI:{p:[0.26,0.08,0.80]},manoD:{p:[0.70,0.02,0.46],d:[0.6,0.5,0.6],n:[-0.2,0.6,0.7],dedos:MANOS.abierta},cab:{lado:-0.05}}],[54.50,{manoI:{p:[0.28,0.04,0.74]},cab:{lado:0.06}}]],{base:B({pos:[0,0.46,0]})}),
   /* Lupe en el sofá, vencida por el sueño, al fondo */
   lupeG:new Actuacion([[-3,{manoI:{p:[0.14,-0.72,0.50],codo:[0.8,-0.3,-0.6],d:[-0.25,-0.62,0.9],n:[-0.2,-1,-0.3],dedos:MANOS.relajada},manoD:{p:[0.14,-0.72,0.50],codo:[0.8,-0.3,-0.6],d:[-0.25,-0.62,0.9],n:[-0.2,-1,-0.3],dedos:MANOS.relajada},cab:{lado:0.16,incl:0.10},pecho:{lado:0.05},cara:{sonrisa:0.35,cejas:0.3,ojos:{cierra:0.8}}}]],
@@ -127,13 +127,13 @@ export const A={
     [56.36,{manoD:{p:[0.76,-0.02,0.46],codo:[1,-0.6,-0.3],d:[0.6,0.5,0.55],n:[-0.2,0.7,0.7],dedos:MANOS.abierta},manoI:{p:[0.34,-0.10,0.70]},pecho:{incl:0.0,giro:0.06},cab:{lado:-0.06,incl:-0.05},cara:{cejas:1.0,cejaL:0.1,enojo:0,ojos:{abre:0.2}}}],
     [57.30,{manoD:{p:[0.26,-0.34,0.66],d:[-0.3,0.4,0.7],n:[-0.8,0.2,0],dedos:MANOS.suave},cab:{lado:0.08,giro:0.20,incl:0.02},cara:{sonrisa:0.35,pena:0.5,cejas:0.8},hombros:[0.5,0.5]}],
     [57.80,{hombros:[0,0],cab:{giro:0,lado:0.02},manoD:{p:[0.34,-0.20,0.62],d:[-0.2,0.7,0.5]},cara:{pena:0.1,cejas:0.5}},{w:0.9}],
-    [58.10,{manoD:MEDIO[1]},{w:0.8}]],{base:B({pos:[-0.02,-0.06,0]})})};
+    [58.10,{manoD:MEDIO[1]},{w:0.8}]],{base:B({pos:[-0.02,-0.06,0.095]})})};
 
 /* ---------- Canelo ---------- */
 export const BP={va:[0,0],aire:0,cab:{incl:0,giro:0,lado:0},boca:0,saca:0,riza:0,baja:0,ojos:{cierra:0,abre:0,sonrie:0,sueno:0,ladeo:0},mira:[0,0],orejas:[0.3,0.3],atras:0,colaSube:0.4,placa:0};
 A.canelo=new Actuacion([[-3,{cab:{giro:0.2,incl:-0.05},boca:0.24,saca:0.35,baja:0.8}],[3.2,{cab:{giro:0.35,incl:-0.15}}],
   [8.3,{cab:{giro:-0.30,incl:-0.18,lado:0.20},boca:0.02,saca:0,baja:0,orejas:[0.75,0.55]}],[9.56,{orejas:[0.05,0.05],ojos:{cierra:1}}],[9.76,{orejas:[0.9,0.7],ojos:{cierra:0,abre:0.4},cab:{lado:-0.16,incl:-0.10}}],
   /* nivel 2 */
-  [27.0,{cab:{giro:-0.10,incl:-0.10,lado:0.04},boca:0.22,saca:0.35,baja:0.8,ojos:{abre:0},orejas:[0.35,0.30]}],[28.55,{cab:{giro:-0.20,lado:-0.24,incl:-0.12},orejas:[0.85,0.70],boca:0.02,saca:0,baja:0,ojos:{abre:0.35}}],
-  [29.10,{cab:{giro:0.04,lado:0.10,incl:-0.10},orejas:[1.0,1.0],boca:0.30,saca:0.45,baja:0.8,ojos:{sonrie:0.5,abre:0}}],[29.60,{cab:{giro:0.02,lado:0.02,incl:-0.02},orejas:[0.4,0.3],boca:0.02,saca:0,baja:0,ojos:{sonrie:0}}],[31.0,{cab:{giro:0.10,lado:0.16,incl:0.05},orejas:[0.12,0.12],colaSube:0.2,ojos:{sueno:0.15}}]],{base:BP});
+  [27.0,{cab:{giro:-0.06,incl:-0.42,lado:0.04},boca:0.22,saca:0.35,baja:0.8,ojos:{abre:0.2},orejas:[0.35,0.30]}],[28.55,{cab:{giro:-0.10,lado:-0.24,incl:-0.42},orejas:[0.85,0.70],boca:0.02,saca:0,baja:0,ojos:{abre:0.35}}],
+  [29.10,{cab:{giro:0.04,lado:0.10,incl:-0.38},orejas:[1.0,1.0],boca:0.30,saca:0.45,baja:0.8,ojos:{sonrie:0.5,abre:0}}],[29.60,{cab:{giro:0.02,lado:0.02,incl:-0.02},orejas:[0.4,0.3],boca:0.02,saca:0,baja:0,ojos:{sonrie:0}}],[31.0,{cab:{giro:0.10,lado:0.16,incl:0.05},orejas:[0.12,0.12],colaSube:0.2,ojos:{sueno:0.15}}]],{base:BP});
 A.caneloB=new Actuacion([[-3,{cab:{giro:-0.34,incl:-0.12,lado:-0.04},orejas:[0.5,0.5]}],[40.2,{cab:{lado:-0.24,giro:-0.30},orejas:[0.95,0.80],ojos:{abre:0.4}}],[40.95,{cab:{giro:-0.02,lado:0.02,incl:-0.04},orejas:[0.35,0.30],ojos:{abre:0}}],[42.3,{cab:{giro:0.05,lado:0.14,incl:0.03},ojos:{sueno:0.2}}]],{base:BP});

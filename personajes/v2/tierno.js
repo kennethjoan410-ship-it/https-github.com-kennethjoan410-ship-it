@@ -95,7 +95,7 @@ export function crearOjo(zc,{x,y,W,H,alto=0.0165,glow=[0.13,0.055,0.022],pest=[]
     pon(0,0,0,0);D.forEach((d,i)=>pon(i+1,d[0]*0.9999,d[1],d[2]));
     N.fill(0);for(let i=0;i<ix.length;i+=3){const a=ix[i]*3,b=ix[i+1]*3,c=ix[i+2]*3;const ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2];const X=uy*vz-uz*vy,Y=uz*vx-ux*vz,Z=ux*vy-uy*vx;for(const k of [a,b,c]){N[k]+=X;N[k+1]+=Y;N[k+2]+=Z;}}
     for(let i=0;i<n;i++){const k=i*3,l=Math.hypot(N[k],N[k+1],N[k+2])||1;N[k]/=l;N[k+1]/=l;N[k+2]/=l;}ap.needsUpdate=an.needsUpdate=ao.needsUpdate=true;m.userData.u.uVivo.value=1-ss(0.35,0.8,am);
-    for(const p of PE){const ce=am*(1-fw),ex=lerp(p.n,p.m,ce)*lado,[t,bb]=cur(ex),X=cx+ex*Wq*an_,Y=cy+(lerp(t-0.06,bb+0.05,ce))*Hq,z=zc(X,Y);const a=lerp(p.a,p.c,am*(1-fw))+0.15*fw;/* ángulo hacia afuera */e1.set(lado*Math.sin(a),Math.cos(a),0);const z2=zc(X+e1.x*0.01,Y+e1.y*0.01);e1.z=(z2-z)/0.01+0.30;e1.normalize();e2.set(e1.y,-e1.x,0).normalize().multiplyScalar(lado);nn.crossVectors(e2,e1);p.q.matrixAutoUpdate=false;const fi=lerp(1,0.66,am);p.q.matrix.makeBasis(e2.multiplyScalar(fi),e1,nn.multiplyScalar(fi));p.q.matrix.setPosition(X,Y,z+0.0035);}}
+    for(const p of PE){const ce=am*(1-fw),ex=lerp(p.n,p.m,ce)*lado,[t,bb]=cur(ex),X=cx+ex*Wq*an_,Y=cy+(lerp(t-0.06,(t+bb)/2,ce))*Hq,z=zc(X,Y);const a=lerp(p.a,p.c,am*(1-fw))+0.15*fw;/* ángulo hacia afuera */e1.set(lado*Math.sin(a),Math.cos(a),0);const z2=zc(X+e1.x*0.01,Y+e1.y*0.01);e1.z=(z2-z)/0.01+0.30;e1.normalize();e2.set(e1.y,-e1.x,0).normalize().multiplyScalar(lado);nn.crossVectors(e2,e1);p.q.matrixAutoUpdate=false;const fi=lerp(1,0.66,am);p.q.matrix.makeBasis(e2.multiplyScalar(fi),e1,nn.multiplyScalar(fi));p.q.matrix.setPosition(X,Y,z+0.0035);}}
   return {g,aplicar,matriz(){}};}
 
 /* ---------- mechones gordos: cadenas suaves de bolitas ---------- */
@@ -167,7 +167,7 @@ export function crearCara(quien){
   const mp=pielTierna({cara:true,pecas:ch?null:PECAS}),mo=pielTierna(),u=mp.userData.u;const nk=D.nk;
   const m=pinta(f,[-0.264,-0.208,-0.206],[0.264,0.210,0.250],0.0050,mp,(c,x,y,z,q)=>{const a=Math.abs(x);c[0]=P.piel[0];c[1]=P.piel[1];c[2]=P.piel[2];mz(c,P.nariz,nk[4]*gauss(x*x+(y-nk[1])**2+(z-nk[2])**2,nk[3]));mz(c,P.claro,0.30*gauss(x*x+(y-0.09)**2+(z-0.15)**2,0.08));if(a>0.17)mz(c,P.rojo,0.42*ss(0.186,0.205,a)*ss(0.06,0.03,Math.abs(y-O[1])));if(pe.casco(x,y,z)<-0.010)mz(c,ch&&y<0.135?PELO_GRIS:pe.tono,1);},{junto,alc:0.060,fz:0.95,relaja:1});g.add(m,relleno(cr,[-0.236,-0.208,-0.206],[0.236,0.210,0.206],mo,P.piel));
   u.uRu.value.set(...D.rubor.slice(0,4));u.uRuC.value.setRGB(...P.rojo);
-  const pest=ch?[]:[{n:0.62,a:0.60,c:2.62,l:0.0120,m:0.55},{n:0.88,a:1.05,c:2.02,l:0.0140,m:0.93}],oI=crearOjo(D.zc,{...D.ojo,pest},1),oD=crearOjo(D.zc,{...D.ojo,pest},-1);g.add(oI.g,oD.g);
+  const pest=ch?[]:[{n:0.62,a:0.60,c:2.50,l:0.0120,m:0.50},{n:0.88,a:1.05,c:2.06,l:0.0140,m:0.84}],oI=crearOjo(D.zc,{...D.ojo,pest},1),oD=crearOjo(D.zc,{...D.ojo,pest},-1);g.add(oI.g,oD.g);
   const cj=cejas(D,peloTierno(ch?{luz:[0.80,0.78,0.76],rugoso:0.62,fuerza:0.45}:{luz:[0.62,0.36,0.24]}));g.add(cj.g);
   if(!ch){const or=new THREE.MeshPhysicalMaterial({color:0xffc84a,metalness:1,roughness:0.22});for(const l of [1,-1]){const a=new THREE.Mesh(new THREE.SphereGeometry(0.0078,24,16),or);a.position.set(l*0.200,-0.0480,0.004);a.castShadow=true;g.add(a);}}
   const B={W:D.boca.W,y:D.boca.y,rubor:D.rubor[4],barba:ch?0.002:0};

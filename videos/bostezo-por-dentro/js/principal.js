@@ -11,11 +11,11 @@ import {crearSala} from './sala.js';
 import {crearMundos} from './mundos.js';
 import {crearRotulos} from './rotulos.js';
 import {A,B,BP} from './actuaciones.js';
-import {crearTomas,C,BOS,CUENTA} from './tomas.js';
+import {crearTomas} from './tomas.js';
 const Q=new URLSearchParams(location.search),CAP=Q.has('cap'),ESC=CAP?+(Q.get('esc')||1):0.5,W=1080,H=1920;
 const cv=document.getElementById('c');cv.width=W*ESC;cv.height=H*ESC;const x=cv.getContext('2d');
 const V3=(...a)=>new THREE.Vector3(...a);
-const TIEMPOS=await (await fetch('tiempos.json')).json(),DUR=TIEMPOS.dur;
+const TIEMPOS=await (await fetch('tiempos.json')).json(),{dur:DUR,cortes:C,bos:BOS,cuenta:CUENTA,ritmo:RITMO}=TIEMPOS;
 await Promise.all(['900 40px Marca','800 40px Marca','700 40px Marca'].map(f=>document.fonts.load(f).catch(()=>{})));
 const gl=document.createElement('canvas');const r=new THREE.WebGLRenderer({canvas:gl,antialias:false,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setSize(W*ESC,H*ESC,false);r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFShadowMap;r.outputColorSpace=THREE.SRGBColorSpace;
 const lente=crearLente(r,W*ESC,H*ESC);Object.assign(lente.G.vineta,{value:0.10});lente.G.brillo.value=0.05;lente.G.grano.value=0.005;lente.G.sat.value=1.08;lente.G.sombras.value.setRGB(0.004,0.004,0.006);
@@ -28,7 +28,6 @@ const PAL=TIEMPOS.lineas.flatMap(l=>l.w.map(([p,a,b])=>[p,a,b,l.q,l.id]));
 const deBoca=(q)=>hablar(PAL.filter(p=>p[3]===q&&!/a{4,}h/i.test(p[0])).map(p=>p.slice(0,3)));/* los "aaaah" los hace el bostezo, no las letras */
 const habla={lupe:deBoca('lupe'),chepe:deBoca('chepe')};
 /* los personajes rebotan suavecito con cada golpe de la música: [desde, hasta, golpes, ¿rebotan?] */
-const RITMO=TIEMPOS.ritmo||[];
 const rebote=(t)=>{for(const [a,b,n,si] of RITMO)if(si&&t>=a&&t<b){const u=((t-a)/((b-a)/n))%1;return Math.pow(1-u,2)*ss(0,0.10,u)*1.25;}return 0;};
 
 /* ---------- vida: respirar, mecerse, parpadear, y lo que cuelga va atrás ---------- */
@@ -56,7 +55,7 @@ const mix3=(a,b,k)=>a.map((q,i)=>lerp(q,b[i],k)),lerp3=(a,b,k)=>V3().copy(a).ler
 /* dónde cae un punto del mundo en la imagen de 1080 x 1920 */
 const punto=(p)=>{const q=V3().copy(p).project(cam);return [(q.x*0.5+0.5)*W,(0.5-q.y*0.5)*H];};
 const K={s,cam,r,sala,chepe,lupe,canelo,mundos,vive,vivePerro,camara,mix3,lerp3,dist,cabDe,punto,ESC,anclas:{},luego:null,enfoca:(d,a)=>{foco=d;ap=a;}};
-const {toma,L:TOMAS}=crearTomas(K);
+const {toma,L:TOMAS}=crearTomas(K,TIEMPOS);
 
 /* ---------- caritas de los que van perdiendo (fotos de los propios personajes) ---------- */
 function caras(){const o={},fo=new THREE.Color();sala.g.visible=false;for(const k in mundos.T)mundos.T[k].g.visible=false;for(const P of [chepe,lupe,canelo])P.root.visible=false;
@@ -64,12 +63,12 @@ function caras(){const o={},fo=new THREE.Color();sala.g.visible=false;for(const 
     cam.position.set(0,y,z);cam.up.set(0,1,0);cam.lookAt(0,y,0);cam.fov=fv/0.5625;cam.updateProjectionMatrix();cam.updateMatrixWorld(true);lente.dibujar(s,cam,{foco:z,apertura:0,ao:0.6,umbral:1.25});const c=document.createElement('canvas');c.width=c.height=150;const a=cv.width,b=c.getContext('2d');b.imageSmoothingQuality='high';b.drawImage(gl,0,(cv.height-a)/2,a,a,0,0,150,150);o[k]=c;P.root.visible=false;}
   s.background=null;return o;}
 const ros=Q.has('nohud')?{}:(()=>{for(const l of [sala.key,sala.sol,sala.cal,sala.amb])l.visible=true;return caras();})();
-const rot=crearRotulos(x,{palabras:PAL,bostezos:CUENTA,dur:DUR,cortes:[C.b,C.c,C.g,C.o,C.q,C.s,C.t,C.v,C.w],usted:[52.25,53.95],
+const rot=crearRotulos(x,{palabras:PAL,bostezos:CUENTA,dur:DUR,cortes:[C.b,C.c,C.g,C.o,C.q,C.s,C.t,C.v,C.w],cambios:Object.values(C),usted:[52.25,53.95],
   perdidos:[{t:5.95,img:ros.chepe},{t:30.75,img:ros.canelo},{t:50.75,img:ros.lupe}],
   niveles:[[C.e+0.08,C.f-0.02,'NIVEL 1','MIRAR','#2f8fe0'],[C.o+0.08,29.65,'NIVEL 2','PERROS','#f08a24'],[C.q+0.08,C.r-0.02,'NIVEL 3','BEBÉS','#f0608f'],[C.t+0.08,C.u-0.05,'JEFE FINAL','TU FAMILIA','#8a4fe0']],
-  iris:[[C.e,'#2f8fe0',[330,760],[540,900]],[C.o,'#f08a24',[540,860],[540,960]],[C.q,'#f0608f',[540,960],[540,960]],[C.t,'#8a4fe0',[540,900],[540,900]],[C.v,'#ffc93c',[540,960],[540,760]]],
-  pastillas:[{a:12.90,b:C.g-0.02,txt:'55 de cada 100',sub:'bostezaron en 5 minutos',color:'#e0533a',tam:88},{a:19.20,b:C.k-0.02,txt:'unos 6 segundos',color:'#2f8fe0',tam:84},
-    {a:21.05,b:C.m-0.02,txt:'¿falta oxígeno?',color:'#1c86b8',tam:84,tacha:22.14},{a:33.10,b:C.q-0.02,txt:'21 de 29',sub:'perros se contagiaron',color:'#f08a24',tam:104}],
+  iris:[[C.e,'#2f8fe0',[330,760],[540,900]],[C.o,'#f08a24',[540,860],[540,960]],[C.q,'#f0608f',[540,960],[540,960]],[C.t,'#8a4fe0',[540,900],[540,900]],[C.v,'#ffc93c',[540,960],[540,900]]],
+  pastillas:[{a:12.90,b:C.g-0.02,txt:'55 de cada 100',sub:'bostezaron en 5 minutos',color:'#e0533a',tam:88,y:404},{a:19.20,b:C.k-0.02,txt:'unos 6 segundos',color:'#2f8fe0',tam:84},
+    {a:21.05,b:C.m-0.02,txt:'¿falta oxígeno?',color:'#1c86b8',tam:84,tacha:22.14},{a:33.10,b:C.q-0.02,txt:'21 de 29',sub:'perros se contagiaron',color:'#f08a24',tam:104,y:412}],
   sellos:[{a:9.54,b:C.e-0.02,txt:'¡PERDIÓ!',X:560,Y:1180,rot:-0.14,tam:138},{a:51.05,b:C.w-0.02,txt:'¡PERDIÓ!',X:540,Y:1230,rot:0.12,tam:138}]});
 
 /* ---------- dibujar un instante ---------- */
@@ -80,8 +79,8 @@ async function renderAt(t){if(foto){foto();x.setTransform(1,0,0,1,0,0);x.drawIma
   if(VER){cam.position.set(VER[0],VER[1],VER[2]);cam.up.set(0,1,0);cam.lookAt(VER[3],VER[4],VER[5]);cam.fov=VER[6]||30;cam.updateProjectionMatrix();cam.updateMatrixWorld(true);foco=Math.hypot(VER[0]-VER[3],VER[1]-VER[4],VER[2]-VER[5]);ap=6;}
   K.luego?.();lente.G.t.value=t;lente.dibujar(s,cam,{foco,apertura:ap*0.62,ao:0.6,umbral:1.25});
   x.setTransform(1,0,0,1,0,0);x.drawImage(gl,0,0,cv.width,cv.height);x.setTransform(ESC,0,0,ESC,0,0);if(Q.has('nohud'))return;
-  if(K.anclas.quijada&&t>=C.h&&t<C.i)rot.flecha(t,{a:16.22,b:C.i,txt:'QUIJADA',X:K.anclas.quijada[0],Y:K.anclas.quijada[1],lado:1});
-  rot.dudas(t,20.62,C.l,[[250,640,150,-0.2],[820,560,120,0.22],[880,850,96,0.1]]);rot.sello(t);rot.pastilla(t);rot.nivel(t);rot.cambio(t);rot.juego(t);rot.subtitulos(t);}
+  if(K.anclas.quijada&&t>=C.h&&t<C.i)rot.flechaAbajo(t,{a:16.22,b:C.i,txt:'QUIJADA',X:K.anclas.quijada[0],Y:K.anclas.quijada[1]});
+  rot.dudas(t,20.62,C.l,[[745,590,150,-0.16],[905,500,112,0.22],[930,700,96,0.1]]);rot.sello(t);rot.pastilla(t);rot.nivel(t);rot.cambio(t);rot.juego(t);rot.subtitulos(t);}
 window.renderAt=renderAt;window.DUR=DUR;window.taller={r,lente,s,cam,sala,chepe,lupe,canelo,mundos,K,rot,TOMAS,foco:()=>foco};await renderAt(0.5);window.ready=true;
 
 /* ---------- ver en el navegador ---------- */
