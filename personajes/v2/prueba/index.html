@@ -1,0 +1,18 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>@font-face{font-family:Marca;font-weight:900;src:url(/videos/chicas-goticas-por-dentro/assets/fonts/InterDisplay-Black.otf)}body{margin:0;background:#222}</style>
+<script type="importmap">{"imports":{"three":"/videos/chicas-goticas-por-dentro/assets/three/build/three.module.js","three/addons/":"/videos/chicas-goticas-por-dentro/assets/three/jsm/"}}</script></head>
+<body><canvas id="c"></canvas><script type="module">
+import * as THREE from 'three';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const q=new URLSearchParams(location.search),W=+(q.get('w')||720),H=+(q.get('h')||720);
+const cv=document.getElementById('c');cv.width=W;cv.height=H;
+const r=new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setSize(W,H,false);
+r.toneMapping=THREE.NeutralToneMapping;r.toneMappingExposure=1.0;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFShadowMap;
+const s=new THREE.Scene();s.background=new THREE.Color('#5b6f7a');
+const pm=new THREE.PMREMGenerator(r);s.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;s.environmentIntensity=0.42;
+const key=new THREE.SpotLight(0xfff0dc,17,0,0.6,0.6,2);key.position.set(-1.3,1.25,2.2);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.radius=6;key.shadow.bias=-0.0004;key.shadow.normalBias=0.012;key.shadow.camera.near=0.5;key.shadow.camera.far=8;s.add(key,key.target);
+const rim=new THREE.DirectionalLight(0x9fc4ff,2.6);rim.position.set(1.6,1.3,-1.8);s.add(rim);const rim2=new THREE.DirectionalLight(0xffb070,1.2);rim2.position.set(-2,0.6,-1.4);s.add(rim2);
+const fill=new THREE.HemisphereLight(0xdfeaff,0x8a6a55,0.55);s.add(fill);
+const cam=new THREE.PerspectiveCamera(24,W/H,0.01,60);
+window.THREE=THREE;window.S={r,s,cam,key,rim,rim2,fill,W,H};
+try{const m=await import('./'+(q.get('e')||'escena')+'.js?'+Date.now());window.foto=async(o)=>{await m.foto(o,window.S);r.render(s,cam);};window.ready=true;}catch(e){console.error('ERR',e.stack||e);window.ready='error';}
+</script></body></html>

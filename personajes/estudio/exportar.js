@@ -2,8 +2,11 @@
 /*
   Exporta la página de un episodio a MP4 (1080x1920, 30 cuadros por segundo), cuadro por cuadro.
 
-  uso:  node personajes/estudio/exportar.js <carpeta del video> <segundos> <salida.mp4> [navegadores]
+  uso:  node personajes/estudio/exportar.js <carpeta del video> <segundos> <salida.mp4> [navegadores] [parámetros]
         node personajes/estudio/exportar.js videos/chicas-goticas-por-dentro 55 episodio.mp4
+        node personajes/estudio/exportar.js videos/bostezo-por-dentro 11.6 prueba.mp4 4 "esc=0.5"   (prueba rápida a la mitad de tamaño)
+
+  Cada navegador ocupa un procesador, así que conviene abrir tantos como procesadores haya (4 en esta máquina).
 
   La página abierta con "?cap" tiene que ofrecer window.ready y window.renderAt(t), y dibujar en <canvas id="c">.
   Si existe <carpeta>/assets/audio.m4a, lo pone como sonido.
@@ -70,17 +73,21 @@ async function trabajador(url, carpeta, yo, cuantos, total) {
 }
 
 async function principal() {
-	const [dir, seg, salida, navegadores = '3'] = process.argv.slice(2);
+	const [dir, seg, salida, navegadores = '3', extra = ''] = process.argv.slice(2);
 	if (!dir || !seg || !salida) {
-		console.log('uso: node personajes/estudio/exportar.js <carpeta del video> <segundos> <salida.mp4> [navegadores]');
+		console.log('uso: node personajes/estudio/exportar.js <carpeta del video> <segundos> <salida.mp4> [navegadores] [parámetros]');
 		process.exit(1);
 	}
 	const raiz = path.resolve(dir);
 	const total = Math.round(parseFloat(seg) * FPS);
 	const carpeta = path.resolve(salida) + '.pedazos';
 	fs.mkdirSync(carpeta, {recursive: true});
-	const s = await servidor(raiz);
-	const url = `http://127.0.0.1:${s.address().port}/index.html?cap`;
+	// se sirve el repositorio entero, porque los episodios nuevos usan los personajes de personajes/v2
+	const repo = path.resolve(__dirname, '..', '..');
+	const dentro = raiz.startsWith(repo + path.sep);
+	const s = await servidor(dentro ? repo : raiz);
+	const ruta = dentro ? path.relative(repo, raiz).split(path.sep).map(encodeURIComponent).join('/') + '/' : '';
+	const url = `http://127.0.0.1:${s.address().port}/${ruta}index.html?cap${extra ? '&' + extra : ''}`;
 	console.log(`Exportando ${total} cuadros con ${navegadores} navegadores…`);
 	const fin = await Promise.all([...Array(+navegadores).keys()].map((i) => new Promise((r) =>
 		spawn(process.execPath, [__filename, '--trabajador', url, carpeta, String(i), navegadores, String(total)], {stdio: 'inherit'}).on('close', r))));

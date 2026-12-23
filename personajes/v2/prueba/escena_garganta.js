@@ -1,0 +1,6 @@
+import {crearPersonaje} from '../personaje.js';
+const A={chepe:crearPersonaje('chepe'),lupe:crearPersonaje('lupe')};
+export function foto(o,S){const {s,cam}=S,P=A[o.q];for(const k in A){if(!A[k].root.parent)s.add(A[k].root);A[k].root.visible=k===o.q;}
+  P.aplicar({cara:{boca:o.boca??1,ojos:{cierra:1}}});P.cara.g.updateMatrixWorld(true);if(o.sin)for(const n of o.sin)P.cara.boca[n].visible=false;S.key.position.set(-0.6,1.5,2.2);S.key.target.position.set(0,0.8,0);S.key.target.updateMatrixWorld();S.key.intensity=24;
+  const p=P.cara.g.localToWorld(new window.THREE.Vector3(o.x||0,P.cara.D.boca.y+(o.y||-0.03),o.z)),t=P.cara.g.localToWorld(new window.THREE.Vector3(0,P.cara.D.boca.y+(o.ty??-0.02),o.tz??-0.02));cam.fov=o.fov||50;cam.near=0.002;cam.updateProjectionMatrix();cam.position.copy(p);cam.lookAt(t);cam.updateMatrixWorld(true);
+  if(o.rayo){const T=window.THREE,r=new T.Raycaster();r.setFromCamera(new T.Vector2(...o.rayo),cam);const nom=(m)=>{let q=m,a=[];while(q&&a.length<5){a.push(q.name||q.type+(q.geometry?':'+q.geometry.attributes.position.count:''));q=q.parent;}return a.join('<');};console.log('> '+r.intersectObject(P.root,true).slice(0,5).map(h=>h.distance.toFixed(4)+' '+nom(h.object)).join(' | '));}}
