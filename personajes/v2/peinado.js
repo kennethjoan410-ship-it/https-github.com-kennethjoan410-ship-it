@@ -41,7 +41,7 @@ export function bigote(C,mat,o){
     const c=o.cae*(1-0.3*u);L.push({p:[[a[0]-ga[0]*0.002,a[1]-ga[1]*0.002,a[2]-ga[2]*0.002],pt(0.28,fuera*0.95,c),pt(0.62,fuera*1.0,c),pt(1,fuera*0.55,c)],n:[s*0.25*u,0.15,1],r:o.r*(0.8+0.45*r3),plano:0.6,s:cl(r3*0.75+q*0.12+(1-u)*0.1),raiz:0.6,punta:0.62,ao0:0.45});
     raiz.push(a);const tp=[s*(x+dx),Math.max(yb+dy-c,B+0.001),0];tp[2]=C.zc(tp[0],tp[1]);punta.push(tp);}
   const ge=mechones(L,{ns:11,nl:8,color:o.color,claro:o.claro}),m=new THREE.Mesh(ge,mat);m.castShadow=true;m.receiveShadow=true;const A=C.anclas(raiz,{q:0.15}),Bp=C.anclas(punta,{q:0.30});const dA=new Float32Array(L.length*3),dB=new Float32Array(L.length*3);
-  return {m,aplicar(e,meneo=0){A.mover(e);Bp.mover(e);for(let i=0;i<dA.length;i+=3){for(let q=0;q<3;q++){dA[i+q]=A.out[i+q]-A.R[i+q];dB[i+q]=Bp.out[i+q]-Bp.R[i+q];}const j=e.boca||0;dA[i+2]+=0.004*j;dB[i+1]+=0.004*j+meneo*0.6;dB[i+2]+=0.012*j+Math.abs(meneo)*0.5;}ge.userData.mover(dA,dB);}};}
+  return {m,aplicar(e,meneo=0){const mm=0.0075*Math.tanh(meneo*7);/* rebote: 7 mm como mucho */A.mover(e);Bp.mover(e);for(let i=0;i<dA.length;i+=3){for(let q=0;q<3;q++){dA[i+q]=A.out[i+q]-A.R[i+q];dB[i+q]=Bp.out[i+q]-Bp.R[i+q];}const j=e.boca||0;dA[i+2]+=0.004*j;dB[i+1]+=0.004*j+mm;dB[i+2]+=0.012*j+Math.abs(mm)*0.4;}ge.userData.mover(dA,dB);}};}
 
 /* ---------- pelo por "meridianos": todo peinado hacia un punto (la cola o la coronilla) ---------- */
 function capaPelo(f,{centro,eje,grosor,corte,ejeX,color,claro,mat,caja:bb,paso=0.0052,suave=0.012,k=1}){

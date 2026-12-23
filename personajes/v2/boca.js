@@ -10,13 +10,16 @@ export function crearBoca(C,D){// C: cabeza ya creada, D: ficha
   const B=D.boca,zM=C.zM,H=C.H,g=new THREE.Group(),ar=new THREE.Group(),ab=new THREE.Group();g.add(ar,ab);
   const Wt=B.W*(D.dientes?.ancho||0.88),pr=D.dientes?.fondo||0.052,z0=zM-(D.dientes?.atras||0.015);
   const arco=(u)=>{const a=u*1.35;return [Wt*Math.sin(a)/Math.sin(1.35),z0-pr*(1-Math.cos(a))/(1-Math.cos(1.35)),a];};
-  const nD=D.dientes?.n||12,al=D.dientes?.alto||0.0150;
-  const lista=[];for(let i=0;i<nD;i++){const u=((i+0.5)/nD*2-1);const [x,z,a]=arco(u);const c=Math.abs(i+0.5-nD/2);const pj=D.dientes?.parejo;const w=Wt*(pj?2.66:2.50)/nD*(c<1?(pj?1.10:1.14):c<2?0.99:0.96),h=al*(pj?(c<1?1.04:c<2?1.0:c<3?0.98:0.90):(c<1?1.08:c<2?0.96:c<3?1.04:0.86));lista.push({x,z,a:Math.atan2(Wt*Math.cos(a)*0+ (arco(u+0.01)[1]-arco(u-0.01)[1]),arco(u+0.01)[0]-arco(u-0.01)[0]),w,h,i});}
+  const junto=D.dientes?.junto||0.0008;const nD=D.dientes?.n||12,al=D.dientes?.alto||0.0150;
+  /* dientes parejos: se reparten por lo largo del arco, no por ángulo, para que no queden huecos a los lados */
+  const LA=[0];{let p=arco(0);for(let i=1;i<=60;i++){const n=arco(i/60);LA.push(LA[i-1]+Math.hypot(n[0]-p[0],n[1]-p[1]));p=n;}}
+  const porArco=(v)=>{const s=Math.abs(v)*LA[60];let i=1;while(i<60&&LA[i]<s)i++;return Math.sign(v)*(i-1+(s-LA[i-1])/(LA[i]-LA[i-1]))/60;};
+  const lista=[];for(let i=0;i<nD;i++){const v0=((i+0.5)/nD*2-1),u=D.dientes?.parejo?porArco(v0):v0;const [x,z,a]=arco(u);const c=Math.abs(i+0.5-nD/2);const pj=D.dientes?.parejo;const w=(pj?LA[60]*2*1.02:Wt*2.50)/nD*(c<1?(pj?1.04:1.14):c<2?0.99:0.96),h=al*(pj?(c<1?1.04:c<2?1.0:c<3?0.98:0.90):(c<1?1.08:c<2?0.96:c<3?1.04:0.86));lista.push({x,z,a:Math.atan2(Wt*Math.cos(a)*0+ (arco(u+0.01)[1]-arco(u-0.01)[1]),arco(u+0.01)[0]-arco(u-0.01)[0]),w,h,i});}
   const diente=(d,x,y,z,yb,s)=>{const co=Math.cos(d.a),si=Math.sin(d.a),px=x-d.x,pz=z-d.z;const lx=px*co+pz*si,lz=-px*si+pz*co,ly=(y-yb)*s;const an=1-0.10*cl(-ly/d.h);return caja(lx,ly,lz,0,-d.h*0.5,0,d.w*0.5*an,d.h*0.5,0.0040,0.0030);};
-  const fila=(yb,s,saltar)=>(x,y,z)=>{let r=9;for(const d of lista){if(saltar===d.i)continue;const q=diente(d,x,y,z,yb,s);r=smin(r,q,0.0008);}return r;};
+  const fila=(yb,s,saltar)=>(x,y,z)=>{let r=9;for(const d of lista){if(saltar===d.i)continue;const q=diente(d,x,y,z,yb,s);r=smin(r,q,junto);}return r;};
   const encia=(yb,s)=>(x,y,z)=>{let r=9;for(let i=0;i<lista.length-1;i++){const a=lista[i],b=lista[i+1];r=smin(r,capsula(x,y,z,a.x*0.98,yb+s*0.003,a.z-0.003,b.x*0.98,yb+s*0.003,b.z-0.003,0.0056,0.0056),0.003);}return r;};
   const ref={uCab:{value:new THREE.Matrix4()},uZ:{value:zM}};const mD=mojado({color:D.dientes?.color||0xf6efdf,rugoso:0.24,min:0.22},ref),mE=mojado({color:0xc05a52,min:0.14},ref);
-  const oro=D.dientes?.oro;const ys=B.y+al*0.78,yi=B.y-al*0.70;const bb=[Wt+0.012,0.028,0];
+  const oro=D.dientes?.oro;const ys=B.y+al*0.78,yi=B.y-al*0.70-(D.dientes?.baja||0);const bb=[Wt+0.012,0.028,0];
   const mk=(f,yb,m,paso)=>{const e=new THREE.Mesh(geoDe(malla(f,[-bb[0],yb-0.026,z0-pr-0.014],[bb[0],yb+0.026,z0+0.012],paso)),m);e.receiveShadow=true;return e;};
   ar.add(mk(fila(ys,1,oro),ys,mD,0.0019),mk(encia(ys,1),ys,mE,0.0026));
   if(oro!==undefined){const d=lista[oro];const e=new THREE.Mesh(geoDe(malla((x,y,z)=>diente(d,x,y,z,ys,1),[d.x-0.012,ys-0.024,d.z-0.012],[d.x+0.012,ys+0.008,d.z+0.012],0.0013)),new THREE.MeshPhysicalMaterial({color:0xffc23a,metalness:1,roughness:0.16,envMapIntensity:1.8}));ar.add(e);g.userData.oro=e;g.userData.oroPos=new THREE.Vector3(d.x,ys-d.h*0.5,d.z+0.004);}

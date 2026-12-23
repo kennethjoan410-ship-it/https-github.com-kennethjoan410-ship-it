@@ -17,11 +17,11 @@ export function crearOjo(C,lado,mPiel,pest){
   const NU=44,NV=17,AM=1.5;
   const par=(arriba)=>{const n=NU*NV,ge=new THREE.BufferGeometry(),P=new Float32Array(n*3),N=new Float32Array(n*3),co=new Float32Array(n*3),re=new Float32Array(n*3),ao=new Float32Array(n),zo=new Float32Array(n);
     const ap=new THREE.BufferAttribute(P,3),an=new THREE.BufferAttribute(N,3);ap.setUsage(THREE.DynamicDrawUsage);an.setUsage(THREE.DynamicDrawUsage);
-    for(let j=0;j<NV;j++)for(let i=0;i<NU;i++){const k=j*NU+i,v=j/(NV-1),e=ss(0.55,0.9,v);const c=C.piel,b=C.filo;co[k*3]=lerp(c[0],b[0],e);co[k*3+1]=lerp(c[1],b[1],e);co[k*3+2]=lerp(c[2],b[2],e);ao[k]=j>=NV-2?0.55:lerp(0.80,1,ss(0,0.4,v));re[k*3]=lado*C.x+R*(i/NU-0.5)*2;re[k*3+1]=C.y+(arriba?0.03:-0.03)*(1-v);re[k*3+2]=C.z;}
+    for(let j=0;j<NV;j++)for(let i=0;i<NU;i++){const k=j*NU+i,v=j/(NV-1),e=ss(0.55,0.9,v);const c=arriba?C.piel:(C.pielInf||C.piel),b=C.filo;co[k*3]=lerp(c[0],b[0],e);co[k*3+1]=lerp(c[1],b[1],e);co[k*3+2]=lerp(c[2],b[2],e);ao[k]=j>=NV-2?0.55:C.pielInf&&!arriba?1:lerp(0.80,1,ss(0,0.4,v));re[k*3]=lado*C.x+R*(i/NU-0.5)*2;re[k*3+1]=C.y+(arriba?0.03:-0.03)*(1-v);re[k*3+2]=C.z;}
     const ix=[];for(let j=0;j<NV-1;j++)for(let i=0;i<NU-1;i++){const a=j*NU+i,b=a+1,c=a+NU,d=c+1;if(arriba)ix.push(a,c,b,b,c,d);else ix.push(a,b,c,b,d,c);}
     ge.setAttribute('position',ap);ge.setAttribute('normal',an);ge.setAttribute('color',new THREE.BufferAttribute(co,3));ge.setAttribute('aRest',new THREE.BufferAttribute(re,3));ge.setAttribute('aAO',new THREE.BufferAttribute(ao,1));ge.setAttribute('aZona',new THREE.BufferAttribute(zo,1));ge.setIndex(ix);ge.boundingSphere=new THREE.Sphere(new THREE.Vector3(),R*2);
     const m=new THREE.Mesh(ge,mPiel);m.castShadow=false;m.receiveShadow=true;g.add(m);
-    return {m,ge,P,N,ap,an,poner(f){const Rl=R*(1+(C.grueso||0.075)),atras=arriba?1.95:-1.75;
+    return {m,ge,P,N,ap,an,poner(f){const Rl=R*(1+(arriba?(C.grueso||0.075):(C.gruesoInf??C.grueso??0.075))),atras=arriba?1.95:-1.75;
       for(let j=0;j<NV;j++){for(let i=0;i<NU;i++){const a=lerp(-AM,AM,i/(NU-1)),be=f(a);const v=j/(NV-1);let el,r;const s=arriba?1:-1;
           if(j<NV-5){const k=j/(NV-6);el=lerp(atras,be+s*0.045,1-Math.pow(1-k,1.35));r=Rl;}
           else{const q=(j-(NV-6))/5,an=q*Math.PI*0.5;el=be+s*0.045*(1-Math.sin(an));r=lerp(R*0.992,Rl,Math.cos(an));}
@@ -40,7 +40,7 @@ export function crearOjo(C,lado,mPiel,pest){
         for(const l of L){const a=l.a*lado,el=f(a);pt(a,el+0.01,Rl*1.0,a0);const d=l.largo*R;const cae=lerp(l.sube,l.sube*0.15-0.35,b);
           a1.set(a0.x+lado*l.abre*d*0.45,a0.y+cae*d*0.25,a0.z+d*0.55);a2.set(a0.x+lado*l.abre*d,a0.y+cae*d,a0.z+d*0.60);
           tubo((v,o2)=>{const u=1-v;o2.set(a0.x*u*u+2*a1.x*u*v+a2.x*v*v,a0.y*u*u+2*a1.y*u*v+a2.y*v*v,a0.z*u*u+2*a1.z*u*v+a2.z*v*v);},NS,(v)=>R*(l.g||0.05)*Math.pow(1-v,0.7)+0.00008);}
-        const A0=A*0.97;tubo((v,o2)=>{const a=lerp(-A0,A0,v);pt(a,f(a)+0.012,Rl*1.004,o2);},nl,(v)=>{const s=lado>0?v:1-v;return R*(pest.linea||0.028)*lerp(0.35,1.15,ss(0,0.9,s))*ss(0,0.06,Math.min(v,1-v)+0.01);});
+        const A0=A*0.97;tubo((v,o2)=>{const a=lerp(-A0,A0,v);pt(a,f(a)+0.012,Rl*1.004,o2);},nl,(v)=>{const s=lado>0?v:1-v;return R*(pest.linea||0.028)*lerp(0.30,pest.cola||1.15,ss(0,0.92,s))*ss(0,0.06,Math.min(v,1-v)+0.01);});
         ap.needsUpdate=true;an.needsUpdate=true;}};}
   const m4=new THREE.Matrix4(),v=new THREE.Vector3();
   /* e: {cierra 0..1, abre -1..1 (sorpresa), sonrie 0..1 (sube el de abajo), sueno 0..1 (baja el de arriba), ladeo -1..1}, mira: [izq-der, arriba-abajo] en radianes */

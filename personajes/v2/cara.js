@@ -11,8 +11,8 @@ import {cl,lerp} from './sdf.js';
 export function crearCara(quien){
   const ch=quien==='chepe',D=ch?CARA_CHEPE:CARA_LUPE,g=new THREE.Group(),C=crearCabeza(D);const mp=piel(ch?{arrugas:1,barba:0.42}:{pecas:0.62}),mo=piel({});
   const m=new THREE.Mesh(C.geo,mp);m.castShadow=m.receiveShadow=true;g.add(m);
-  const cc=[0,0,0];D.color(cc,D.ojo.x,D.ojo.y+0.030,D.ojo.z+0.045);D.ojo.piel=cc.slice();
-  const pest=ch?{lista:[],linea:0.020,color:0x3b261b}:{lista:[[0.22,0.10,1.0,0.06],[0.40,0.14,0.98,0.20],[0.56,0.185,0.92,0.36],[0.71,0.225,0.80,0.54],[0.85,0.255,0.64,0.74],[0.98,0.275,0.46,0.95]].map(([a,largo,sube,abre])=>({a,largo,sube,abre,g:0.042})),linea:0.040,color:0x1c0f0a};
+  const cc=[0,0,0];D.color(cc,D.ojo.x,D.ojo.y+0.030,D.ojo.z+0.045);D.ojo.piel=cc.slice();{const R=D.ojo.R*1.03,e=-0.60;D.color(cc,D.ojo.x,D.ojo.y+R*Math.sin(e),D.ojo.z+R*Math.cos(e));D.ojo.pielInf=cc.slice();}
+  const pest=ch?{lista:[],linea:0.020,color:0x3b261b}:{lista:[[0.50,0.20,0.86,0.36],[0.66,0.27,0.80,0.52],[0.81,0.33,0.68,0.72],[0.94,0.37,0.50,0.92],[1.05,0.36,0.30,1.08]].map(([a,largo,sube,abre])=>({a,largo,sube,abre,g:0.050})),linea:0.044,cola:1.45,color:0x1c0f0a};
   const oI=crearOjo(D.ojo,1,mo,pest),oD=crearOjo(D.ojo,-1,mo,pest);g.add(oI.g,oD.g);const b=crearBoca(C,D);g.add(b.g);
   g.add(orejas(D,mo,ch?{tam:1.18,pos:[0.168,-0.002,-0.012],abre:0.50}:{tam:0.92,pos:[0.158,-0.004,-0.004],abre:0.40}));
   let cj,bi=null,pe,go=null;

@@ -21,7 +21,7 @@ function formaChepe(x,y,z){const a=Math.abs(x);
   d=smin(d,esfera(a,y,z,0.037,-0.028,0.166,0.0225),0.018);
   return d;}
 const cp={piel:L('#a9714f'),rojo:L('#b2543f'),osc:L('#7c4a35'),nariz:L('#b55843'),claro:L('#bb835f')};
-export const CARA_CHEPE={forma:formaChepe,piel:cp,ojo:{...CH,x:CH.ojo[0],y:CH.ojo[1],z:CH.ojo[2],giro:0.10,grueso:0.062,
+export const CARA_CHEPE={forma:formaChepe,piel:cp,ojo:{...CH,x:CH.ojo[0],y:CH.ojo[1],z:CH.ojo[2],giro:0.10,grueso:0.062,gruesoInf:0.040,hueco:{arriba:0.90,abajo:-0.72,ancho:1.05,suave:0.46},
     abre:0.50,baja:-0.50,tilt:-0.10,junta:-0.04,A:1.14,redondo:0.58,filo:L('#8e4c37'),iris:{iris:'#3b200e',iris2:'#70421d',radio:0.246,pupila:0.43,borde:'#1a0c06'}},
   boca:{y:-0.110,W:0.052,HU:0.010,HL:0.0145,curva:0.006,bulto:0.0085},bisagra:[-0.030,-0.004],centro:[0,-0.03,0.0],
   ceja:{y:0.086},cachete:[0.092,-0.046,0.125],nariz:[0,-0.018,0.190],labio:L('#92503f'),labioK:0.8,abre:0.58,cae:0.042,recorre:0.004,bostezoAncho:-0.010,dientes:{n:12,oro:8,color:0xefe5d0},
@@ -46,11 +46,11 @@ function formaLupe(x,y,z){const a=Math.abs(x);
   d=smin(d,esfera(a,y,z,0.0135,-0.031,0.1600,0.0098),0.011);
   return d;}
 const lp={piel:L('#cf9670'),rojo:L('#dc7466'),osc:L('#ab7155'),nariz:L('#d58a70'),claro:L('#dba983')};
-export const CARA_LUPE={forma:formaLupe,piel:lp,ojo:{...LU,x:LU.ojo[0],y:LU.ojo[1],z:LU.ojo[2],giro:0.11,grueso:0.058,
-    abre:0.66,baja:-0.54,tilt:0.09,junta:-0.04,A:1.16,redondo:0.56,filo:L('#a5624b'),iris:{iris:'#4a2611',iris2:'#8b5023',radio:0.262,pupila:0.41,borde:'#1c0e07'}},
+export const CARA_LUPE={forma:formaLupe,piel:lp,ojo:{...LU,x:LU.ojo[0],y:LU.ojo[1],z:LU.ojo[2],giro:0.11,grueso:0.056,gruesoInf:0.024,hueco:{arriba:1.06,abajo:-0.64,ancho:1.04,suave:0.50},
+    abre:0.66,baja:-0.54,tilt:0.09,junta:-0.04,A:1.16,redondo:0.56,filo:L('#a5624b'),iris:{iris:'#4a2611',iris2:'#8b5023',radio:0.244,pupila:0.41,borde:'#1c0e07'}},
   arco:0.60,boca:{y:-0.092,W:0.0405,HU:0.0092,HL:0.0126,curva:0.0085,bulto:0.0080},bisagra:[-0.028,-0.004],centro:[0,-0.03,0.0],
-  ceja:{y:0.086},cachete:[0.086,-0.048,0.112],nariz:[0,-0.028,0.172],labio:L('#c4574f'),labioK:0.86,abre:0.50,cae:0.034,recorre:0.004,bostezoAncho:-0.006,dientes:{n:12,alto:0.0150,parejo:1,color:0xfaf5ea},
+  ceja:{y:0.086},cachete:[0.086,-0.048,0.112],nariz:[0,-0.028,0.172],labio:L('#c4574f'),labioK:0.86,abre:0.50,cae:0.034,recorre:0.004,bostezoAncho:-0.006,dientes:{n:14,alto:0.0172,parejo:1,junto:0.0016,baja:0.0045,color:0xfaf5ea},
   color(o,x,y,z,n){const a=Math.abs(x);o[0]=lp.piel[0];o[1]=lp.piel[1];o[2]=lp.piel[2];
     mz(o,lp.rojo,0.84*gauss((a-0.092)**2+(y+0.040)**2*1.5+(z-0.11)**2*0.5,0.034));mz(o,lp.nariz,0.42*gauss(x*x+(y+0.030)**2+(z-0.182)**2,0.026));
-    mz(o,lp.osc,0.34*gauss((a-0.068)**2*0.8+(y-0.010)**2*1.5+(z-0.14)**2*0.4,0.046));mz(o,lp.claro,0.35*gauss(x*x+(y-0.10)**2+(z-0.15)**2,0.06));
+    mz(o,lp.osc,0.24*gauss((a-0.068)**2*0.8+(y-0.046)**2*1.7+(z-0.13)**2*0.4,0.036));mz(o,lp.claro,0.35*gauss(x*x+(y-0.10)**2+(z-0.15)**2,0.06));
     mz(o,lp.osc,0.40*ss(-0.11,-0.18,y)*ss(0.05,-0.02,z));}};

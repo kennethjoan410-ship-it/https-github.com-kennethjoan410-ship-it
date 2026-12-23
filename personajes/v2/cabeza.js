@@ -50,6 +50,20 @@ export function crearCabeza(D){
       for(let j=par;j<NA;j+=2){const l=(j+NA-1)%NA,r=(j+1)%NA;for(let e=0;e<3;e++)q[e]=lerp(c[j*3+e],(a[j*3+e]+b[j*3+e]+c[l*3+e]+c[r*3+e])*0.25,la);
         pegar(f,q,2);c[j*3]=q[0];c[j*3+1]=q[1];c[j*3+2]=q[2];}}
   }
+  /* ---- hueco de los ojos: la piel se mete debajo del globo y deja un filo limpio alrededor, para que los párpados salgan de un pliegue ---- */
+  const dentroOjo=new Float32Array(NR*NA);const O=D.ojo,HO=O?.hueco;
+  if(HO){const R=O.R,J=O.junta??-0.05,p1=1/(O.redondo||0.6),Ao=(O.A||1.16)*(HO.ancho||1.04),gS=1+(O.grueso||0.075)+0.012,gI=1+(O.gruesoInf??O.grueso??0.075);const liso=new Float32Array(NR*NA);
+    for(let k=kB+1;k<NR;k++){const c=an[k];for(let j=0;j<NA;j++){const l=c[j*3]>=0?1:-1,dx=c[j*3]-l*O.x,dy=c[j*3+1]-O.y,dz=c[j*3+2]-O.z,r=Math.hypot(dx,dy,dz);if(r>R*2.2||dz<-R*0.4)continue;
+      let a=Math.asin(cl(dx/r,-1,1)),el=Math.atan2(dy,dz);const til=(O.tilt||0)*l;
+      const dist=()=>{const cen=J+til*Math.sin(a),lim=el>=cen?HO.arriba-J:J-HO.abajo,h=Math.abs(el-cen)/lim,s=a/Ao,q=Math.pow(h,p1)+s*s;const qa=2*s/Ao,qe=(el>=cen?1:-1)*p1*Math.pow(Math.max(h,1e-4),p1-1)/lim,g2=qa*qa+qe*qe+1e-6;return [(1-q)/Math.sqrt(g2),qa/Math.sqrt(g2),qe/Math.sqrt(g2)];};
+      let [t,na,ne]=dist();if(t<-0.80)continue;
+      /* lo que ya está lejos del globo (el puente de la nariz, la frente) no se toca */
+      const lado=ss(0.2,-0.5,a*l),cer=1-ss(lerp(1.42,1.10,lado),lerp(1.75,1.30,lado),r/R);const i=k*NA+j;liso[i]=ss(-0.75,-0.35,t)*(1-ss(-0.10,-0.04,t))*0.8;if(cer<=0)continue;
+      const paso=0.066;if(cer>0.95&&Math.abs(t)<paso){liso[i]=0;for(let v=0;v<5;v++){a+=na*t*0.9;el+=ne*t*0.9;[t,na,ne]=dist();}}
+      /* arriba queda un pliegue; abajo la piel nace pareja con el párpado para que no parezca ojera */
+      const ab=1-ss(-0.25,0.35,el),gr=R*lerp(gS,gI-0.006+0.020*ss(0.02,-0.24,t),ab),w=r>gr?ss(-(HO.corto||0.30),-0.015,t)*cer:ss(-(HO.suave||0.46),-0.02,t);let r2=lerp(r,gr,w);const d=ss(0.004,0.055,t)*cer;r2=lerp(r2,R*0.86,d);dentroOjo[i]=ss(-0.10,0.03,t)*cer;
+      c[j*3]=l*O.x+r2*Math.sin(a);c[j*3+1]=O.y+r2*Math.cos(a)*Math.sin(el);c[j*3+2]=O.z+r2*Math.cos(a)*Math.cos(el);}}
+    for(let it=0;it<14;it++)for(let k=kB+2;k<NR-1;k++){const A0=an[k-1],B0=an[k+1],c=an[k];for(let j=0;j<NA;j++){const w=liso[k*NA+j];if(w<=0.001)continue;const l=(j+NA-1)%NA,r=(j+1)%NA;for(let e=0;e<3;e++)c[j*3+e]=lerp(c[j*3+e],(A0[j*3+e]+B0[j*3+e]+c[l*3+e]+c[r*3+e])*0.25,w*0.5);}}}
   /* ---- a arreglos planos ---- */
   const N=NR*NA,rest=new Float32Array(N*3),nor=new Float32Array(N*3),W=new Float32Array(N*NP),col=new Float32Array(N*3),ao=new Float32Array(N),zona=new Float32Array(N);
   const H=D.bisagra;const cin=(v,a,b)=>lerp(v[0],v[1],cl((a-b[0])/(b[1]-b[0])));
@@ -69,7 +83,7 @@ export function crearCabeza(D){
     const n=D.nariz;w[10]=gauss((x-n[0])**2+(y-n[1])**2+(z-n[2])**2,0.045);w[11]=tg===null?0:1;return w;};
   const g=[0,0,0],w=new Array(NP),cc=[0,0,0];
   for(let k=0;k<NR;k++)for(let j=0;j<NA;j++){const i=k*NA+j,x=an[k][j*3],y=an[k][j*3+1],z=an[k][j*3+2];rest[i*3]=x;rest[i*3+1]=y;rest[i*3+2]=z;
-    const tp=tipo[k],dk=tp==='c'?(k-kB)/NF:0,tg=tp==='g'?tG[k]:null;pesosEn(x,y,z,SI[j],dk,tg,w);for(let e=0;e<NP;e++)W[i*NP+e]=w[e];
+    const tp=tipo[k],dk=tp==='c'?(k-kB)/NF:0,tg=tp==='g'?tG[k]:null;pesosEn(x,y,z,SI[j],dk,tg,w);if(dentroOjo[i]>0)for(let e=6;e<=10;e++)w[e]*=1-dentroOjo[i];for(let e=0;e<NP;e++)W[i*NP+e]=w[e];
     if(tp==='g'){const o=Math.pow(1-tG[k],1.25);cc[0]=lerp(0.13,0.66,o);cc[1]=lerp(0.006,0.15,o);cc[2]=lerp(0.014,0.15,o);ao[i]=lerp(0.30,0.85,o);zona[i]=2;nor[i*3+2]=1;}
     else{grad(f,x,y,z,g);nor.set(g,i*3);ao[i]=tp==='l'?[0.6,0.45,0.35,0.45,0.85,0.95,1][k-NC]:oclusion(f,[x,y,z],g,0.075,1.15);
       zona[i]=tp==='l'?(k-NC<=1?2:1-ss(4.4,6,k-NC)):0;D.color(cc,x,y,z,g);if(tp==='l'){const e=k-NC,L=D.labio;const mz=(e<=1?1:1-0.92*ss(4.2,6.2,e))*(e<=1?1:(D.labioK??1));cc[0]=lerp(cc[0],L[0],mz);cc[1]=lerp(cc[1],L[1],mz);cc[2]=lerp(cc[2],L[2],mz);}

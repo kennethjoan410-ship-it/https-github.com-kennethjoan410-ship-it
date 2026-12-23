@@ -59,7 +59,7 @@ export function piel({arrugas=0,pecas=0,barba=0,color=0xffffff}={}){
     rugo:`if(vZona>1.5){roughnessFactor=.24;}else{roughnessFactor=mix(roughnessFactor,.34,clamp(vZona,0.,1.));float zt=exp(-(vRest.x*vRest.x)/.0022)*smoothstep(-.06,.02,vRest.y);roughnessFactor-=.07*zt;}`,
     normal:`{float h=(rr(vRest*640.)-.5)*.00010+(rr(vRest*210.)-.5)*.00020;h*=1.-step(1.5,vZona);
       if(uArr>.001&&vRest.z>.02&&vZona<.5){vec2 p=vec2(abs(vRest.x),vRest.y);float k=0.;
-        for(int i=0;i<3;i++){float fi=float(i)-1.;k+=raya(p,vec2(.1185,.026+fi*.008),vec2(.138-.002*abs(fi),.027+fi*.015),.0021)*(.20+.65*uSonrisa+.8*uAprieta);}
+        for(int i=0;i<3;i++){float fi=float(i)-1.;k+=raya(p,vec2(.1185,.026+fi*.008),vec2(.138-.002*abs(fi),.027+fi*.015),.0027)*(.14+.42*uSonrisa+.55*uAprieta);}
         for(int i=0;i<3;i++){float fi=float(i);float yy=.112+fi*.0165+.006*cos(vRest.x*26.+fi);k+=exp(-pow((vRest.y-yy)/.0019,2.))*(1.-smoothstep(.05,.095,p.x))*(.12+.9*uFrente);}
         k+=raya(p,vec2(.046,-.020),vec2(.082,-.105),.0036)*(.55+.6*uSonrisa);
         k+=raya(p,vec2(.036,.000),vec2(.088,.004),.0021)*.55;
