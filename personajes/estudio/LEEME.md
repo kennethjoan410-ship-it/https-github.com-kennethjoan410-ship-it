@@ -1,6 +1,6 @@
 # Estudio de la serie
 
-Los programas con los que se hizo el episodio 3. Sirven de punto de partida para el siguiente.
+Los programas con los que se hacen los episodios. Los del episodio 3 sirven de punto de partida para el siguiente.
 
 | Archivo | Para qué sirve |
 |---|---|
@@ -10,6 +10,8 @@ Los programas con los que se hizo el episodio 3. Sirven de punto de partida para
 | `ep3_tiempos.py` | En qué segundo pasa cada cosa en pantalla (pasos, golpes, truenos). Lo usan la música y la mezcla. |
 | `ep3_musica.py` | La música original, con la melodía de la serie. En el episodio 3 va en menor, para que suene gótica. |
 | `ep3_mezcla.py` | Junta las voces, la música y los efectos, y revisa que la voz se entienda. |
+| `ep4_musica.py` | Música alegre con ukelele, marimba, silbido y palmas (por ahora, los 11.6 segundos de la prueba). También hace las "voces" de juguete con trompeta y trombón, para que en una prueba nadie mueva la boca en silencio. |
+| `ep4_mezcla.py` | La mezcla de esa prueba: cada efecto suena en el segundo en que pasa en pantalla. |
 
 ## Orden de trabajo
 

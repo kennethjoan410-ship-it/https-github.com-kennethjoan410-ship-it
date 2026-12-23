@@ -6,9 +6,18 @@ Don Chepe y Lupe salen en cada video nuevo, y a veces llega alguien más: Soleda
 
 Así se veían en los episodios 1 a 3: [ficha.jpg](ficha.jpg)
 
+## Regla de estilo: tiernos, nunca realistas
+
+Mejorar a los personajes es hacerlos más tiernos y mejor acabados. Se probó un estilo realista (piel, dientes, ojos y pelo como de verdad, de noche y con música de cuna) y **dio miedo**, así que ya no se usa.
+
+- Cabeza redondita y grande, ojos negros con brillo, cachetes rosados, boquita dibujada y manos gorditas. Nada de colmillos ni dientes marcados.
+- Escenas de día, con colores alegres, y música alegre.
+- Lo de adentro del cuerpo también se dibuja amigable: pulmones, cerebro o corazón con carita, no como en un libro de medicina.
+- Primero se enseña una imagen; el video viene después. En las pruebas, nadie mueve la boca sin sonido.
+
 ## Don Chepe, el mecánico
 
-- **Aspecto:** gorra roja con parche de engranaje y llave, overol azul sobre camisa crema, bigotón gris, pelo canoso, un diente de oro y botas cafés.
+- **Aspecto:** gorra roja con parche de engranaje y llave, overol azul sobre camisa crema, bigotón gris, pelo canoso, narizota redonda y botas cafés. Tiene su nombre bordado en el pecho.
 - **Color de su nombre en pantalla:** rojo `#e8402f`.
 - **Personalidad:** paciente y sabe de máquinas. Explica con palabras sencillas y con las manos.
 - **Voz (Tella):** «Juan Carlos - Warm and Conversational», voiceId `YExhVa4bZONzeingloMX`.
@@ -30,7 +39,7 @@ Así se veían en los episodios 1 a 3: [ficha.jpg](ficha.jpg)
 
 ## Canelo, el perro (desde el episodio 4)
 
-- **Aspecto:** perrito color canela con blanco, orejas dobladas, collar rojo y placa de engranaje.
+- **Aspecto:** perrito cabezón de peluche, color canela con crema, orejas caídas que sube y baja, ojos negros con brillo, lengüita rosada, collar rojo y placa dorada de engranaje.
 - **Color de su nombre en pantalla:** canela `#ffb27a`.
 - **Personalidad:** no habla. Ladea la cabeza, mueve la cola y siempre reacciona a lo que pasa.
 - **Sonido:** solo gemiditos y jadeos de perro de verdad.
@@ -69,17 +78,18 @@ Así se veían en los episodios 1 a 3: [ficha.jpg](ficha.jpg)
 
 ## Cómo cambiar a un personaje
 
-1. **Estilo nuevo (desde el episodio 4):** la cara se cambia en `v2/caras.js` (forma, ojos, boca, dientes y colores), el pelo en `v2/peinado.js` y la ropa en `v2/ropa.js`. **Estilo viejo (episodios 1 a 3):** en `personajes.js`, dentro de `PERSONAJES`.
+1. **Estilo nuevo (desde el episodio 4):** la cabeza entera (forma, ojos, boca, pelo, bigote y colores) se cambia en `v2/tierno.js`, la gorra en `v2/gorra.js` y la ropa en `v2/ropa.js`. **Estilo viejo (episodios 1 a 3):** en `personajes.js`, dentro de `PERSONAJES`.
 2. En Tella, elige otra voz y anota aquí su nombre y su voiceId.
 3. Mantén los dos papeles (el que explica y la que pregunta) para que el formato siga funcionando.
 
 ## Archivos
 
 - `v2/`: los personajes nuevos, esculpidos de cero. Los usan todos los videos desde el episodio 4.
-  - `caras.js`, `cabeza.js`, `ojos.js`, `boca.js`: la cara, con párpados, dientes, lengua y labios que hablan.
-  - `peinado.js`, `pelo.js`: pelo, cejas, bigote y gorra. `manos.js`: manos con dedos. `cuerpo.js`, `ropa.js`: cuerpo y ropa con arrugas.
+  - `tierno.js`: las cabezas de Lupe y de Don Chepe, con ojos que parpadean, boca que habla, cejas, pelo y bigote. `gorra.js`: la gorra.
+  - `manos.js`: manos con dedos. `cuerpo.js`, `ropa.js`: cuerpo y ropa con costuras y arrugas.
   - `personaje.js`: arma a cada uno y lo pone en una pose. `movimiento.js`: actuación con peso, parpadeos, habla y bostezos.
-  - `canelo.js`: el perro, con pelo de verdad. `materiales.js` y `lente.js`: piel, telas, luz y desenfoque de cine.
+  - `canelo.js`: el perro de peluche. `materiales.js` y `lente.js`: piel, telas, luz y desenfoque de cine.
+  - `prueba/`: para sacar fotos de una sola cabeza, mano o cuerpo mientras se modela (`ver.mjs`).
 - `personajes.js`: los personajes viejos (episodios 1 a 3). La copia que usa cada video vive en la carpeta `js/` de ese video.
 - `ficha_ep4.jpg`: Lupe, Don Chepe y Canelo con el estilo nuevo. `ficha.jpg`: el estilo viejo. `ficha_goticos.jpg`: Soledad y Don Chepe gótico.
 - `estudio/`: los programas para hacer la voz, la música, la mezcla y el video.

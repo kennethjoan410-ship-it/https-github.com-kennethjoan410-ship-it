@@ -35,7 +35,7 @@ export function rayo(f,ox,oy,oz,dx,dy,dz,max=2){let t=0;for(let i=0;i<220&&t<max
 export function oclusion(f,p,n,alcance=0.07,fuerza=1.25){let s=0,w=1,t=0;for(let i=1;i<=6;i++){const h=alcance*i/6;s+=w*Math.max(0,h-Math.max(f(p[0]+n[0]*h,p[1]+n[1]*h,p[2]+n[2]*h),0))/h;t+=w;w*=0.78;}return cl(1-fuerza*s/t);}
 
 /* ---------- de la forma a una malla (surface nets) ---------- */
-export function malla(f,min,max,paso){
+export function malla(f,min,max,paso,relaja=0){
   const nx=Math.ceil((max[0]-min[0])/paso)+1,ny=Math.ceil((max[1]-min[1])/paso)+1,nz=Math.ceil((max[2]-min[2])/paso)+1;
   const v=new Float32Array(nx*ny*nz);let q=0;
   for(let k=0;k<nz;k++)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)v[q++]=f(min[0]+i*paso,min[1]+j*paso,min[2]+k*paso);
@@ -50,7 +50,11 @@ export function malla(f,min,max,paso){
     if(s!==(v[b+sx]<0))quad(id[b-sy-sz],id[b-sz],id[b],id[b-sy],s);
     if(s!==(v[b+sy]<0))quad(id[b-sx-sz],id[b-sx],id[b],id[b-sz],s);
     if(s!==(v[b+sz]<0))quad(id[b-sx-sy],id[b-sy],id[b],id[b-sx],s);}
-  const N=pos.length/3,nor=new Float32Array(N*3),g=[0,0,0];for(let i=0;i<N;i++){grad(f,pos[i*3],pos[i*3+1],pos[i*3+2],g);nor.set(g,i*3);}
+  const N=pos.length/3,nor=new Float32Array(N*3),g=[0,0,0];
+  /* relajar: cada punto se va al centro de sus vecinos y se vuelve a pegar a la forma; así no quedan triángulos finitos */
+  for(let v_=0;v_<relaja;v_++){const s=new Float64Array(N*3),c=new Uint16Array(N);for(let t=0;t<idx.length;t+=3)for(let e=0;e<3;e++){const a=idx[t+e],b=idx[t+(e+1)%3];s[a*3]+=pos[b*3];s[a*3+1]+=pos[b*3+1];s[a*3+2]+=pos[b*3+2];c[a]++;s[b*3]+=pos[a*3];s[b*3+1]+=pos[a*3+1];s[b*3+2]+=pos[a*3+2];c[b]++;}
+    for(let i=0;i<N;i++){if(!c[i])continue;const p=pegar(f,[lerp(pos[i*3],s[i*3]/c[i],0.6),lerp(pos[i*3+1],s[i*3+1]/c[i],0.6),lerp(pos[i*3+2],s[i*3+2]/c[i],0.6)],2);pos[i*3]=p[0];pos[i*3+1]=p[1];pos[i*3+2]=p[2];}}
+  for(let i=0;i<N;i++){grad(f,pos[i*3],pos[i*3+1],pos[i*3+2],g);nor.set(g,i*3);}
   return {pos:new Float32Array(pos),nor,idx:new Uint32Array(idx)};}
 
 /* ruido suave repetible */

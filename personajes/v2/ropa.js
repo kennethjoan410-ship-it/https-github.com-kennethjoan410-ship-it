@@ -2,8 +2,7 @@
 import * as THREE from 'three';
 import {Hoja,Costura,pieza,V3,BA,PI} from './cuerpo.js';
 import {cl,lerp,ss,smin,smax,gauss,capsula,caja,elipsoide,esfera,toro,ruido,azar} from './sdf.js';
-import {tela,piel} from './materiales.js';
-import {lin} from './peinado.js';
+import {tela,piel,lin} from './materiales.js';
 
 const TAU=PI*2,uF=(u)=>u*TAU;
 /* cinta que corre sobre la ropa: camino(s)->[f,v] , ancho y grueso */
@@ -16,7 +15,7 @@ const arrugas=(k,cod,a,d,f=1)=>{const dd=cl(d*1.25);const ad=Math.max(0,-Math.co
 
 /* ============================ DON CHEPE ============================ */
 function parcheNombre(txt){const W=768,H=300,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#f4ead2';x.fillRect(0,0,W,H);x.fillStyle='#b3241d';x.beginPath();x.ellipse(W/2,H/2,W/2-4,H/2-4,0,0,7);x.fill();x.fillStyle='#f6ecd6';x.beginPath();x.ellipse(W/2,H/2,W/2-30,H/2-28,0,0,7);x.fill();
-  x.fillStyle='#a51f18';x.textAlign='center';x.textBaseline='middle';x.font='italic 900 132px "Marca",sans-serif';x.save();x.translate(W/2-6,H/2+6);x.transform(1,-0.03,-0.10,1,0,0);x.fillText(txt,0,0);x.restore();x.globalAlpha=0.13;x.strokeStyle='#000';x.lineWidth=2;for(let i=-H;i<W;i+=7){x.beginPath();x.moveTo(i,0);x.lineTo(i+H,H);x.stroke();}
+  x.fillStyle='#a51f18';x.textAlign='center';x.textBaseline='middle';x.font='italic 900 112px "Marca",sans-serif';x.save();x.translate(W/2-6,H/2+6);x.transform(1,-0.03,-0.10,1,0,0);x.fillText(txt,0,0);x.restore();x.globalAlpha=0.13;x.strokeStyle='#000';x.lineWidth=2;for(let i=-H;i<W;i+=7){x.beginPath();x.moveTo(i,0);x.lineTo(i+H,H);x.stroke();}
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;}
 export function ropaChepe(T,F,mPiel){
   const L=[],pon=[];const hoja=(o,fn)=>{const h=new Hoja(o);L.push(h.m);pon.push((e)=>h.poner(typeof fn==='function'&&fn.length===1?fn(e):fn));return h;};

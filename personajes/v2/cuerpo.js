@@ -2,8 +2,7 @@
    Medidas en metros, el personaje mira hacia +z y su mano izquierda está en +x. */
 import * as THREE from 'three';
 import {cl,lerp,ss,smin,smax,gauss,capsula,caja,elipsoide,esfera,toro,malla,oclusion,ruido,azar,grad} from './sdf.js';
-import {tela,piel} from './materiales.js';
-import {geoDe} from './boca.js';
+import {tela,piel,geoDe} from './materiales.js';
 import {crearMano,MANOS,mezclaMano} from './manos.js';
 const V3=(...a)=>new THREE.Vector3(...a),BA=(a,n)=>new THREE.BufferAttribute(a,n),PI=Math.PI;
 const tabla=(T)=>(v)=>{for(let i=1;i<T.length;i++)if(v<=T[i][0]){const u=(v-T[i-1][0])/(T[i][0]-T[i-1][0]);const p0=T[Math.max(i-2,0)],p1=T[i-1],p2=T[i],p3=T[Math.min(i+1,T.length-1)];const h=p2[0]-p1[0],m1=(p2[1]-p0[1])/Math.max(p2[0]-p0[0],1e-6)*h,m2=(p3[1]-p1[1])/Math.max(p3[0]-p1[0],1e-6)*h,u2=u*u,u3=u2*u;return (2*u3-3*u2+1)*p1[1]+(u3-2*u2+u)*m1+(3*u2-2*u3)*p2[1]+(u3-u2)*m2;}return T[T.length-1][1];};

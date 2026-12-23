@@ -1,12 +1,12 @@
 /* Personaje completo: une cabeza, tronco, ropa, brazos, manos, piernas y zapatos, y lo mueve con aplicar({...}).
    Coordenadas del personaje: +z hacia donde mira, +x su izquierda, +y arriba. Las manos se escriben "hacia afuera" (x positivo = lejos del cuerpo) y la derecha es el espejo. */
 import * as THREE from 'three';
-import {crearCara} from './cara.js';
+import {crearCara} from './tierno.js';
 import {FICHA,crearTronco,curvaMiembro,ik,Hoja} from './cuerpo.js';
 import {ropaChepe,ropaLupe,botaChepe,tenisLupe} from './ropa.js';
 import {crearMano,MANOS,mezclaMano} from './manos.js';
 import {cl,lerp,ss,gauss} from './sdf.js';
-import {lin} from './peinado.js';
+import {lin} from './materiales.js';
 const V3=(...a)=>new THREE.Vector3(...a),Q=()=>new THREE.Quaternion(),E=(x,y,z)=>new THREE.Euler(x,y,z,'YXZ');
 
 export function crearPersonaje(quien){
