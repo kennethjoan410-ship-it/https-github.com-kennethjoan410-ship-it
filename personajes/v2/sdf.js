@@ -44,7 +44,7 @@ export function malla(f,min,max,paso,relaja=0){
   const ar=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
   for(let k=0;k<nz-1;k++)for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){const b=i+j*sy+k*sz;let m=0;for(let c=0;c<8;c++)if(v[b+esq[c]]<0)m|=1<<c;if(m===0||m===255)continue;
     let X=0,Y=0,Zz=0,n=0;for(const [a,c] of ar){const va=v[b+esq[a]],vc=v[b+esq[c]];if((va<0)===(vc<0))continue;const t=va/(va-vc);X+=lerp(C[a][0],C[c][0],t);Y+=lerp(C[a][1],C[c][1],t);Zz+=lerp(C[a][2],C[c][2],t);n++;}
-    id[b]=pos.length/3;const p=pegar(f,[min[0]+(i+X/n)*paso,min[1]+(j+Y/n)*paso,min[2]+(k+Zz/n)*paso],3);pos.push(p[0],p[1],p[2]);}
+    id[b]=pos.length/3;const p0=[min[0]+(i+X/n)*paso,min[1]+(j+Y/n)*paso,min[2]+(k+Zz/n)*paso];let p=pegar(f,[...p0],3);if(Math.hypot(p[0]-p0[0],p[1]-p0[1],p[2]-p0[2])>2.5*paso)p=p0;/* en una orilla muy brusca el punto puede salir volando: mejor se queda */pos.push(p[0],p[1],p[2]);}
   const quad=(a,b,c,d,inv)=>{if(a<0||b<0||c<0||d<0)return;if(inv)idx.push(a,b,c,a,c,d);else idx.push(a,c,b,a,d,c);};
   for(let k=1;k<nz-1;k++)for(let j=1;j<ny-1;j++)for(let i=1;i<nx-1;i++){const b=i+j*sy+k*sz,s=v[b]<0;
     if(s!==(v[b+sx]<0))quad(id[b-sy-sz],id[b-sz],id[b],id[b-sy],s);

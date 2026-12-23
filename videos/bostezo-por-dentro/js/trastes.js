@@ -1,0 +1,21 @@
+/* Los trastes sucios: torre de platos, ollas y tazas de juguete con espuma, y burbujas alrededor. */
+import * as THREE from 'three';
+import {cl,lerp,ss,azar} from '../../../personajes/v2/sdf.js';
+import {V3,TAU,fis,M,lienzo} from './decorados.js';
+import {crearBurbujas} from './aire.js';
+const torno=(p,n=56)=>new THREE.LatheGeometry(new THREE.SplineCurve(p.map(q=>new THREE.Vector2(...q))).getPoints(48),n);
+const gPlato=torno([[0.001,0],[0.060,0],[0.075,0.006],[0.128,0.026],[0.140,0.032],[0.138,0.037],[0.124,0.034],[0.078,0.014],[0.001,0.010]]);
+const gHondo=torno([[0.001,0],[0.045,0],[0.062,0.010],[0.098,0.048],[0.104,0.062],[0.098,0.063],[0.084,0.050],[0.052,0.018],[0.001,0.014]]);
+const gTaza=torno([[0.001,0],[0.036,0],[0.046,0.008],[0.052,0.045],[0.053,0.080],[0.047,0.081],[0.045,0.045],[0.036,0.012],[0.001,0.010]],40);
+const gVaso=torno([[0.001,0],[0.030,0],[0.034,0.005],[0.042,0.100],[0.038,0.101],[0.030,0.012],[0.001,0.010]],36);
+const gOlla=torno([[0.001,0],[0.110,0],[0.128,0.014],[0.132,0.050],[0.132,0.125],[0.140,0.131],[0.136,0.137],[0.122,0.132],[0.120,0.050],[0.112,0.018],[0.001,0.014]]);
+export function crearTrastes(){const g=new THREE.Group(),C={rojo:fis('#ff6f61',{roughness:0.25,clearcoat:0.8}),azul:fis('#4aa8e8',{roughness:0.25,clearcoat:0.8}),crema:fis('#fff3da',{roughness:0.25,clearcoat:0.8}),ama:fis('#ffc93c',{roughness:0.25,clearcoat:0.8}),ver:fis('#4cc29a',{roughness:0.25,clearcoat:0.8}),mor:fis('#9b86e8',{roughness:0.25,clearcoat:0.8}),mancha:fis('#a4552c',{roughness:0.55,clearcoat:0.3}),mancha2:fis('#e8872e',{roughness:0.4,clearcoat:0.5})};
+  /* cada pieza es un grupo con su mancha, para que la torre se bambolee */
+  const torre=(X,Z,lista,sem)=>{let y=0;const T=[];lista.forEach(([q,c],i)=>{const a=new THREE.Group(),gr=azar(sem+i*3)*TAU;let al=0.018;if(q==='plato'){a.add(M(gPlato,C[c]));al=0.0165;const s=M(new THREE.SphereGeometry(0.034,18,10),i%2?C.mancha:C.mancha2,[0.095,0.026,0.02]);s.scale.set(1.1,0.22,0.8);a.add(s);}else if(q==='hondo'){a.add(M(gHondo,C[c]));al=0.034;}else if(q==='taza'){a.add(M(gTaza,C[c]),M(new THREE.TorusGeometry(0.024,0.0065,12,30),C[c],[0.060,0.042,0]));al=0.082;}else if(q==='vaso'){a.add(M(gVaso,C[c]));al=0.102;}else if(q==='olla'){a.add(M(gOlla,C[c]));for(const s of [-1,1])a.add(M(new THREE.TorusGeometry(0.030,0.0085,12,30),C.crema,[s*0.145,0.098,0],[Math.PI/2,0,0]));const m=M(new THREE.SphereGeometry(0.05,20,12),C.mancha,[0.03,0.118,0.105]);m.scale.set(1,0.7,0.5);a.add(m);al=0.135;}
+      a.position.set(0.012*(azar(sem+i*5)-0.5),y,0.012*(azar(sem+i*7)-0.5));a.rotation.y=gr;g.add(a);T.push({a,x:a.position.x+X,z:a.position.z+Z,y,k:0});y+=al;});T.forEach(p=>p.k=p.y/Math.max(y,0.01));return {T,alto:y,sem};};
+  const TT=[torre(-0.16,0,[['olla','azul'],['plato','crema'],['plato','rojo'],['plato','ama'],['hondo','ver'],['hondo','crema'],['plato','mor'],['plato','crema'],['taza','rojo']],3),torre(0.15,0.03,[['plato','rojo'],['plato','crema'],['plato','ver'],['plato','ama'],['plato','azul'],['plato','crema'],['hondo','rojo'],['hondo','ama'],['taza','mor'],['plato','crema'],['vaso','azul']],41),torre(0.40,-0.06,[['olla','rojo'],['plato','ama'],['hondo','azul'],['hondo','crema'],['taza','ver']],77),torre(-0.42,0.04,[['plato','ama'],['plato','crema'],['plato','azul'],['hondo','mor'],['taza','ama']],97)];
+  /* espuma */
+  const NE=90,es=new THREE.InstancedMesh(new THREE.SphereGeometry(1,16,12),fis('#ffffff',{roughness:0.55,clearcoat:0.4,sheen:0.6}),NE),o=new THREE.Object3D();for(let i=0;i<NE;i++){const x=lerp(-0.62,0.60,azar(i*3+2)),z=0.10+0.12*azar(i*5+1)-0.04*Math.abs(x),r=0.020+0.036*azar(i*7+4)**2;o.position.set(x,0.010+0.050*azar(i*11)*(1-Math.abs(x)),z);o.scale.set(r,r*0.88,r);o.updateMatrix();es.setMatrixAt(i,o.matrix);}es.castShadow=true;es.receiveShadow=true;g.add(es);
+  const bu=crearBurbujas(26,{caja:[-0.55,0.55,0.06,0.95,-0.02,0.25],radio:[0.010,0.034],vel:0.16,semilla:9});g.add(bu);
+  return {g,alto:Math.max(...TT.map(t=>t.alto)),aplicar(t,{bambolea=1}={}){for(const {T,sem} of TT)for(const p of T){const k=p.k*p.k*bambolea;p.a.position.x=p.x+k*(0.020*Math.sin(t*3.1+sem)+0.008*Math.sin(t*7.3+p.y*20));p.a.position.z=p.z+k*0.010*Math.sin(t*2.6+sem*2);p.a.position.y=p.y;p.a.rotation.z=-k*0.10*Math.sin(t*3.1+sem);}bu.userData.poner(t);}};}
+/* pocito de agua: esponja y guantes no hacen falta; con la torre ya se entiende */

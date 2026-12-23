@@ -9,9 +9,9 @@ import {Hoja,V3,PI} from './cuerpo.js';
 const CA=lin('#cb8650'),OS=lin('#8d5531'),CR=lin('#fff1d9'),RO=lin('#f2847b'),TAU=PI*2;
 const mz=(o,c,k)=>{o[0]=lerp(o[0],c[0],k);o[1]=lerp(o[1],c[1],k);o[2]=lerp(o[2],c[2],k);};
 /* cuello (donde gira la cabeza), centro de la cabeza, ojos y boca */
-const CUE=[0,0.246,0.002],CEN=[0,0.374,0.032],OJ={x:0.0570,y:0.0200,W:0.0212,H:0.0295},BO={y:-0.0490,W:0.0290};
+const CUE=[0,0.246,0.002],CEN=[0,0.374,0.032];export const OJ={x:0.0570,y:0.0200,W:0.0212,H:0.0295};const BO={y:-0.0490,W:0.0290};
 
-const craneo=(x,y,z)=>{const s=suav(x);let d=elipsoide(x,y,z,0,0.018,-0.008,0.134,0.117,0.118);d=smin(d,esfera(s,y,z,0.058,-0.032,0.022,0.074),0.09);d=smin(d,elipsoide(x,y,z,0,-0.036,0.092,0.063,0.047,0.060),0.034);return smin(d,elipsoide(x,y,z,0,-0.072,0.080,0.043,0.031,0.049),0.030);};
+export const craneo=(x,y,z)=>{const s=suav(x);let d=elipsoide(x,y,z,0,0.018,-0.008,0.134,0.117,0.118);d=smin(d,esfera(s,y,z,0.058,-0.032,0.022,0.074),0.09);d=smin(d,elipsoide(x,y,z,0,-0.036,0.092,0.063,0.047,0.060),0.034);return smin(d,elipsoide(x,y,z,0,-0.072,0.080,0.043,0.031,0.049),0.030);};
 const cuerpo=(x,y,z)=>{const a=Math.abs(x);
   let d=elipsoide(x,y,z,0,0.110,-0.040,0.108,0.107,0.108);d=smin(d,elipsoide(x,y,z,0,0.180,0.004,0.088,0.096,0.078),0.07);d=smin(d,capsula(x,y,z,0,0.205,0.000,0,0.300,0.012,0.070,0.062),0.045);
   d=smin(d,capsula(a,y,z,0.046,0.160,0.040,0.050,0.040,0.078,0.0330,0.0300),0.022);d=smin(d,elipsoide(a,y,z,0.0505,0.0250,0.095,0.0360,0.0260,0.0430),0.012);
@@ -19,10 +19,14 @@ const cuerpo=(x,y,z)=>{const a=Math.abs(x);
   for(const [px,pz,w] of [[0.0505,0.140,0.0115],[0.1130,0.100,0.0100]])for(const s of [-1,1]){const dx=a-(px+s*w);d+=0.0038*Math.exp(-(dx*dx)/(0.0026*0.0026))*ss(pz-0.034,pz-0.010,z)*ss(0.046,0.030,y);}
   return smax(d,-y+0.001,0.006);};
 
+/* boca de perro: labio de arriba en "ω", y al bostezar se abre redonda. Devuelve cuánto bajó el labio de abajo */
+export const FORMA_PERRO={q:[-0.046,-0.098,0.0,0.075],baja:0.036,cx:0.086,cy:-0.030};
+export function bocaPerro(u,e={}){const b=cl(e.boca||0),yw=ss(0.55,1,b),hd=0.0400*Math.pow(b,0.85),hu=lerp(0,0.0185,yw),om=0.0078*(1-0.75*yw);u.uOm.value=om;u.uB1.value.set(BO.W*(1+0.10*b),hu,hd,0.0070*(1-yw));u.uB2.value.set(0,BO.y-0.007*yw,0,0.0021);u.uB3.value.set(0,lerp(0.10,0.16,yw)*hd,lerp(0.42,0.50,yw),Math.max(0.62*hd,0.001));u.uQj.value=cl(0.35*ss(0,0.6,b)+0.65*yw);u.uCac.value=0.4*(e.cachetes||0);return hd;}
+
 export function crearCanelo(){
   const root=new THREE.Group(),cab=new THREE.Group();root.add(cab);cab.position.set(...CEN);
   /* cabeza: la boca va pintada con fondo, igual que en las personas, pero con el labio de arriba en "ω" */
-  const mC=pielTierna({cara:true,felpa:1,pecas:[[0.0365,-0.0300],[0.0465,-0.0370],[0.0475,-0.0255]],rp:0.0021,forma:{q:[-0.046,-0.098,0.0,0.075],baja:0.036,cx:0.086,cy:-0.030}}),mL=pielTierna({felpa:1}),u=mC.userData.u;
+  const mC=pielTierna({cara:true,felpa:1,pecas:[[0.0365,-0.0300],[0.0465,-0.0370],[0.0475,-0.0255]],rp:0.0021,forma:FORMA_PERRO}),mL=pielTierna({felpa:1}),u=mC.userData.u;
   const zc=alturas(craneo,-0.125,0.125,-0.108,0.120,0.0020,0.24);
   const cC=(o,x,y,z)=>{const a=Math.abs(x);o[0]=CA[0];o[1]=CA[1];o[2]=CA[2];mz(o,OS,0.35*ss(0.05,0.12,y)*ss(0.05,-0.05,z));const h=elipsoide(x,y,z,0,-0.044,0.094,0.078,0.062,0.074);let c=ss(0.007,-0.006,h);{const w=0.0175*Math.sqrt(Math.max(1-((y-0.012)/0.092)**2,0));c=Math.max(c,ss(w+0.0022,w-0.0022,a)*ss(0.006,0.010,w)*ss(0.020,0.050,z));}c=Math.max(c,ss(-0.066,-0.082,y)*ss(-0.03,0.02,z));mz(o,CR,cl(c));};
   const OI=(x,y,z,s)=>elipsoide(x*s-0.118,y-0.045,z-0.004,0,0,0,0.026,0.060,0.034);const jC=(x,y,z)=>Math.min(craneo(x,y,z),OI(x,y,z,1)+0.012,OI(x,y,z,-1)+0.012);
@@ -61,7 +65,7 @@ export function crearCanelo(){
   function aplicar(e={}){root.position.set(e.pos?.[0]||0,e.pos?.[2]||0,e.pos?.[1]||0);root.rotation.y=e.yaw||0;const k=e.cab||{},va=e.va||[0,0];uK.uAire.value=e.aire||0;uK.uVa.value.set(va[0],va[1]);
     q.setFromEuler(E.set(k.incl||0,k.giro||0,k.lado||0,'YXZ'));cab.quaternion.copy(q);v.set(CEN[0]-CUE[0],CEN[1]-CUE[1],CEN[2]-CUE[2]).applyQuaternion(q);const b=cl(e.boca||0),yw=ss(0.55,1,b);cab.position.set(CUE[0]+va[0]+v.x,CUE[1]+v.y+0.006*yw,CUE[2]+va[1]+v.z);
     /* boca */
-    const sa=cl(e.saca||0)*(1-ss(0.44,0.58,b)),hd=0.0400*Math.pow(b,0.85),hu=lerp(0,0.0185,yw),om=0.0078*(1-0.75*yw);u.uOm.value=om;u.uB1.value.set(BO.W*(1+0.10*b),hu,hd,0.0070*(1-yw));u.uB2.value.set(0,BO.y-0.007*yw,0,0.0021);u.uB3.value.set(0,lerp(0.10,0.16,yw)*hd,lerp(0.42,0.50,yw),Math.max(0.62*hd,0.001));u.uQj.value=cl(0.35*ss(0,0.6,b)+0.65*yw);u.uCac.value=0.4*(e.cachetes||0);
+    const sa=cl(e.saca||0)*(1-ss(0.44,0.58,b)),hd=bocaPerro(u,e);
     const yl=BO.y-hd*0.50;le.visible=sa>0.05&&b>0.05;if(le.visible){le.position.set(0,yl-0.012*u.uQj.value,zc(0,yl)+0.0010);le.scale.set(lerp(0.75,1,sa),lerp(0.25,1.12,sa),1);le.rotation.x=-0.10+0.16*(e.riza||0)-(k.incl||0)*0.6;}
     /* cara */
     const oo=e.ojos||{},mi=e.mira||[0,0],al=e.orejas||[0.25,0.25],oa=e.orejaAng||[0,0];oj[0].aplicar({...oo,cierra:Math.max(oo.cierra||0,oo.cierraI||0)},mi);oj[1].aplicar({...oo,cierra:Math.max(oo.cierra||0,oo.cierraD||0)},mi);
