@@ -39,9 +39,9 @@ export function crearBoca(C,D){// C: cabeza ya creada, D: ficha
     let k=0;for(let j=0;j<NV;j++)for(let i=0;i<NU;i++){const a=(j*NU+(i+1)%NU)*3,b=(j*NU+(i+NU-1)%NU)*3,c=(Math.min(j+1,NV-1)*NU+i)*3,d=(Math.max(j-1,0)*NU+i)*3;const ux=P[a]-P[b],uy=P[a+1]-P[b+1],uz=P[a+2]-P[b+2],vx=P[c]-P[d],vy=P[c+1]-P[d+1],vz=P[c+2]-P[d+2];let x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;const l=Math.hypot(x,y,z)||1;N[k++]=x/l;N[k++]=y/l;N[k++]=z/l;}
     ap.needsUpdate=true;an.needsUpdate=true;}
   /* campanilla y arcos del paladar */
-  const mC=mojado({color:0xd2554c,rugoso:0.26,brillo:0.9,desde:-0.20,min:0.10},ref);const cam=new THREE.Group();const yc=B.y+0.016,zc=zM-0.108;cam.position.set(0,yc,zc);
-  const fc=(x,y,z)=>{let d=capsula(x,y,z,0,0.006,0,0,-0.026,0.002,0.0056,0.0068);d=smin(d,elipsoide(x,y,z,0,0.010,0,0.026,0.008,0.007),0.012);return d;};
-  cam.add(new THREE.Mesh(geoDe(malla(fc,[-0.034,-0.038,-0.014],[0.034,0.024,0.014],0.0024)),mC));ar.add(cam);
+  const mC=mojado({color:0xd2554c,rugoso:0.26,brillo:0.9,desde:-0.20,min:0.10},ref),mU=mojado({color:0xf0837a,rugoso:0.34,brillo:0.75,desde:-0.20,min:0.42},ref);const cam=new THREE.Group();const yc=B.y+0.016,zc=zM-0.108;cam.position.set(0,yc,zc);
+  const fc=(x,y,z)=>{let d=capsula(x,y,z,0,0.012,0,0,-0.014,0.001,0.0085,0.0062);d=smin(d,elipsoide(x,y,z,0,-0.0245,0.002,0.0112,0.0125,0.0105),0.009);d=smin(d,elipsoide(x,y,z,0,0.014,0,0.034,0.009,0.008),0.016);return d;};/* gorda y redonda, como de caricatura */
+  cam.add(new THREE.Mesh(geoDe(malla(fc,[-0.042,-0.044,-0.016],[0.042,0.030,0.018],0.0022)),mU));ar.add(cam);
   const fa=(x,y,z)=>{const a=Math.abs(x);let d=capsula(a,y,z,0.0,0.014,0,0.034,0.000,0.000,0.006,0.008);d=smin(d,capsula(a,y,z,0.034,0.000,0.000,0.047,-0.055,-0.004,0.008,0.012),0.012);d=smin(d,capsula(a,y,z,0.047,-0.055,-0.004,0.046,-0.150,0.004,0.012,0.016),0.014);return d;};
   const arcos=new THREE.Mesh(geoDe(malla(fa,[-0.066,-0.170,-0.022],[0.066,0.026,0.024],0.0038)),mC);arcos.position.set(0,yc-0.002,zc-0.006);ar.add(arcos);
   /* luz chiquita de adentro: sin ella un bostezo se ve como un hoyo negro */
