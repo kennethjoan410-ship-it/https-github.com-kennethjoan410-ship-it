@@ -19,11 +19,11 @@ export function crearTele(){const g=new THREE.Group(),mC=fis('#ff6f61',{roughnes
   for(const l of [-1,1]){const a=new THREE.Group();a.position.set(0.08,0.55,-0.30);a.rotation.z=-l*0.52;a.add(M(new THREE.CylinderGeometry(0.0095,0.0120,0.46,14),fis('#cfd6de',{metalness:0.7,roughness:0.3}),[0,0.23,0]));a.add(M(new THREE.SphereGeometry(0.036,24,18),am,[0,0.475,0]));g.add(a);}g.add(M(new THREE.SphereGeometry(0.075,28,18,0,TAU,0,Math.PI/2),fis('#30435c'),[0.08,0.545,-0.30]));
   for(const [x,z] of [[-0.48,-0.12],[0.68,-0.12],[-0.48,-0.50],[0.68,-0.50]])g.add(M(new THREE.CylinderGeometry(0.040,0.024,0.24,20),fis('#c78a55',{roughness:0.6}),[x,-0.655,z],[(z>-0.3?-1:1)*0.12,0,(x>0?1:-1)*0.16]));return g;}
 
-/* gradas de 4 filas con las 20 personas. Las filas suben hacia atrás; miran hacia +z */
-const FILAS=[[0,0,'#58b8f0'],[0.40,-0.62,'#ffc93c'],[0.80,-1.24,'#ff8f7d'],[1.20,-1.86,'#6ccf8e']];
-export function crearPublico(){const g=new THREE.Group();FILAS.forEach(([y,z,c],i)=>{const b=bloque(3.3,0.40,0.62,0.035,fis(c,{roughness:0.55,clearcoat:0.3}));b.position.set(0,y-0.40,z);b.scale.y=1;g.add(b);if(i){const d=bloque(3.3,y,0.60,0.03,fis(c,{roughness:0.6}));d.position.set(0,-0.40,z);g.add(d);}});
-  /* quién se sienta dónde: 5 por fila, las filas de atrás quedan entre las cabezas de adelante */
-  const orden=[4,8,1,12,16, 2,10,6,14,0, 18,3,9,13,7, 5,11,15,17,19],P=orden.map((k,i)=>{const fi=Math.floor(i/5),co=i%5,m=crearMini(GENTE[k]),x=(co-2)*0.56+(fi%2?0.17:-0.10)+0.03*(azar(i*7)-0.5);m.root.position.set(0,0,0);g.add(m.root);return {m,x,y:FILAS[fi][0],z:FILAS[fi][1]+0.02,yaw:-x*0.10+0.10*(azar(i*3)-0.5),i,fi,co};});
+/* gradas de 5 filas con las 20 personas (4 por fila, para que quepan en vertical). Las filas suben hacia atrás; miran hacia +z */
+const FILAS=[[0,0,'#58b8f0'],[0.38,-0.56,'#ffc93c'],[0.76,-1.12,'#ff8f7d'],[1.14,-1.68,'#6ccf8e'],[1.52,-2.24,'#b79bf0']];
+export function crearPublico(){const g=new THREE.Group();FILAS.forEach(([y,z,c],i)=>{const b=bloque(2.62,0.38,0.56,0.035,fis(c,{roughness:0.55,clearcoat:0.3}));b.position.set(0,y-0.38,z);b.scale.y=1;g.add(b);if(i){const d=bloque(2.62,y,0.54,0.03,fis(c,{roughness:0.6}));d.position.set(0,-0.38,z);g.add(d);}});
+  /* quién se sienta dónde: 4 por fila, las filas de atrás quedan entre las cabezas de adelante */
+  const orden=[4,8,1,12, 16,2,10,6, 14,0,18,3, 9,13,7,5, 11,15,17,19],P=orden.map((k,i)=>{const fi=Math.floor(i/4),co=i%4,m=crearMini(GENTE[k]),x=(co-1.5)*0.545+(fi%2?0.135:-0.135)+0.03*(azar(i*7)-0.5);m.root.position.set(0,0,0);g.add(m.root);return {m,x,y:FILAS[fi][0],z:FILAS[fi][1]+0.02,yaw:-x*0.10+0.10*(azar(i*3)-0.5),i,fi,co};});
   /* bostezan 11 de 20, salteados y en desorden */
   const quienes=[7,2,13,16,5,9,18,0,11,14,3];
   /* t0: cuándo empieza el primero; paso: cada cuánto se contagia otro; dura: cuánto dura cada bostezo */
