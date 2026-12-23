@@ -67,8 +67,8 @@ const rot=crearRotulos(x,{palabras:PAL,bostezos:CUENTA,dur:DUR,cortes:[C.b,C.c,C
   perdidos:[{t:5.95,img:ros.chepe},{t:30.75,img:ros.canelo},{t:50.75,img:ros.lupe}],
   niveles:[[C.e+0.08,C.f-0.02,'NIVEL 1','MIRAR','#2f8fe0'],[C.o+0.08,29.65,'NIVEL 2','PERROS','#f08a24'],[C.q+0.08,C.r-0.02,'NIVEL 3','BEBÉS','#f0608f'],[C.t+0.08,C.u-0.05,'JEFE FINAL','TU FAMILIA','#8a4fe0']],
   iris:[[C.e,'#2f8fe0',[330,760],[540,900]],[C.o,'#f08a24',[540,860],[540,960]],[C.q,'#f0608f',[540,960],[540,960]],[C.t,'#8a4fe0',[540,900],[540,900]],[C.v,'#ffc93c',[540,960],[540,900]]],
-  pastillas:[{a:12.90,b:C.g-0.02,txt:'55 de cada 100',sub:'bostezaron en 5 minutos',color:'#e0533a',tam:88,y:404},{a:19.20,b:C.k-0.02,txt:'unos 6 segundos',color:'#2f8fe0',tam:84},
-    {a:21.05,b:C.m-0.02,txt:'¿falta oxígeno?',color:'#1c86b8',tam:84,tacha:22.14},{a:33.10,b:C.q-0.02,txt:'21 de 29',sub:'perros se contagiaron',color:'#f08a24',tam:104,y:412}],
+  pastillas:[{a:12.90,b:C.g-0.02,txt:'55 de cada 100',sub:'bostezaron en 5 minutos',color:'#e0533a',tam:88,y:486},{a:19.20,b:C.k-0.02,txt:'unos 6 segundos',color:'#2f8fe0',tam:84},
+    {a:21.05,b:C.m-0.02,txt:'¿falta oxígeno?',color:'#1c86b8',tam:84,tacha:22.14},{a:33.10,b:C.q-0.02,txt:'21 de 29',sub:'perros se contagiaron',color:'#f08a24',tam:104,y:492}],
   sellos:[{a:9.54,b:C.e-0.02,txt:'¡PERDIÓ!',X:560,Y:1180,rot:-0.14,tam:138},{a:51.05,b:C.w-0.02,txt:'¡PERDIÓ!',X:540,Y:1230,rot:0.12,tam:138}]});
 
 /* ---------- dibujar un instante ---------- */

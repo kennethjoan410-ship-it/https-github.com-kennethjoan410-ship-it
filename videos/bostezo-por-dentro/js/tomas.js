@@ -50,7 +50,7 @@ export function crearTomas(K,{cortes:C}){const {s,cam,r,sala,chepe,lupe,canelo,m
   /* 5. nivel 1: la tele */
   [C.e,t=>{pintaTele(t);const m=enMundo('tele'),k=ss(C.e,C.f+0.3,t);m.mueve(t);camara(mix3([0,1.16,4.85],[0.03,1.12,4.10],k),mix3([0.08,0.88,-0.4],[0.06,0.93,-0.4],k),32,t,{sem:5,mano:0.7});enfoca(dist(V3(0,0.98,-0.55)),10);}],
   /* 6. el público */
-  [C.f,t=>{const m=enMundo('publico'),k=ss(C.f,C.g+0.2,t);m.publico.aplicar(t,{t0:12.05,paso:0.115,dura:2.5});camara(mix3([0.05,1.98,7.1],[-0.10,1.96,6.6],k),mix3([-0.03,1.25,-0.9],[-0.05,1.22,-0.9],k),34,t,{sem:6,mano:0.8});enfoca(dist(V3(0,0.9,-0.7)),9);}],
+  [C.f,t=>{const m=enMundo('publico'),k=ss(C.f,C.g+0.2,t);m.publico.aplicar(t,{t0:12.05,paso:0.115,dura:2.5});camara(mix3([0.05,2.08,7.45],[-0.10,2.06,6.95],k),mix3([-0.03,1.42,-0.9],[-0.05,1.39,-0.9],k),34,t,{sem:6,mano:0.8});enfoca(dist(V3(0,0.9,-0.7)),9);}],
   /* 7. "¡Vamos a verlo por dentro!" */
   [C.g,t=>{enSala();const k=ss(C.g,C.h,t);camara(mix3([0.06,0.93,2.72],[0.02,0.89,2.42],k),mix3([0.0,0.760,0.4],[0,0.745,0.4],k),34,t,{sem:7});vive(chepe,A.chepeD,t,{mira:cam.position});lupe.root.visible=false;vivePerro(A.canelo,t,{donde:[-0.40,0.10],yaw:0.45,mira:cabDe(chepe)});
       const u=t-15.02,e=u<0?0:1-Math.exp(-u*7.5)*Math.cos(u*15);ventana(Math.max(e,0),ss(15.44,15.78,t)+0.10*Math.exp(-Math.max(t-15.74,0)*6)*Math.sin(Math.max(t-15.74,0)*18),0.15+0.1*Math.sin(t*3),null,t,{izq:FELIZ,der:FELIZ});enfoca(dist(cabDe(chepe))-0.13,20);}],
@@ -72,7 +72,7 @@ export function crearTomas(K,{cortes:C}){const {s,cam,r,sala,chepe,lupe,canelo,m
   /* 15. nivel 2: Canelo */
   [C.o,t=>{enSala();const k=ss(C.o,29.3,t),k2=ss(29.45,30.30,t),k3=ss(30.2,C.p,t);camara(mix3(mix3(mix3([-0.46,0.98,1.12],[-0.41,0.92,0.98],k),[-0.42,0.58,1.46],k2),[-0.40,0.57,1.38],k3),mix3(mix3([-0.334,0.415,0.16],[-0.338,0.412,0.16],k),[-0.322,0.560,0.16],k2),lerp(36,38,k2),t,{sem:15});vive(chepe,A.chepeB,t,{mira:cabDe(canelo),wm:0.8});lupe.root.visible=false;vivePerro(A.canelo,t,{feliz:t<29.7?1:0.35,pelo:1,mira:t<28.5||t>29.05?cam.position:null});enfoca(dist(cabDe(canelo))-0.09,11);}],
   /* 16. veintiuno de veintinueve */
-  [C.p,t=>{const m=enMundo('perros'),k=ss(C.p,C.q,t);m.mueve(t,{t0:31.45,paso:0.078,dura:2.3});camara(mix3([0.15,2.08,6.8],[-0.05,1.97,6.15],k),mix3([0,0.97,0],[0,0.92,0],k),33,t,{sem:16,mano:0.8});enfoca(dist(V3(0,0.75,0.2)),9);}],
+  [C.p,t=>{const m=enMundo('perros'),k=ss(C.p,C.q,t);m.mueve(t,{t0:31.45,paso:0.078,dura:2.3});camara(mix3([0.15,2.18,7.2],[-0.05,2.08,6.6],k),mix3([0,1.10,0],[0,1.06,0],k),33,t,{sem:16,mano:0.8});enfoca(dist(V3(0,0.75,0.2)),9);}],
   /* 17. nivel 3: mamá y el bebé */
   [C.q,t=>{const m=enMundo('mama'),k=ss(C.q,C.r,t),u=t-35.68,e=u<0?0:1-Math.exp(-u*8)*Math.cos(u*15);m.mueve(t,{abre:Math.max(e,0)});camara(mix3([0.06,0.66,2.92],[0.02,0.60,2.62],k),mix3([0,0.480,0],[0,0.465,0],k),33,t,{sem:17,mano:0.8});K.luego=m.antes;enfoca(dist(V3(0,0.45,0.18)),14);}],
   /* 18. bostezan desde la panza */
