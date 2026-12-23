@@ -5,6 +5,7 @@ Los programas con los que se hizo el episodio 3. Sirven de punto de partida para
 | Archivo | Para qué sirve |
 |---|---|
 | `exportar.js` | Convierte la página de un episodio en MP4, cuadro por cuadro. Sirve para cualquier episodio. |
+| `fotos.mjs` | Saca fotos de una página en los segundos que se pidan y las junta en una hoja. Sirve para revisar antes de hacer el video. |
 | `pagina_voz.py` | Pone en la página los tiempos de la voz: subtítulos palabra por palabra y movimiento de la boca. |
 | `ep3_tiempos.py` | En qué segundo pasa cada cosa en pantalla (pasos, golpes, truenos). Lo usan la música y la mezcla. |
 | `ep3_musica.py` | La música original, con la melodía de la serie. En el episodio 3 va en menor, para que suene gótica. |
@@ -23,7 +24,7 @@ python3 personajes/estudio/pagina_voz.py trabajo videos/<episodio>/index.html
 node personajes/estudio/exportar.js videos/<episodio> 55 episodio.mp4
 ```
 
-- El exportador deja el MP4 comprimido (unos 57 MB por 55 segundos). Tarda unos 25 minutos con 3 navegadores.
+- El exportador deja el MP4 comprimido (unos 57 MB por 55 segundos). Tarda unos 25 minutos con 3 navegadores. Con 4 (`… episodio.mp4 4`) usa los cuatro núcleos.
 - La mezcla sale en `trabajo/mix/premaster.wav`. Súbela a −14 LUFS con pico de −1 dB y guárdala como `videos/<episodio>/assets/audio.m4a`.
 - Los efectos de sonido no están aquí porque son de la biblioteca de vidIQ. Se buscan gratis con `vidiq_sound_effect_search` y se guardan en `sfx/` con el nombre que usa la mezcla.
 - Las voces se graban en Tella. Los voiceId están en [`../README.md`](../README.md).

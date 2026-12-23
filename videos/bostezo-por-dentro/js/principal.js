@@ -97,7 +97,9 @@ const TOMAS=[
 function lerp3(a,b,k){return V3().copy(a).lerp(b,k);}
 
 const VER=Q.has('ver')?Q.get('ver').split(',').map(Number):null;/* para revisar desde otro lado: ?ver=x,y,z,ax,ay,az,fov */
-async function renderAt(t){t=cl(t,0,DUR-0.001);const T=TOMAS.find(q=>t>=q[0]&&t<q[1])||TOMAS[TOMAS.length-1];T[2](t);if(VER){cam.position.set(VER[0],VER[1],VER[2]);cam.up.set(0,1,0);cam.lookAt(VER[3],VER[4],VER[5]);cam.fov=VER[6]||30;cam.updateProjectionMatrix();cam.updateMatrixWorld(true);foco=Math.hypot(VER[0]-VER[3],VER[1]-VER[4],VER[2]-VER[5]);ap=6;}
+let foto=null;/* foto de familia: ?retrato=x,y,z,ax,ay,az,fov,foco,apertura */
+if(Q.has('retrato')){const {retrato}=await import('./retrato.js');const v=(Q.get('retrato')||'0,0.80,3.05,0,0.60,0.4,31,2.45,14').split(',').map(Number);foto=retrato({s,cam,lente,chepe,lupe,canelo}).bind(null,v);}
+async function renderAt(t){if(foto){foto();x.setTransform(1,0,0,1,0,0);x.drawImage(gl,0,0,cv.width,cv.height);return;}t=cl(t,0,DUR-0.001);const T=TOMAS.find(q=>t>=q[0]&&t<q[1])||TOMAS[TOMAS.length-1];T[2](t);if(VER){cam.position.set(VER[0],VER[1],VER[2]);cam.up.set(0,1,0);cam.lookAt(VER[3],VER[4],VER[5]);cam.fov=VER[6]||30;cam.updateProjectionMatrix();cam.updateMatrixWorld(true);foco=Math.hypot(VER[0]-VER[3],VER[1]-VER[4],VER[2]-VER[5]);ap=6;}
   lente.G.t.value=t;lente.dibujar(s,cam,{foco,apertura:ap});
   x.setTransform(1,0,0,1,0,0);x.drawImage(gl,0,0,cv.width,cv.height);x.setTransform(ESC,0,0,ESC,0,0);if(!Q.has('nohud')){rot.juego(t);rot.nivel(t);rot.subtitulos(t);}}
 window.renderAt=renderAt;window.DUR=DUR;window.taller={r,lente,s,cam,sala,chepe,lupe,canelo,foco:()=>foco};await renderAt(0.5);window.ready=true;

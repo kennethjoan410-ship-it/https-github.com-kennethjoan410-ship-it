@@ -1,12 +1,14 @@
 # Personajes de la serie «Así funciona por dentro»
 
-Don Chepe y Lupe salen en cada video nuevo, y a veces llega alguien invitado, como Soledad. Si algún día quieres cambiar a uno, se cambia aquí y en `personajes.js`, y listo.
+Don Chepe y Lupe salen en cada video nuevo, y a veces llega alguien más: Soledad (invitada) o Canelo, el perro de Don Chepe. En cada episodio se ven un poco mejor que en el anterior.
 
-![Don Chepe y Lupe](ficha.jpg)
+![Lupe, Don Chepe y Canelo](ficha_ep4.jpg)
+
+Así se veían en los episodios 1 a 3: [ficha.jpg](ficha.jpg)
 
 ## Don Chepe, el mecánico
 
-- **Aspecto:** gorra roja, overol azul sobre camisa crema, bigote, pelo canoso y botas cafés.
+- **Aspecto:** gorra roja con parche de engranaje y llave, overol azul sobre camisa crema, bigotón gris, pelo canoso, un diente de oro y botas cafés.
 - **Color de su nombre en pantalla:** rojo `#e8402f`.
 - **Personalidad:** paciente y sabe de máquinas. Explica con palabras sencillas y con las manos.
 - **Voz (Tella):** «Juan Carlos - Warm and Conversational», voiceId `YExhVa4bZONzeingloMX`.
@@ -16,7 +18,7 @@ Don Chepe y Lupe salen en cada video nuevo, y a veces llega alguien invitado, co
 
 ## Lupe, la curiosa
 
-- **Aspecto:** cola de caballo oscura con liga amarilla, sudadera verde, jeans y tenis blancos con suela coral.
+- **Aspecto:** cola de caballo castaña con liga amarilla, pecas, aretes dorados, sudadera verde con un rayo, jeans y tenis blancos.
 - **Color de su nombre en pantalla:** verde `#33c27a`.
 - **Personalidad:** pregunta lo mismo que se pregunta el público y se asombra con cada pieza.
 - **Voz (Tella):** «Valeria - Casual, Friendly and Chatty», voiceId `JddqVF50ZSIR7SRbJE6u`.
@@ -25,6 +27,13 @@ Don Chepe y Lupe salen en cada video nuevo, y a veces llega alguien invitado, co
   - «¿Y si…?»
   - «¡Ahora sí entiendo!»
   - «¿Qué máquina desarmamos ahora? ¡Comenta!» (cierra el video).
+
+## Canelo, el perro (desde el episodio 4)
+
+- **Aspecto:** perrito color canela con blanco, orejas dobladas, collar rojo y placa de engranaje.
+- **Color de su nombre en pantalla:** canela `#ffb27a`.
+- **Personalidad:** no habla. Ladea la cabeza, mueve la cola y siempre reacciona a lo que pasa.
+- **Sonido:** solo gemiditos y jadeos de perro de verdad.
 
 ## Soledad, la gótica (invitada)
 
@@ -56,15 +65,21 @@ Don Chepe y Lupe salen en cada video nuevo, y a veces llega alguien invitado, co
 1. **¿Qué hay dentro de una hidrolavadora?** (58.6 s): [videos/hidrolavadora-por-dentro](../videos/hidrolavadora-por-dentro/)
 2. **¿Cómo sale luz de la gasolina? La planta eléctrica por dentro** (54 s): [videos/planta-electrica-por-dentro](../videos/planta-electrica-por-dentro/)
 3. **¿Por qué gustan tanto las chicas góticas?** (55 s, con Soledad): [videos/chicas-goticas-por-dentro](../videos/chicas-goticas-por-dentro/)
+4. **El bostezo: ¿terminas este video sin bostezar?** (en proceso, con Canelo): [videos/bostezo-por-dentro](../videos/bostezo-por-dentro/)
 
 ## Cómo cambiar a un personaje
 
-1. En `personajes.js`, dentro de `PERSONAJES`, cambia `nombre`, `rol`, `acento` (el color del nombre) y los colores de piel, ropa y pelo.
+1. **Estilo nuevo (desde el episodio 4):** la cara se cambia en `v2/caras.js` (forma, ojos, boca, dientes y colores), el pelo en `v2/peinado.js` y la ropa en `v2/ropa.js`. **Estilo viejo (episodios 1 a 3):** en `personajes.js`, dentro de `PERSONAJES`.
 2. En Tella, elige otra voz y anota aquí su nombre y su voiceId.
 3. Mantén los dos papeles (el que explica y la que pregunta) para que el formato siga funcionando.
 
 ## Archivos
 
-- `personajes.js`: todos los personajes en 3D (Three.js), con sus poses: señalar, pensar, festejo, asombro y otras. La copia que usa cada video vive en la carpeta `js/` de ese video.
-- `ficha.jpg`: Don Chepe y Lupe juntos.
-- `ficha_goticos.jpg`: Soledad y Don Chepe gótico.
+- `v2/`: los personajes nuevos, esculpidos de cero. Los usan todos los videos desde el episodio 4.
+  - `caras.js`, `cabeza.js`, `ojos.js`, `boca.js`: la cara, con párpados, dientes, lengua y labios que hablan.
+  - `peinado.js`, `pelo.js`: pelo, cejas, bigote y gorra. `manos.js`: manos con dedos. `cuerpo.js`, `ropa.js`: cuerpo y ropa con arrugas.
+  - `personaje.js`: arma a cada uno y lo pone en una pose. `movimiento.js`: actuación con peso, parpadeos, habla y bostezos.
+  - `canelo.js`: el perro, con pelo de verdad. `materiales.js` y `lente.js`: piel, telas, luz y desenfoque de cine.
+- `personajes.js`: los personajes viejos (episodios 1 a 3). La copia que usa cada video vive en la carpeta `js/` de ese video.
+- `ficha_ep4.jpg`: Lupe, Don Chepe y Canelo con el estilo nuevo. `ficha.jpg`: el estilo viejo. `ficha_goticos.jpg`: Soledad y Don Chepe gótico.
+- `estudio/`: los programas para hacer la voz, la música, la mezcla y el video.

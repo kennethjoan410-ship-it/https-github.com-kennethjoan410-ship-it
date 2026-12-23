@@ -75,7 +75,7 @@ export function crearCanelo(){
   const mK=malla(cuerpo,[-0.150,-0.004,-0.175],[0.150,0.420,0.165],0.0056);const junto=(x,y,z)=>Math.min(cuerpo(x,y,z),afuera(x-CEN[0],y-CEN[1],z-CEN[2]));
   const oK={f:cuerpo,ao:junto,alc:0.07,
     color:(o,x,y,z,n)=>{const a=Math.abs(x);o[0]=CA[0];o[1]=CA[1];o[2]=CA[2];mz(o,OS,0.62*ss(0.0,-0.09,z)*ss(0.06,0.16,y)*gauss(x*x,0.07));let c=ss(0.050,0.082,z+0.02*Math.sin(y*60)-0.45*a)*ss(0.05,0.10,y);c=Math.max(c,ss(0.062,0.046,y+0.004*Math.sin(x*300))*ss(0.0,0.03,z)*(a<0.075?1:ss(0.030,0.055,z)));mz(o,CR,cl(c));},
-    largo:(x,y,z)=>{const a=Math.abs(x);let l=0.0160;l=lerp(l,0.0250,ss(0.045,0.080,z-0.3*a)*ss(0.10,0.17,y));l=lerp(l,0.0075,ss(0.075,0.045,y)*ss(0.02,0.05,z));l=lerp(l,0.0038,ss(0.040,0.028,y)*ss(0.05,0.07,z));l*=ss(0.0,0.012,y);l*=1-0.8*ss(0.36,0.40,y);l=lerp(l,0.0040,ss(0.280,0.297,y)*ss(0.340,0.324,y));return l;},
+    largo:(x,y,z)=>{const a=Math.abs(x);let l=0.0160;l=lerp(l,0.0250,ss(0.045,0.080,z-0.3*a)*ss(0.10,0.17,y));l=lerp(l,0.0075,ss(0.075,0.045,y)*ss(0.02,0.05,z));l=lerp(l,0.0038,ss(0.040,0.028,y)*ss(0.05,0.07,z));l*=ss(0.0,0.012,y);l*=1-0.8*ss(0.36,0.40,y);l=lerp(l,0.0040,ss(0.280,0.297,y)*ss(0.340,0.324,y));l=lerp(l,0.0042,ss(0.040,0.024,a)*ss(0.222,0.246,y)*ss(0.02,0.05,z));/* pelo bajito donde cuelga la placa */return l;},
     peina:(x,y,z)=>{const w=[x*2.2,-1,-0.25];const l=Math.hypot(...w);return w.map(v=>v/l);}};const enCab=(x,y,z)=>y<0.30?1:afuera(x-CEN[0],y-CEN[1],z-CEN[2]);const gK=peluda(podar(mK,enCab,0.010),oK),gK2=peluda(podar(malla(cuerpo,[-0.150,-0.006,-0.175],[0.150,0.420,0.165],0.0094),enCab,0.010),oK);
   const pK=pelaje(gK,{key:'cue',deforma:DEK,pars:PARK,uniforms:uK,gruesa:gK2,capas:12,celda:0.0033});root.add(pK);
   /* ojos */
@@ -107,7 +107,7 @@ export function crearCanelo(){
   const co=new THREE.Group();root.add(co);const cu=new THREE.MeshPhysicalMaterial({color:0xc9302a,roughness:0.42,clearcoat:0.35});const tg=new THREE.TorusGeometry(0.0665,0.0066,14,64);tg.scale(1,1,2.1);tg.rotateX(PI/2);const an=new THREE.Mesh(tg,cu);an.castShadow=true;co.add(an);
   const or=new THREE.MeshPhysicalMaterial({color:0xffc443,metalness:1,roughness:0.22});
   const eng=(x,y,z)=>{const r=Math.hypot(x,y),a=Math.atan2(y,x);let d=smax(r-(0.0185+0.0026*cl(1.6*Math.cos(a*8),-1,1)),Math.abs(z)-0.0028,0.0014);d=smax(d,0.0058-r,0.001);return Math.min(d,Math.hypot(Math.hypot(x,y-0.0235)-0.0052,z)-0.0013);};
-  const pl=new THREE.Group();co.add(pl);pl.position.set(0,-0.006,0.0765);const mm=new THREE.Mesh(geoDe(malla(eng,[-0.024,-0.024,-0.005],[0.024,0.032,0.005],0.0009)),or);mm.position.y=-0.0290;mm.castShadow=true;pl.add(mm);
+  const pl=new THREE.Group();co.add(pl);pl.position.set(0,-0.006,0.0790);const mm=new THREE.Mesh(geoDe(malla(eng,[-0.024,-0.024,-0.005],[0.024,0.032,0.005],0.0009)),or);mm.position.y=-0.0290;mm.castShadow=true;pl.add(mm);
   const q=new THREE.Quaternion(),E=new THREE.Euler(),m4=new THREE.Matrix4(),v=V3(),q2=new THREE.Quaternion();
   /* e: {pos:[x,z], yaw, va:[lado,frente] (m), aire -1..1, cab:{incl,giro,lado}, boca 0..1, saca 0..1, riza 0..1, baja 0..1, ojos:{…}, mira:[x,y], orejas:[izq,der] 0..1, atras 0..1, orejaAng:[izq,der], cola: rad, colaSube 0..1, placa: rad} */
   function aplicar(e={}){root.position.set(e.pos?.[0]||0,e.pos?.[2]||0,e.pos?.[1]||0);root.rotation.y=e.yaw||0;const k=e.cab||{},va=e.va||[0,0];uK.uAire.value=e.aire||0;uK.uVa.value.set(va[0],va[1]);
