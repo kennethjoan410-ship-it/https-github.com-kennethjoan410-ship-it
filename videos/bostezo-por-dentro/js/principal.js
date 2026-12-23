@@ -74,7 +74,7 @@ const rot=crearRotulos(x,{palabras:PAL,bostezos:CUENTA,dur:DUR,cortes:[C.b,C.c,C
 /* ---------- dibujar un instante ---------- */
 const VER=Q.has('ver')?Q.get('ver').split(',').map(Number):null;/* para revisar desde otro lado: ?ver=x,y,z,ax,ay,az,fov */
 let foto=null;/* foto de familia: ?retrato=x,y,z,ax,ay,az,fov,foco,apertura */
-if(Q.has('retrato')){const {retrato}=await import('./retrato.js');const v=(Q.get('retrato')||'0,0.80,3.05,0,0.60,0.4,31,2.45,14').split(',').map(Number);toma(0.5);chepe.root.visible=lupe.root.visible=canelo.root.visible=true;foto=retrato({s,cam,lente,chepe,lupe,canelo}).bind(null,v);}
+if(Q.has('retrato')){const {retrato}=await import('./retrato.js');const v=(Q.get('retrato')||'0,0.80,3.05,0,0.60,0.4,31,2.45,14').split(',').map(Number);toma(0.5);chepe.root.visible=lupe.root.visible=canelo.root.visible=true;foto=retrato({s,cam,lente,chepe,lupe,canelo,sala}).bind(null,v);}
 async function renderAt(t){if(foto){foto();x.setTransform(1,0,0,1,0,0);x.drawImage(gl,0,0,cv.width,cv.height);return;}t=cl(t,0,DUR-0.001);sala.mueve(t);toma(t);
   if(VER){cam.position.set(VER[0],VER[1],VER[2]);cam.up.set(0,1,0);cam.lookAt(VER[3],VER[4],VER[5]);cam.fov=VER[6]||30;cam.updateProjectionMatrix();cam.updateMatrixWorld(true);foco=Math.hypot(VER[0]-VER[3],VER[1]-VER[4],VER[2]-VER[5]);ap=6;}
   K.luego?.();lente.G.t.value=t;lente.dibujar(s,cam,{foco,apertura:ap*0.62,ao:0.6,umbral:1.25});

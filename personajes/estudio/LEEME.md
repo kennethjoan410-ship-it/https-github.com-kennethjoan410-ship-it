@@ -1,6 +1,6 @@
 # Estudio de la serie
 
-Los programas con los que se hacen los episodios. Los del episodio 3 sirven de punto de partida para el siguiente.
+Los programas con los que se hacen los episodios. Los del episodio 4 sirven de punto de partida para el siguiente.
 
 | Archivo | Para qué sirve |
 |---|---|
@@ -10,8 +10,10 @@ Los programas con los que se hacen los episodios. Los del episodio 3 sirven de p
 | `ep3_tiempos.py` | En qué segundo pasa cada cosa en pantalla (pasos, golpes, truenos). Lo usan la música y la mezcla. |
 | `ep3_musica.py` | La música original, con la melodía de la serie. En el episodio 3 va en menor, para que suene gótica. |
 | `ep3_mezcla.py` | Junta las voces, la música y los efectos, y revisa que la voz se entienda. |
-| `ep4_musica.py` | Música alegre con ukelele, marimba, silbido y palmas (por ahora, los 11.6 segundos de la prueba). También hace las "voces" de juguete con trompeta y trombón, para que en una prueba nadie mueva la boca en silencio. |
-| `ep4_mezcla.py` | La mezcla de esa prueba: cada efecto suena en el segundo en que pasa en pantalla. |
+| `ep4_tiempos.py` | El reloj del episodio 4: cortes, bostezos, contador, golpes de la música y cada palabra. Escribe `tiempos.json`, que leen la página, la música y la mezcla. |
+| `ep4_musica.py` | La música alegre del episodio 4, con un tema distinto para cada nivel (ukelele, marimba, tuba, acordeón, cajita de música…). Sale en tres pistas. |
+| `ep4_mezcla.py` | Junta voces, música y unos 250 sonidos, cada uno en el segundo en que pasa en pantalla. Al final avisa si alguna palabra queda tapada y deja el audio a −14 LUFS. |
+| `portada.py` | Le pone el título a la foto limpia de la portada. |
 
 ## Orden de trabajo
 
@@ -24,6 +26,17 @@ fluidsynth -ni -q -g 0.5 -r 48000 -o synth.polyphony=768 -o synth.reverb.room-si
 python3 personajes/estudio/ep3_mezcla.py trabajo
 python3 personajes/estudio/pagina_voz.py trabajo videos/<episodio>/index.html
 node personajes/estudio/exportar.js videos/<episodio> 55 episodio.mp4
+```
+
+En el episodio 4 el orden es este (la carpeta de trabajo lleva `voz/L01.wav`…, `music2/` y los sonidos):
+
+```
+python3 -B personajes/estudio/ep4_tiempos.py
+python3 -B personajes/estudio/ep4_musica.py trabajo/music2
+python3 -B personajes/estudio/ep4_mezcla.py trabajo              # toca la música, mezcla todo y deja videos/bostezo-por-dentro/assets/audio.m4a
+node personajes/estudio/exportar.js videos/bostezo-por-dentro 58.9 episodio.mp4 4
+node personajes/estudio/fotos.mjs videos/bostezo-por-dentro portada.png 1 0 1 "nohud&retrato=0.01,0.93,2.62,0.01,0.93,0,33,2.42,6,1,0.150,-0.215,0.030,0.235,0.14,-0.05"
+python3 -B personajes/estudio/portada.py portada.png miniatura.jpg "RETO" "¿AGUANTAS SIN" "BOSTEZAR?" "#ffe14d"
 ```
 
 - El exportador deja el MP4 comprimido (unos 57 MB por 55 segundos). Tarda unos 25 minutos con 3 navegadores. Con 4 (`… episodio.mp4 4`) usa los cuatro núcleos.

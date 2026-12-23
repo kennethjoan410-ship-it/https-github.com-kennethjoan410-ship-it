@@ -12,6 +12,7 @@ Mejorar a los personajes es hacerlos más tiernos y mejor acabados. Se probó un
 
 - Cabeza redondita y grande, ojos negros con brillo, cachetes rosados, boquita dibujada y manos gorditas. Nada de colmillos ni dientes marcados.
 - Escenas de día, con colores alegres, y música alegre.
+- La gente de alrededor también es de juguete: muñequitos cabezones de `v2/gente.js`, `v2/perritos.js` y `v2/carita.js`.
 - Lo de adentro del cuerpo también se dibuja amigable: pulmones, cerebro o corazón con carita, no como en un libro de medicina.
 - Primero se enseña una imagen; el video viene después. En las pruebas, nadie mueve la boca sin sonido.
 
@@ -59,7 +60,11 @@ Mejorar a los personajes es hacerlos más tiernos y mejor acabados. Se probó un
 
 **Don Chepe gótico:** en `personajes.js` también está `chepeGotico`, el mismo Don Chepe con ropa negra y bigote de murciélago, del final del episodio 3.
 
-## Formato de cada video (1 minuto o menos)
+## Dos formatos que ya funcionan (1 minuto o menos)
+
+**Reto (episodio 4):** Lupe reta al público, una barra arriba muestra quién va perdiendo, hay niveles con un dato real en cada uno y al final se manda el video a la familia. Sirve para temas del cuerpo y de la vida diaria.
+
+**Desarmar una máquina (episodios 1 y 2):**
 
 1. **Gancho (0 a 3 s):** Lupe hace la pregunta mientras se ve la máquina funcionando.
 2. **Desarmado:** Don Chepe la desarma y las piezas se separan en el aire con su nombre.
@@ -74,7 +79,7 @@ Mejorar a los personajes es hacerlos más tiernos y mejor acabados. Se probó un
 1. **¿Qué hay dentro de una hidrolavadora?** (58.6 s): [videos/hidrolavadora-por-dentro](../videos/hidrolavadora-por-dentro/)
 2. **¿Cómo sale luz de la gasolina? La planta eléctrica por dentro** (54 s): [videos/planta-electrica-por-dentro](../videos/planta-electrica-por-dentro/)
 3. **¿Por qué gustan tanto las chicas góticas?** (55 s, con Soledad): [videos/chicas-goticas-por-dentro](../videos/chicas-goticas-por-dentro/)
-4. **El bostezo: ¿terminas este video sin bostezar?** (en proceso, con Canelo): [videos/bostezo-por-dentro](../videos/bostezo-por-dentro/)
+4. **El bostezo: ¿terminas este video sin bostezar?** (58.9 s, con Canelo): [videos/bostezo-por-dentro](../videos/bostezo-por-dentro/)
 
 ## Cómo cambiar a un personaje
 
