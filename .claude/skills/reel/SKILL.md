@@ -88,8 +88,8 @@ Estos episodios no usan `motor/`: son una página en 3D (Three.js) que se export
 1. Lee `personajes/README.md`: cómo es cada personaje, su voz, el formato y la lista de episodios.
 2. Escribe el guion: 1 minuto o menos, gancho en los primeros 3 segundos, una idea por escena, datos verificados con su fuente, la advertencia de Don Chepe y el cierre de Lupe pidiendo comentarios.
 3. Graba las voces como en el paso 1.
-4. Parte de la carpeta del último episodio (`videos/chicas-goticas-por-dentro/`): `index.html` tiene los tiempos, las tomas, los rótulos y los subtítulos; `js/` tiene los personajes y los escenarios.
-5. Música original con la melodía de la serie y efectos que suenen justo cuando pasa cada cosa en pantalla. Los programas del episodio 3 están en `personajes/estudio/`.
-6. Exporta el video: `node personajes/estudio/exportar.js <carpeta del video> <segundos> <salida.mp4>`
+4. Parte de la carpeta del último episodio (`videos/bostezo-por-dentro/`): `tiempos.json` tiene cada palabra y cada corte; `js/` tiene las tomas, los escenarios, los rótulos y los subtítulos. Los personajes con el estilo nuevo están en `personajes/v2/`.
+5. Música original con la melodía de la serie y efectos que suenen justo cuando pasa cada cosa en pantalla. Los programas del episodio 4 están en `personajes/estudio/` y el orden para usarlos, en su `LEEME.md`.
+6. Exporta el video: `node personajes/estudio/exportar.js <carpeta del video> <segundos> <salida.mp4> 4`. Antes, revisa fotos sueltas con `personajes/estudio/fotos.mjs`.
 7. Mira el video en movimiento, con sonido, antes de entregarlo.
 8. Entrega en `videos/<slug>/`: la página, el MP4, `miniatura.jpg` y `publicar_youtube.txt`. Agrega el episodio a la lista de `personajes/README.md`, y haz commit y push a la rama de trabajo.
