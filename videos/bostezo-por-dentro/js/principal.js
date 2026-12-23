@@ -47,10 +47,10 @@ const A={
     {base:B({pos:[0.13,0.52,0],yaw:-0.05})}),
   chepeA:new Actuacion([[-3,{manoI:RODILLA(),manoD:RODILLA(),cab:{incl:0.10,lado:0.10},cara:{sonrisa:0.15,cejas:-0.1,ojos:{sueno:0.62}}}],[1.0,{cab:{incl:0.22,lado:0.14},cara:{ojos:{sueno:0.80}}}],[1.9,{cab:{incl:0.0,lado:0.02},cara:{ojos:{sueno:0.30,abre:0.3},cejas:0.4}}]],{base:B({...SENTADO,yaw:0.16})}),
   chepeB:new Actuacion([
-    [-3,{manoI:RODILLA(),manoD:RODILLA(),cab:{incl:0.02,giro:0.05},cara:{sonrisa:0.6,cejas:0.35},pecho:{giro:0.05}}],
-    [3.36,{manoD:{p:[0.42,-0.18,0.66],codo:[0.8,-0.7,-0.3],d:[0.25,0.75,0.6],n:[0.0,-0.4,1],dedos:MANOS.suave},cab:{lado:0.10,incl:-0.04,giro:-0.05},cara:{cejas:0.7,sonrisa:0.8},pecho:{incl:0.05,giro:-0.06}}],
+    [-3,{manoI:RODILLA(),manoD:RODILLA(),cab:{incl:0.02,giro:0.05},cara:{sonrisa:0.95,cejas:0.20,enojo:0.42,cejaL:0.55,cachetes:0.45,ojos:{sonrie:0.25}},pecho:{giro:0.05}}],
+    [3.36,{manoD:{p:[0.42,-0.18,0.66],codo:[0.8,-0.7,-0.3],d:[0.25,0.75,0.6],n:[0.0,-0.4,1],dedos:MANOS.suave},cab:{lado:0.10,incl:-0.04,giro:-0.05},cara:{cejas:0.35,sonrisa:1.0,cejaL:0.75},pecho:{incl:0.05,giro:-0.06}}],
     [3.66,{manoD:{p:[0.56,-0.34,0.70],d:[0.45,-0.35,0.9],n:[0.1,-0.9,-0.2]},cab:{lado:-0.06,incl:0.05}}],
-    [4.02,{manoD:{p:[0.44,-0.16,0.62],d:[0.2,0.6,0.7],n:[0,-0.3,1]},cab:{lado:0.02,incl:-0.02},cara:{cejas:0.3,sonrisa:0.3}}],
+    [4.02,{manoD:{p:[0.44,-0.16,0.62],d:[0.2,0.6,0.7],n:[0,-0.3,1]},cab:{lado:0.02,incl:-0.02},cara:{cejas:0.3,sonrisa:0.45,enojo:0.1,cejaL:0.2,cachetes:0.1,ojos:{sonrie:0}}}],
     [4.42,{manoI:{...ESTIRA[0],p:[0.50,-0.10,0.30],dedos:MANOS.relajada},manoD:{...ESTIRA[1],p:[0.56,0.02,0.34],dedos:MANOS.relajada},pecho:{giro:0.02,incl:-0.02},cad:{incl:-0.14}},{w:0.62}],
     [4.92,{manoI:ESTIRA[0],manoD:ESTIRA[1],cab:{lado:-0.07,giro:0.05}},{w:0.60}],
     [5.55,{manoI:{p:[0.60,0.76,-0.08]},manoD:{p:[0.68,0.66,-0.08]},cab:{lado:0.05,giro:-0.03},pecho:{lado:0.04}},{w:0.8}],

@@ -45,7 +45,7 @@ export function crearBoca(C,D){// C: cabeza ya creada, D: ficha
   const fa=(x,y,z)=>{const a=Math.abs(x);let d=capsula(a,y,z,0.0,0.014,0,0.034,0.000,0.000,0.006,0.008);d=smin(d,capsula(a,y,z,0.034,0.000,0.000,0.047,-0.055,-0.004,0.008,0.012),0.012);d=smin(d,capsula(a,y,z,0.047,-0.055,-0.004,0.046,-0.150,0.004,0.012,0.016),0.014);return d;};
   const arcos=new THREE.Mesh(geoDe(malla(fa,[-0.066,-0.170,-0.022],[0.066,0.026,0.024],0.0038)),mC);arcos.position.set(0,yc-0.002,zc-0.006);ar.add(arcos);
   /* luz chiquita de adentro: sin ella un bostezo se ve como un hoyo negro */
-  function aplicar(e){const j=C.quijada(e),bo=e.boca||0;arcos.visible=!!e.arcos&&bo>0.30;{const k=D.arco||1;arcos.scale.set(lerp(1,0.86,1-k),lerp(0.22,0.86,ss(0.3,1,bo))*k,1);}cam.position.y=yc+0.012*(1-ss(0.25,0.75,bo));ab.position.set(0,H[0]-j.baja,H[1]-j.atras);ab.rotation.x=j.a;lengua(e);cam.rotation.z=e.campanilla||0;cam.rotation.x=e.campanilla2||0;const ver=(e.boca||0)>0.02||(e.sup||0)>0.1||(e.inf||0)>0.1||(e.sonrisa||0)>0.45;g.visible=ver;}
+  function aplicar(e){const j=C.quijada(e),bo=e.boca||0;{const hondo=!!(e.arcos||g.userData.arcos);/* de lejos la campanilla parece algo colgando del bigote: solo sale cuando la cámara se acerca (cara.arcos=1) */cam.visible=hondo;arcos.visible=hondo&&bo>0.30;}{const k=D.arco||1;arcos.scale.set(lerp(1,0.86,1-k),lerp(0.22,0.86,ss(0.3,1,bo))*k,1);}cam.position.y=yc+0.012*(1-ss(0.25,0.75,bo));ab.position.set(0,H[0]-j.baja,H[1]-j.atras);ab.rotation.x=j.a;lengua(e);cam.rotation.z=e.campanilla||0;cam.rotation.x=e.campanilla2||0;const ver=(e.boca||0)>0.02||(e.sup||0)>0.1||(e.inf||0)>0.1||(e.sonrisa||0)>0.45;g.visible=ver;}
   const matriz=(cab)=>{ref.uCab.value.copy(cab.matrixWorld).invert();};
   return {g,ar,ab,cam,len,aplicar,matriz};
 }
