@@ -1,0 +1,31 @@
+{
+ "titulo": "¿Quién se robó la miel? (Canadá, 2012)",
+ "quien": {"I": "Inspector Niebla", "M": "Memo", "A": "el dueño de la miel", "C": "el contador", "N": "la cocinera", "V": "la vecina"},
+ "velocidad": {"I": 1.22, "M": 1.12, "A": 1.12, "C": 1.1, "N": 1.1, "V": 1.12},
+ "volumen": {"I": -17, "M": -17.5, "A": -17, "C": -17.5, "N": -17.5, "V": -17.5},
+ "entrada": 0.1,
+ "cola": 0.4,
+ "lineas": [
+  {"id": "miel", "q": "A", "toma": [["G", 147.08, 149.62]], "texto": "¡Mi *MIEL! ¡Se robaron mi *MIEL!"},
+  {"id": "caso", "q": "I", "toma": [["F", 200.12, 200.8], ["F", 201.06, 202.22], ["F", 202.74, 204.26], ["F", 204.48, 207.76]], "texto": "*Canadá, 2012. De la reserva de *miel… desaparecen dieciocho *MILLONES de dólares."},
+  {"id": "yo", "q": "M", "toma": [["B", 0.32, 2.24]], "texto": "¿Y por qué me ven a *MÍ?"},
+  {"id": "fue", "q": "I", "toma": [["C", 104.1, 105.7]], "texto": "¿Fue *MEMO?"},
+  {"id": "pista1", "q": "I", "toma": [["F", 208.74, 209.48], ["F", 209.86, 211.88], ["F", 212.16, 213.42], ["F", 213.8, 214.9]], "texto": "Pista *uno: un contador se sube a un *barril… y casi se *CAE. ¡Estaba *VACÍO!"},
+  {"id": "uy", "q": "C", "toma": [["G", 167.08, 168.02], ["G", 168.24, 168.96]], "texto": "¡Uy, uy, *UUUY!"},
+  {"id": "pista2", "q": "I", "toma": [["F", 215.88, 216.66], ["F", 216.98, 219.1], ["F", 219.3, 220.22]], "texto": "Pista *dos: otros barriles estaban llenos… de *AGUA."},
+  {"id": "guacala", "q": "N", "toma": [["G", 244.12, 245.02], ["G", 245.26, 246.1], ["G", 246.3, 247.2]], "texto": "¡*GUÁCALA! ¡Esta miel… es *AGUA!"},
+  {"id": "pista3", "q": "I", "toma": [["F", 221.06, 221.92], ["F", 222.46, 223.58], ["F", 224.04, 225.2]], "texto": "Pista *tres: ni una *cámara… ni una *alarma."},
+  {"id": "camiones", "q": "V", "toma": [["G", 202.12, 203.54], ["G", 203.74, 205.14]], "texto": "¡Yo vi *CAMIONES… a *MEDIANOCHE!"},
+  {"id": "sospechas", "q": "I", "toma": [["C", 106.47, 108.64]], "texto": "¿Y *tú… de quién *sospechas?"},
+  {"id": "banda", "q": "I", "toma": [["F", 245.08, 248.1], ["F", 248.4, 250.16]], "texto": "La policía habló con casi *trescientas personas… y encontró a la *BANDA."},
+  {"id": "jefe", "q": "I", "toma": [["F", 251.3, 253.5], ["F", 253.82, 256.04]], "texto": "Al jefe le dieron *OCHO *años… y una multa de *NUEVE *millones."},
+  {"id": "cerrado", "q": "I", "toma": [["C", 109.61, 110.91]], "texto": "¡Caso *cerrado!"},
+  {"id": "ven", "q": "M", "toma": [["B", 26.74, 27.28], ["B", 27.63, 28.81]], "texto": "¿Ven? ¡*YO no fui!"},
+  {"id": "pegajoso", "q": "I", "toma": [["F", 257.2, 257.8], ["F", 258.12, 260.08]], "texto": "Memo… ¿por qué estás tan *PEGAJOSO?"},
+  {"id": "gel", "q": "M", "toma": [["G", 228.44, 229.2], ["G", 229.46, 230.58]], "texto": "¡Es… *GEL para el *PELO!"},
+  {"id": "eh", "q": "M", "toma": [["B", 9.62, 12.07]], "texto": "Eh… ¡*SUSCRÍBANSE!"},
+  {"id": "final", "q": "I", "toma": [["C", 116.75, 117.77], ["C", 118.14, 120.22]], "texto": "*Suscríbete… o quedas como *SOSPECHOSO."}
+ ],
+ "otras_tomas": {"miel": [["G", 150.38, 151.92], ["G", 152.12, 154.26]], "uy": [["G", 169.78, 170.4], ["G", 170.74, 171.48]], "guacala": [["G", 248.44, 250.86]], "guacala (¡Esta miel sabe a agua!)": [["G", 182.06, 184.86]], "camiones (susurro)": [["G", 206.26, 207.52], ["G", 207.88, 209.1]], "gel": [["G", 236.8, 238.04], ["G", 238.34, 239.0]]},
+ "reacciones": []
+}

@@ -37,12 +37,23 @@ el Inspector, Memo y las bromas son inventados, y eso se dice en la descripción
 | Peruggia | `85ilFs2t5qHaaSGUtLFW` | 0.35 |
 | la tendera | `tbfu7H6JPPlpF9clW89V` | 0.35 |
 | el abuelito | `N2HSRirbsHTZ8DE2WqjB` | 0.35 |
+| el vigilante (caso 4) | `HMCmDsbKeaSZp5LMOYKR` | 0.35 |
+| el dueño del perrito (caso 4) | `2AwUE4CaPbZK4AHHRugG` | 0.35 |
+| la paleontóloga (caso 5) | `U9tZtg3uJtVgXPkvosWR` | 0.35 |
+| el dinosaurio (caso 5) | `HNSF1CTQmub252yhXROX` | 0.35 |
+| la jueza (caso 5) | `CAUZuxZlJAKTgeXNvW7T` | 0.35 |
+| el subastador (caso 5) | `Az8xj7Z0gQ5npNFesTsW` | 0.35 |
+| el bebé dinosaurio (caso 5) | `cXc71f0YJUpgE7PMi4jF` | 0.35 |
+| el dueño de la miel (caso 6) | `orF2qy9215xjwqqxqsWW` | 0.35 |
+| el contador (caso 6) | `77K94gl6ZCRVTHG8Gi1w` | 0.35 |
+| la cocinera (caso 6) | `WtRYgQbAJ4i0AckgdVbq` | 0.45 |
+| la vecina (caso 6) | `9IHug8Bl51zNAM8JEBJI` | 0.35 |
 
-Las grabaciones completas están en `voces/` (A a E) y ya sirven para los tres casos. Cada frase de `caso*/guion.json` dice de qué
+Las grabaciones completas están en `voces/`: A a E para los casos 1, 2 y 3, y F y G para los casos 4, 5 y 6. Los seis casos ya tienen todas sus
+voces, así que hacer su video no gasta nada. Cada frase de `caso*/guion.json` dice de qué
 grabación y de qué segundo a qué segundo sale. Frases que se repiten en todos los casos (el «kit»): «¿Fue Memo?», «¿Y tú… de quién
 sospechas?», «¡Caso cerrado!», «Suscríbete… o quedas como sospechoso», «¿Y por qué me ven a mí?», «¿Ven? ¡Yo no fui!»,
-«Eh… ¡suscríbanse!» y la tos del Inspector (C, 111.47 a 112.60).
-Ojo: en «Vincenzo Peruggia» (caso 2) la voz casi dice «Perulla»; si se vuelve a grabar, pedir «Perúyia».
+«Eh… ¡suscríbanse!» y la tos del Inspector (C, 111.47 a 112.60). Para un caso sin resolver: «Caso… ¡abierto!» (F, 60.62 a 62.24).
 
 ## Hacer un caso
 
@@ -91,3 +102,24 @@ de `4_video.mjs`, y su `2_musica.py` y `3_mezcla.py`.
 - El Servicio Secreto lo buscó diez años (expediente 880). En enero de 1948 unos niños encontraron billetes y placas en un terreno baldío y jugaban póker con ellos.
 - Tenía más de 70 años. Le dieron un año y un día, y una multa de un dólar. Ganó más con la película de 1950 sobre su caso que con sus billetes.
 - Fuentes: [Snopes](https://www.snopes.com/fact-check/mister-880/) · [Wikipedia](https://en.wikipedia.org/wiki/Emerich_Juettner)
+
+### Caso 4. La Copa del Mundo (Londres, 20 de marzo de 1966)
+- Un domingo, en una exposición de estampillas, se llevaron la copa a unos meses del Mundial. Al lado había estampillas que valían tres millones de libras y no tocaron ninguna.
+- «La seguridad no falló, solo se robaron la copa» lo dijo de verdad alguien que trabajaba en la exposición.
+- Llegó una carta que pedía 15,000 libras. Atraparon a quien fue a cobrar: dijo que solo era el intermediario y no tenía la copa.
+- Siete días después la encontró Pickles, un perrito blanco con negro, envuelta en papel periódico. A su dueño lo trataron como primer sospechoso y quedó libre de culpa.
+- Pickles ganó una medalla, comida gratis por un año y una invitación al banquete de los campeones. Nunca se supo quién se la llevó. En diciembre de 1983 se la robaron otra vez, en Río de Janeiro, y ya no apareció.
+- Las fuentes no coinciden en el lugar exacto donde estaba el paquete (junto a un carro o bajo un arbusto): no decirlo. Sin nombres ni logotipos de organizaciones.
+- Fuentes: [FIFA](https://inside.fifa.com/news/pickles-and-the-stolen-world-cup-2771152) · [Sky HISTORY](https://www.history.co.uk/articles/pickles-the-dog-world-cup) · [The Irish Times](https://www.irishtimes.com/sport/soccer/international/world-cup-moments-who-s-a-good-boy-pickles-the-dog-saves-the-day-1.3479033) · [Wikipedia, 1966](https://en.wikipedia.org/wiki/1966_theft_of_the_Jules_Rimet_Trophy) · [Wikipedia, 1983](https://en.wikipedia.org/wiki/1983_theft_of_the_Jules_Rimet_Trophy)
+
+### Caso 5. El dinosaurio (Mongolia y Nueva York, 2012)
+- Esqueleto de Tyrannosaurus (Tarbosaurus) bataar de unos 70 millones de años: 2.4 metros de alto y 7.3 de largo. Se vendió en Nueva York el 20 de mayo de 2012 por 1,052,500 dólares, aunque un juez de Texas había ordenado pararlo.
+- Los papeles de entrada decían Gran Bretaña, 15,000 dólares, huesos rotos y una lagartija fósil. Los científicos avisaron que ese dinosaurio solo se ha encontrado en Mongolia.
+- El juicio se llamó de verdad «Estados Unidos contra un esqueleto de Tyrannosaurus bataar». El vendedor se declaró culpable el 27 de diciembre de 2012 (no decir su nombre) y el dinosaurio regresó a Mongolia el 6 de mayo de 2013.
+- Fuentes: [ICE](https://www.dvidshub.net/news/printable/106423) · [Fiscalía de Nueva York](https://www.justice.gov/archive/usao/nys/pressreleases/May13/MongoliaBataarRepatriationPR.php) · [CBS News](https://www.cbsnews.com/news/smuggled-dinosaur-fossil-to-be-returned-to-mongolia-more-than-a-decade-after-looting) · [NBC News](https://www.nbcnews.com/news/all/its-official-mongolia-has-disputed-dinosaur-skeleton-back-flna6c9802882) · [Wikipedia](https://en.wikipedia.org/wiki/United_States_v._One_Tyrannosaurus_Bataar_Skeleton)
+
+### Caso 6. La miel de Canadá (Quebec, 2011 y 2012)
+- De la reserva de miel de maple desaparecieron 9,571 barriles: más de 18 millones de dólares canadienses.
+- En julio de 2012 un contador se subió a los barriles y casi se cae porque uno estaba vacío; otros los habían llenado con agua. No había cámaras ni alarmas. Una vecina vio camiones a toda hora, hasta un sábado a medianoche.
+- La policía habló con unas 300 personas. Al jefe de la banda le dieron ocho años, y la Corte Suprema confirmó en marzo de 2022 una multa de unos 9.1 millones (no decir su nombre).
+- Fuentes: [Corte Suprema de Canadá](https://www.scc-csc.ca/judgments-jugements/cb/2022/39162/) · [CBC](https://www.cbc.ca/amp/1.6403757) · [Global News, línea de tiempo](https://globalnews.ca/news/1590072/timeline-the-sweetest-heist) · [Global News, reportaje](https://globalnews.ca/news/1589998/how-did-18-million-dollars-worth-of-maple-syrup-go-missing-from-a-warehouse-in-quebec) · [Mental Floss](https://www.mentalfloss.com/food/worlds-greatest-maple-syrup-heist)

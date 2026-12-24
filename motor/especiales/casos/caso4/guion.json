@@ -1,0 +1,33 @@
+{
+ "titulo": "¿Quién se robó la Copa del Mundo? (Londres, 1966)",
+ "quien": {"I": "Inspector Niebla", "M": "Memo", "A": "el vigilante", "D": "el dueño del perrito"},
+ "velocidad": {"I": 1.22, "M": 1.12, "A": 1.12, "D": 1.12},
+ "volumen": {"I": -17, "M": -17.5, "A": -17, "D": -17.5},
+ "entrada": 0.1,
+ "cola": 0.4,
+ "lineas": [
+  {"id": "robaron", "q": "A", "toma": [["G", 4.34, 6.4]], "texto": "¡Se robaron la *COPA del *MUNDO!"},
+  {"id": "caso", "q": "I", "toma": [["F", 0.32, 3.56], ["F", 4.26, 6.06], ["F", 6.52, 8.42]], "texto": "*Londres, 1966. Falta poco para el *Mundial… y la copa *DESAPARECE."},
+  {"id": "yo", "q": "M", "toma": [["B", 0.32, 2.24]], "texto": "¿Y por qué me ven a *MÍ?"},
+  {"id": "fue", "q": "I", "toma": [["C", 64.15, 65.87]], "texto": "¿Fue… *MEMO?"},
+  {"id": "pista1", "q": "I", "toma": [["F", 9.56, 10.26], ["F", 10.76, 13.88], ["F", 14.26, 15.74]], "texto": "Pista *uno: al lado había estampillas que valían tres *MILLONES… y no tocó *ni *una."},
+  {"id": "falla", "q": "A", "toma": [["G", 7.88, 9.44], ["G", 9.76, 11.34]], "texto": "¡La seguridad *NO falló! ¡Solo se *robaron la copa!"},
+  {"id": "pista2", "q": "I", "toma": [["F", 16.74, 17.54], ["F", 17.98, 19.1], ["F", 19.52, 21.36], ["F", 21.6, 22.52]], "texto": "Pista *dos: llega una *carta. Piden quince *MIL libras… por *devolverla."},
+  {"id": "cae", "q": "I", "toma": [["F", 23.56, 25.14], ["F", 25.4, 26.76]], "texto": "Atrapan al de la *carta… pero él *NO la tiene."},
+  {"id": "sospechas", "q": "I", "toma": [["C", 66.62, 67.23], ["C", 67.54, 68.91]], "texto": "¿Y *tú… de quién *sospechas?"},
+  {"id": "perrito", "q": "I", "toma": [["F", 45.1, 46.7], ["F", 47.16, 48.9], ["F", 49.3, 50.8]], "texto": "Siete días *después… un *perrito sale a pasear… y huele un *PAQUETE."},
+  {"id": "encontre", "q": "D", "toma": [["G", 34.06, 35.92]], "texto": "¡Encontré la *COPA del *MUNDO!"},
+  {"id": "primero", "q": "I", "toma": [["G", 274.16, 275.6], ["G", 275.98, 277.18]], "texto": "¿Y el primer *sospechoso? ¡El *DUEÑO del perro!"},
+  {"id": "dueno", "q": "D", "toma": [["G", 258.06, 258.52], ["G", 258.88, 260.04]], "texto": "¿¡*YO!? ¡Si yo la *encontré!"},
+  {"id": "pickles", "q": "I", "toma": [["F", 52.28, 53.96], ["F", 54.2, 56.44]], "texto": "*Pickles se ganó una *medalla… ¡y comida *GRATIS por un año!"},
+  {"id": "abierto", "q": "I", "toma": [["F", 57.4, 58.2], ["F", 58.7, 60.04], ["F", 60.62, 61.24], ["F", 61.46, 62.24]], "texto": "¿Y el *ladrón? *NUNCA apareció. Caso… ¡*ABIERTO!"},
+  {"id": "otra", "q": "I", "toma": [["F", 63.42, 65.5], ["F", 65.76, 67.38]], "texto": "Y en 1983… ¡la robaron *OTRA *VEZ!"},
+  {"id": "ven", "q": "M", "toma": [["B", 6.92, 7.34], ["B", 7.71, 8.69]], "texto": "¿Ven? ¡*YO no fui!"},
+  {"id": "taza", "q": "I", "toma": [["F", 68.36, 69], ["F", 69.34, 70.7]], "texto": "Memo… ¿y esa *TAZA de *oro?"},
+  {"id": "cafe", "q": "M", "toma": [["G", 222.06, 224.5]], "texto": "¡Es… para mi *CAFÉ!"},
+  {"id": "eh", "q": "M", "toma": [["B", 9.62, 12.07]], "texto": "Eh… ¡*SUSCRÍBANSE!"},
+  {"id": "final", "q": "I", "toma": [["C", 74.75, 75.71], ["C", 76.06, 77.81]], "texto": "*Suscríbete… o quedas como *SOSPECHOSO."}
+ ],
+ "otras_tomas": {"robaron": [["G", 0.38, 1.32], ["G", 1.6, 3.02]], "falla": [["G", 12.62, 14.18], ["G", 14.52, 16.3]], "encontre": [["G", 30.62, 31.26], ["G", 31.6, 32.92]], "cafe": [["G", 231.54, 232.06], ["G", 232.3, 233.02]], "dueno (D: ¿¡Yo, sospechoso!? ¡Si yo la encontré!)": [["G", 261.18, 262.54], ["G", 262.88, 264.02]]},
+ "reacciones": []
+}
