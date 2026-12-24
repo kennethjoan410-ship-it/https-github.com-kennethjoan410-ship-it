@@ -4,6 +4,7 @@ import {ALTO, ANCHO, FPS} from '../util';
 import {Caso1} from './Caso1';
 import {Caso2} from './caso2/Caso2';
 import {Fichas2} from './caso2/Fichas2';
+import {Portada2} from './caso2/Portada2';
 import {Sets2} from './caso2/Sets2';
 import {Fichas} from './Fichas';
 import {Portada} from './Portada';
@@ -33,6 +34,7 @@ const Raiz: React.FC = () => (
 			/>
 		))}
 		<Composition id="Caso1Portada" component={Portada} width={ANCHO} height={ALTO} fps={FPS} durationInFrames={30} />
+		<Composition id="Caso2Portada" component={Portada2} width={ANCHO} height={ALTO} fps={FPS} durationInFrames={30} />
 		<Composition id="CasosFichas" component={Fichas as unknown as React.FC<Record<string, unknown>>} width={ANCHO} height={ALTO} fps={FPS} durationInFrames={30} defaultProps={{modo: 'ficha'}} />
 		<Composition id="Caso2Fichas" component={Fichas2 as unknown as React.FC<Record<string, unknown>>} width={ANCHO} height={ALTO} fps={FPS} durationInFrames={30} defaultProps={{modo: 'ficha'}} />
 		<Composition id="Caso2Sets" component={Sets2 as unknown as React.FC<Record<string, unknown>>} width={ANCHO} height={ALTO} fps={FPS} durationInFrames={30} defaultProps={{cual: 'galeria'}} />

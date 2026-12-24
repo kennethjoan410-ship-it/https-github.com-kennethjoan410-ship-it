@@ -70,14 +70,16 @@ luego `--desde 99999 --portada --crf 22` une las partes y hace la portada.
 
 - `node ver.mjs Caso1 <lista.json> <hoja.jpg> 0.3 5` saca fotos sueltas; `node ver_eventos.mjs caso1` dice el segundo exacto de cada cosa que pasa.
 - `orquesta.py`: los 16 instrumentos y la «firma» de tres notas de la serie (fue-Me-mo): `firma(t, 'pregunta' | 'inocente' | 'culpable')`.
-- `estudio.py`: herramientas para mezclar. `CLIMAS` es el tono de cada voz: `investiga` (grave, cerquita y con eco: el Inspector buscando pistas),
+  También trae la música que se repite en todos los casos: `titulo`, `pesquisa` (la investigación), `pregunta`, `chifla` (Memo silbando) y `amenaza`.
+- `estudio.py`: herramientas para mezclar, y los efectos que se repiten: `suena_titulo`, `suena_pregunta`, `suena_boton` y `suena_amenaza`. `CLIMAS` es el tono de cada voz: `investiga` (grave, cerquita y con eco: el Inspector buscando pistas),
   `cuenta` (el mismo, cuando solo cuenta), `salon`, `pasillo` y `recuerdo`.
 - `sonidos.txt`: qué sonidos de la biblioteca se usan.
 - El dibujo está en `motor/src/casos/`: `elenco.ts` (personajes), `lugares.ts`, `utileria.ts` (lupa, llave, paraguas…), `escenas/`, `eventos.ts`
-  (los momentos, que usan el dibujo y el sonido a la vez), `camara.ts`, `letreros.tsx`, `Caso1.tsx` y `Portada.tsx`.
+  (los momentos, que usan el dibujo y el sonido a la vez), `camara.ts`, `letreros.tsx`, `Caso1.tsx` y `Portada.tsx` (con `MarcoPortada`, que pone el título en todas). Lo propio del caso 2 está en `caso2/`.
 
-Para un caso nuevo: su `guion.json`, sus momentos y escenas, una composición `Caso2` y `Caso2Portada` en `entrada.tsx`, su nombre en `CASOS`
-de `4_video.mjs`, y su `2_musica.py` y `3_mezcla.py`.
+Para un caso nuevo (el caso 2 es el mejor ejemplo): una carpeta `casoN/` con su elenco, lugares, momentos, escenas, cámara, `CasoN.tsx` y `PortadaN.tsx`;
+su renglón en `CASOS` y su `CasoNPortada` en `entrada.tsx`; su nombre en `CASOS` de `4_video.mjs`; sus tiempos en `ver_eventos.mjs`;
+y su `guion.json`, `2_musica.py` y `3_mezcla.py`. A `4_video.mjs` se le dice cuál con `--caso casoN`.
 
 ## Datos y fuentes
 
@@ -92,10 +94,12 @@ de `4_video.mjs`, y su `2_musica.py` y `3_mezcla.py`.
 
 ### Caso 2. La Mona Lisa (París, 21 de agosto de 1911)
 - Pasó más de un día hasta que un pintor avisó que faltaba; pensaban que le estaban tomando fotos.
-- El vidrio y el marco aparecieron en una escalera de servicio, con una huella de pulgar. Un plomero le abrió la puerta al ladrón creyendo que trabajaba ahí.
+- El vidrio y el marco aparecieron en una escalera de servicio, con una huella de pulgar. La puerta estaba cerrada: quitó la perilla, y un plomero que lo tomó por un compañero encerrado se la abrió.
+- Cuando el museo volvió a abrir, miles de personas hicieron fila para ver la pared vacía.
 - Picasso y el poeta Apollinaire fueron interrogados y quedaron libres de culpa.
-- Vincenzo Peruggia ayudó a hacer el vidrio que protegía el cuadro. Lo interrogaron dos veces y lo tenía en un baúl con doble fondo. Lo atraparon en Florencia en diciembre de 1913 al querer venderlo; decía que lo regresaba a su casa.
-- Fuentes: [History](https://www.history.com/articles/the-heist-that-made-the-mona-lisa-famous) · [Smithsonian](https://www.smithsonianmag.com/arts-culture/stolen-how-the-mona-lisa-became-the-worlds-most-famous-painting-16406234/) · [Wikipedia](https://en.wikipedia.org/wiki/Vincenzo_Peruggia)
+- Vincenzo Peruggia ayudó a hacer el vidrio que protegía el cuadro. Lo interrogaron dos veces y lo tenía en un baúl con doble fondo. Lo atraparon en Florencia en diciembre de 1913 al querer venderlo por 500,000 liras; decía que lo regresaba a su casa. Se cree que el mismo Leonardo lo llevó a Francia (decir siempre «se cree»).
+- No está confirmado: el cuento de que revisaron el pulgar equivocado. No decirlo, ni dar a entender que la huella venía de cuando hizo el vidrio.
+- Fuentes: [History](https://www.history.com/articles/the-heist-that-made-the-mona-lisa-famous) · [Smithsonian](https://www.smithsonianmag.com/arts-culture/stolen-how-the-mona-lisa-became-the-worlds-most-famous-painting-16406234/) · [History Hit](https://www.historyhit.com/theft-mona-lisa/) · [History Today](https://historytoday.com/node/50732) · [Wikipedia, Peruggia](https://en.wikipedia.org/wiki/Vincenzo_Peruggia) · [Wikipedia, Mona Lisa](https://en.wikipedia.org/wiki/Mona_Lisa)
 
 ### Caso 3. El peor falsificador (Nueva York, 1938 a 1948)
 - Emerich Juettner, viudo, hacía billetes de un dólar en papel corriente y escribió «Wahsington». Nunca pagaba dos veces en la misma tienda.

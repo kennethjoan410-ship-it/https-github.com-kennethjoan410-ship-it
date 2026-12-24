@@ -191,6 +191,55 @@ def honk(t, db, r=1.0, lado=0.0, cual=0, pista=None):
 	ef(t, 'ganso2', db, a, b, r=r, lado=lado, entra=0.003, sale=0.06, pista=pista)
 
 
+# ---------------------------------------------------------------- lo que pasa igual en todos los casos
+def suena_titulo(t, memo):
+	"""el ojote del Inspector… y el letrero: ¿fue… Me… mo?"""
+	ef(t - 0.03, 'whoosh_mid', -17, 0.3, 1.1, r=1.7)
+	ef(t + 0.02, 'resorte2', -17, r=1.2)  # ¡qué ojote!
+	ef(t + 0.17, 'ojos', -13, 0, 0.42, r=1.15)
+	ef(memo - 0.2, 'whoosh_mid', -14, 0.3, 1.0, r=1.9, lado=[0, -0.9])  # se quita
+	ef(memo - 0.06, 'enciende', -9, 0, 0.16, pista='GOLPES')
+	for i, d in enumerate((-0.02, 0.115, 0.25)):
+		ef(memo + d, 'golpe_bajo', (-15, -13, -8)[i], r=(1.3, 1.2, 1.0)[i], pista='GOLPES')
+		poner(memo + d, pop(260 + 60 * i, 800 + 150 * i, 0.09), -14, (-0.4, 0, 0.4)[i])
+	ef(memo + 0.25, 'titulo_metal', -16, r=1.0)
+	ef(memo + 0.36, 'sello', -17, 0, 0.35, r=1.3)
+
+
+def suena_pregunta(t, tu, quien, lamparas, sospechas, fin):
+	"""señala al público, baja el letrero y se prenden las cuatro lámparas; sale el globito de comentar y el reloj"""
+	ef(t - 0.05, 'whoosh_low', -15, 0.1, 0.9, r=1.7)
+	ef(tu - 0.05, 'latigo2', -11)
+	ef(tu + 0.3, 'pin', -17, r=1.2)
+	ef(quien - 0.17, 'whoosh_mid', -14, 0.3, 1.0, r=1.8, lado=[0, 0.9])
+	ef(quien - 0.02, 'fierro', -17, 0, 0.4, r=1.1)  # baja el letrero
+	for i, q in enumerate(lamparas):
+		ef(q - 0.012, 'enciende', -11 if i < 2 else -9, 0, 0.16, r=0.95 + 0.07 * i, lado=(-0.6, -0.2, 0.2, 0.6)[i], pista='GOLPES')
+		ef(q, 'luz', -23, 0, 0.35, r=1 + 0.06 * i, lado=(-0.6, -0.2, 0.2, 0.6)[i])
+	ef(sospechas + 0.49, 'burbuja', -11, r=1.1, lado=0.5)
+	poner(sospechas + 0.61, pop(420, 1100, 0.08), -13, -0.5)
+	ef(fin - 0.09, 'campanita', -11, 0, 0.6, lado=-0.4)
+
+
+def suena_boton(q):
+	"""la manita le da a «Suscribirse»: ¡clic!, ¡tilín!"""
+	ef(q - 0.05, 'boton', -4, r=0.95, pista='GOLPES')
+	ef(q + 0.02, 'campana_doble', -9, pista='GOLPES')
+	ef(q + 0.08, 'golpe_seco', -17, r=1.2, lado=0.2)
+
+
+def suena_amenaza(t, oquedas, sospechoso):
+	"""suscríbete… o quedas como ¡sospechoso!"""
+	ef(t - 0.06, 'whoosh_low', -14, 0.1, 1.0, r=1.6)
+	ef(t + 0.05, 'latigo2', -15, r=0.95)
+	ef(oquedas - 0.05, 'whoosh_mid', -16, 0.3, 1.0, r=1.8, lado=[-0.3, 0.7])
+	ef(oquedas + 0.01, 'enciende', -10, 0, 0.16, r=0.9, lado=0.2, pista='GOLPES')
+	ef(oquedas + 0.03, 'luz', -19, 0, 0.6, lado=0.2)
+	ef(sospechoso - 0.025, 'sello', -7, 0, 0.6, pista='GOLPES')
+	ef(sospechoso - 0.01, 'golpe_bajo', -8, pista='GOLPES')
+	ef(sospechoso + 0.24, 'golpe_bajo', -8, r=0.85, pista='GOLPES')
+
+
 # ---------------------------------------------------------------- las voces
 def cuarto(d=0.5, tono=(180, 5200), antes=0.018, semilla=1):
 	"""eco de un cuarto: ruido que se apaga en d segundos, distinto en cada oído"""

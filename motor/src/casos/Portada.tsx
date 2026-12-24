@@ -35,14 +35,7 @@ const Cuadro: React.FC<{cam: THREE.PerspectiveCamera; t: number}> = ({cam, t}) =
 	}, []);
 	useLayoutEffect(() => {
 		scene.fog = o.lugar.niebla;
-		camera.position.copy(cam.position);
-		camera.quaternion.copy(cam.quaternion);
-		camera.fov = cam.fov;
-		camera.near = cam.near;
-		camera.far = cam.far;
-		camera.view = cam.view ? {...cam.view} : null;
-		camera.updateProjectionMatrix();
-		camera.updateMatrixWorld(true);
+		fijar(camera, cam);
 		const c = cam.position;
 		o.lugar.poner(t, false);
 		o.memo.descubre(1);
@@ -62,16 +55,27 @@ const Cuadro: React.FC<{cam: THREE.PerspectiveCamera; t: number}> = ({cam, t}) =
 	return <primitive object={o.raiz} />;
 };
 
-export const Portada: React.FC = () => {
-	const t = useCurrentFrame() / FPS + 1.3;
+/** deja la cámara de la escena igual a la que se pidió */
+export const fijar = (camera: THREE.PerspectiveCamera, cam: THREE.PerspectiveCamera) => {
+	camera.position.copy(cam.position);
+	camera.quaternion.copy(cam.quaternion);
+	camera.fov = cam.fov;
+	camera.near = cam.near;
+	camera.far = cam.far;
+	camera.view = cam.view ? {...cam.view} : null;
+	camera.updateProjectionMatrix();
+	camera.updateMatrixWorld(true);
+};
+
+/** lo que se repite en todas las portadas: «¿Fue Memo?», el número del caso y su nombre */
+export const MarcoPortada: React.FC<{caso: number; nombre: React.ReactNode; fondo?: string; children: React.ReactNode}> = ({caso, nombre, fondo = '#1C1A5A', children}) => {
 	const listas = useFuentes();
-	const cam = camaraDe(VISTA);
 	const letra: React.CSSProperties = {fontFamily: 'InterDisplay', fontWeight: 900, whiteSpace: 'nowrap', position: 'absolute', left: 0, width: ANCHO, textAlign: 'center', WebkitTextStroke: '26px #1A1512', paintOrder: 'stroke fill'};
 	return (
-		<AbsoluteFill style={{backgroundColor: '#1C1A5A'}}>
+		<AbsoluteFill style={{backgroundColor: fondo}}>
 			{listas ? (
 				<ThreeCanvas width={ANCHO} height={ALTO} flat dpr={1} shadows="percentage" gl={{antialias: true}}>
-					<Cuadro cam={cam} t={t} />
+					{children}
 				</ThreeCanvas>
 			) : null}
 			<AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 52%, rgba(0,0,0,0) 56%, rgba(20,8,40,0.5) 100%)'}} />
@@ -83,13 +87,27 @@ export const Portada: React.FC = () => {
 						<span style={{color: '#FFD23F', fontSize: 238}}>Memo?</span>
 					</div>
 					<div style={{...letra, WebkitTextStroke: '0', top: 1496, display: 'flex', justifyContent: 'center'}}>
-						<div style={{background: '#C2385A', color: '#fff', border: '9px solid #1A1512', borderRadius: 26, fontSize: 62, padding: '10px 34px 14px', transform: 'rotate(-3deg)', boxShadow: '0 10px 0 rgba(0,0,0,0.3)'}}>CASO 1</div>
+						<div style={{background: '#C2385A', color: '#fff', border: '9px solid #1A1512', borderRadius: 26, fontSize: 62, padding: '10px 34px 14px', transform: 'rotate(-3deg)', boxShadow: '0 10px 0 rgba(0,0,0,0.3)'}}>CASO {caso}</div>
 					</div>
-					<div style={{...letra, top: 1612, fontSize: 84, letterSpacing: -2, color: '#fff', WebkitTextStroke: '20px #1A1512'}}>
-						Las <span style={{color: '#9FF0FF', position: 'relative', zIndex: 1}}>joyas</span> de la princesa
-					</div>
+					<div style={{...letra, top: 1612, fontSize: 84, letterSpacing: -2, color: '#fff', WebkitTextStroke: '20px #1A1512'}}>{nombre}</div>
 				</>
 			) : null}
 		</AbsoluteFill>
+	);
+};
+
+export const Portada: React.FC = () => {
+	const t = useCurrentFrame() / FPS + 1.3;
+	return (
+		<MarcoPortada
+			caso={1}
+			nombre={
+				<>
+					Las <span style={{color: '#9FF0FF', position: 'relative', zIndex: 1}}>joyas</span> de la princesa
+				</>
+			}
+		>
+			<Cuadro cam={camaraDe(VISTA)} t={t} />
+		</MarcoPortada>
 	);
 };

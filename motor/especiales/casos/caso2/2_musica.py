@@ -308,6 +308,8 @@ callar(q - 0.02, [CUE])
 b = (E['picasso'] - 0.02 - q) / 3
 for i, (g, ac) in enumerate(((45, (57, 60, 64, 69, 72)), (43, (55, 59, 62, 67, 71)), (41, (53, 57, 60, 65, 69)))):
 	u = q + i * b
+	if i:
+		callar(u - 0.01, [CLV])  # la guitarra se tapa antes de cada acorde
 	rasga(u, ac, 108)
 	rasga(u + 0.5 * b, ac, 92, 0.12, sube=True)
 	n(u, 0.16, BAJ, g, 104)
@@ -319,6 +321,7 @@ for i, (g, ac) in enumerate(((45, (57, 60, 64, 69, 72)), (43, (55, 59, 62, 67, 7
 n(q, 0.2, BAT, PLATO, 84)
 canta(q, b, MET, [(0, 76, 0.4), (0.5, 77, 0.2), (0.75, 76, 0.2), (1, 74, 0.6), (2, 72, 0.4), (2.5, 74, 0.2), (2.75, 72, 0.2)], 92)
 q = E['picasso'] - 0.02  # ¡olé!
+callar(q - 0.01, [CLV])
 golpe(q, [40, 52], [64, 68, 71, 76], 108, 0.34, PLATO, 84)
 rasga(q, (52, 59, 64, 68, 71, 76), 112, 0.6)
 redoble(q + 0.1, q + 0.4, BAT, CASTANUELA, 74, 40, 26, 22)
@@ -336,7 +339,8 @@ rampa(t + 0.2, E['si'] - 0.08, CUE, 60, 30)
 t = E['si']
 callar(t - 0.05, [CUE])
 b = (E['voltea'] - t) / 2
-for i, ac in enumerate(((52, 59, 64, 67), (52, 57, 60, 65))):
+for i, ac in enumerate(((52, 59, 64, 67), (53, 57, 60, 65))):
+	callar(t + i * b - 0.01, [CLV])
 	rasga(t + i * b, ac, 88, 0.2)
 	n(t + i * b, 0.12, BAJ, (40, 41)[i], 88)
 escala(t + 0.1, E['voltea'] - 0.01, PIZ, [64, 65, 67, 69, 71, 72, 74, 76], 74, 98, 0.05)
@@ -376,7 +380,7 @@ q = E['inocente'] - 0.04
 callar(q - 0.02, [CUE])
 u = firma(q, 'inocente', 55, 0.09, 108, 0.4)
 for i, x in enumerate((55, 59, 62)):
-	juntas(q + 0.09 * i, 0.08 if i < 2 else 0.3, MET, [x + 12, x + 16 - (i == 1)], 94)
+	juntas(q + 0.09 * i, 0.08 if i < 2 else 0.3, MET, [x + 12, x + (16, 15, 17)[i]], 94)
 golpe(u, [31, 43], [67, 71, 74, 79], 102, 0.2, PLATO, 82)
 golpe(q + 0.46, [31, 43], [67, 71, 74, 79], 96, 0.14, SPLASH, 74)
 rasga(q + 0.46, (55, 59, 62, 67, 71, 74), 96, 0.3)
@@ -465,12 +469,13 @@ desliza(E['mascara'], 0.3, FLA, 88, 86, 0, -12, 0.15)  # se le cae la máscara
 q = E['peruggia'] - 0.02
 u = firma(q, 'culpable', 48, 0.1, 108, 0.24)
 golpe(q, [36], [60, 63, 67, 72], 108, 0.1, PLATO, 78)
+callar(u - 0.008, [VIB])
 golpe(u, [37], [61, 65, 68, 73], 106, 0.22, None)
 
 # ======== 18 · el recuerdo del vidrio (34.99 – 37.54): caja de música ========
 t = E['c14b']
 callar(t - 0.02, [VIB, MET, CLA, FAG, GLK])
-escala(t - 0.06, t + 0.16, ARP, [60, 62, 64, 66, 68, 70, 72, 74, 76, 78, 80, 82, 84], 62, 90, 0.4)
+escala(t - 0.06, t + 0.16, ARP, [60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84, 86, 88], 62, 90, 0.4)
 cambia(t - 0.02, VIB, CAJITA)
 b = (E['c15'] - t - 0.12) / 10
 ella(t + 0.1, b, VIB, 72, 104)
@@ -546,8 +551,9 @@ escala(q - 0.04, q + 0.2, ARP, [45, 52, 57, 61, 64, 69, 73, 76, 81, 85, 88, 93],
 juntas(q, 0.62, CUE, [57, 61, 64, 69, 73, 76], 90)
 golpe(q, [33, 45], [69, 73, 76, 81], 104, 0.16, PLATO, 86)
 ella(q + 0.02, 0.135, MET, 69, 92, notas=ELLA[:3])
-golpe(E['baul'], [33, 45], [73, 76, 80, 81], 102, 0.26, SPLASH, 78)
-juntas(E['baul'], 0.4, VIB, [80, 81, 85, 88], 82)
+callar(E['baul'] - 0.01, [VIB, MET])
+golpe(E['baul'], [33, 45], [69, 73, 76, 81], 104, 0.26, SPLASH, 78)
+juntas(E['baul'], 0.4, VIB, [81, 85, 88, 93], 84)
 brilla(q + 0.1, E['c17'] - 0.1, [85, 88, 93, 97, 100], 78, 50, 0.055)
 
 # ======== 21 · ¡caso cerrado! (42.8 – 43.95) ========
