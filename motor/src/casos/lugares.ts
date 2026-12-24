@@ -12,8 +12,8 @@ import {azar, lerp} from '../util';
 
 const ORO = '#E9B949';
 const CREMA = '#FFF6E6';
-type Dibujo = (c: CanvasRenderingContext2D, W: number, H: number) => void;
-const conMapa = (g: THREE.BufferGeometry, m: THREE.Mesh) => {
+export type Dibujo = (c: CanvasRenderingContext2D, W: number, H: number) => void;
+export const conMapa = (g: THREE.BufferGeometry, m: THREE.Mesh) => {
 	const x = new THREE.Mesh(g, new THREE.MeshLambertMaterial({map: (m.material as THREE.MeshBasicMaterial).map!}));
 	x.receiveShadow = true;
 	return x;
@@ -29,15 +29,15 @@ export function pared(w: number, h: number, dibuja: Dibujo, px = 190, huecos: TH
 	m.geometry.dispose();
 	return conMapa(g, m);
 }
-const cuadro = (x0: number, y0: number, x1: number, y1: number) => new THREE.Path([new THREE.Vector2(x0, y0), new THREE.Vector2(x0, y1), new THREE.Vector2(x1, y1), new THREE.Vector2(x1, y0)]);
-const piso = (w: number, d: number, dibuja: Dibujo, z: number, px = 130) => {
+export const cuadro = (x0: number, y0: number, x1: number, y1: number) => new THREE.Path([new THREE.Vector2(x0, y0), new THREE.Vector2(x0, y1), new THREE.Vector2(x1, y1), new THREE.Vector2(x1, y0)]);
+export const piso = (w: number, d: number, dibuja: Dibujo, z: number, px = 130) => {
 	const m = pared(w, d, dibuja, px);
 	m.rotation.x = -Math.PI / 2;
 	m.position.set(0, 0, z + d / 2);
 	return m;
 };
 /** flor de papel tapiz */
-const flor = (c: CanvasRenderingContext2D, x: number, y: number, s: number, color: string) => {
+export const flor = (c: CanvasRenderingContext2D, x: number, y: number, s: number, color: string) => {
 	c.fillStyle = color;
 	for (const [a, l] of [[-0.95, 0.42], [0, 0.55], [0.95, 0.42]]) {
 		c.save();
@@ -55,13 +55,13 @@ const flor = (c: CanvasRenderingContext2D, x: number, y: number, s: number, colo
 	c.ellipse(x, y + s * 0.5, s * 0.07, s * 0.26, 0, 0, TAU);
 	c.fill();
 };
-const tapiz = (base: string, color: string, k = 190, paso = 0.42): Dibujo => (c, W, H) => {
+export const tapiz = (base: string, color: string, k = 190, paso = 0.42): Dibujo => (c, W, H) => {
 	c.fillStyle = base;
 	c.fillRect(0, 0, W, H);
 	const p = paso * k;
 	for (let j = 0; j * p < H + p; j++) for (let i = -1; i * p * 0.9 < W + p; i++) flor(c, (i + (j % 2 ? 0.5 : 0)) * p * 0.9, j * p, p * 0.62, color);
 };
-const duela = (cs: string[], raya: string, k = 130): Dibujo => (c, W, H) => {
+export const duela = (cs: string[], raya: string, k = 130): Dibujo => (c, W, H) => {
 	const r = azar(4);
 	const b = 0.24 * k;
 	for (let i = 0; i * b < W; i++) {
@@ -78,7 +78,7 @@ const duela = (cs: string[], raya: string, k = 130): Dibujo => (c, W, H) => {
 		c.fillRect(i * b, 0, 2.5, H);
 	}
 };
-const ajedrez = (a: string, b: string, k = 130, t = 0.5): Dibujo => (c, W, H) => {
+export const ajedrez = (a: string, b: string, k = 130, t = 0.5): Dibujo => (c, W, H) => {
 	const q = t * k;
 	for (let j = 0; j * q < H; j++)
 		for (let i = 0; i * q < W; i++) {
@@ -87,7 +87,7 @@ const ajedrez = (a: string, b: string, k = 130, t = 0.5): Dibujo => (c, W, H) =>
 		}
 };
 /** puntitos de estrellas sobre el cielo */
-function estrellas(raiz: THREE.Group, n: number, semilla: number, x: number, y0: number, y1: number, z: number) {
+export function estrellas(raiz: THREE.Group, n: number, semilla: number, x: number, y0: number, y1: number, z: number) {
 	const r = azar(semilla);
 	const m = new Copias(new THREE.CircleGeometry(1, 8), bas('#FFFFFF', {fog: false}), n);
 	const d = Array.from({length: n}, () => [(r() - 0.5) * 2 * x, lerp(y0, y1, r()), 0.02 + r() * 0.045]);
@@ -98,7 +98,7 @@ function estrellas(raiz: THREE.Group, n: number, semilla: number, x: number, y0:
 	raiz.add(m.mesh);
 }
 /** luna con cráteres y resplandor */
-function luna(r: number, x: number, y: number, z: number) {
+export function luna(r: number, x: number, y: number, z: number) {
 	const g = new THREE.Group();
 	const b = brillo('#BFD0FF', r * 6.5, 0.55);
 	const a = new THREE.Mesh(new THREE.CircleGeometry(r, 48), bas('#FFF6D2', {fog: false}));
@@ -112,7 +112,7 @@ function luna(r: number, x: number, y: number, z: number) {
 	return g;
 }
 /** cuadro colgado con marco dorado */
-function retrato(w: number, h: number, dibuja: Dibujo) {
+export function retrato(w: number, h: number, dibuja: Dibujo) {
 	const g = new THREE.Group();
 	const o = new Obra();
 	o.caja(ORO, w + 0.16, h + 0.16, 0.05, 0, 0, 0).caja('#B98624', w + 0.05, h + 0.05, 0.06, 0, 0, 0.004);
@@ -122,7 +122,7 @@ function retrato(w: number, h: number, dibuja: Dibujo) {
 	return g;
 }
 /** arbotante con dos velas */
-function arbotante(x: number, y: number, z: number, luz = 1.5) {
+export function arbotante(x: number, y: number, z: number, luz = 1.5) {
 	const g = new THREE.Group();
 	const o = new Obra();
 	o.cil(ORO, 0.07, 0.07, 0.05, 0, 0, 0.03, 14, [Math.PI / 2, 0, 0]);

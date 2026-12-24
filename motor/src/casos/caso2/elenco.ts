@@ -140,8 +140,13 @@ export class GuardiaMuseo extends Monito {
 		e.position.y = 0.105;
 		e.add(malla(geo(sElipse(0.018, 0.018)), p.de('#E8505B'), 1));
 		g.add(e);
-		g.position.set(0, 0.185, 2 * CAPA);
+		this.vuela(0);
 		this.pelo.add(g);
+	}
+	/** el quepis: 0 puesto; con el susto sale volando */
+	vuela(y: number, giro = 0, x = 0) {
+		this.gorra.position.set(x, 0.185 + y, 2 * CAPA);
+		this.gorra.rotation.z = giro;
 	}
 	/** el bigote se infla con la voz (o con el ronquido) */
 	habla(voz: number, t = 0) {
@@ -249,7 +254,9 @@ export class Peruggia extends Monito {
 	private bulto: THREE.Group;
 	/** la cara tapada con un signo de pregunta */
 	misterio = new THREE.Group();
-	/** ella se asoma por el cuello de la bata */
+	/** ella, escondida adentro de la bata */
+	ella = new Gioconda();
+	private solapas: THREE.Group[] = [];
 	constructor() {
 		super({pierna: 0.42, torso: 0.47, hombro: 0.155, cintura: 0.16, panza: 0.01, cabeza: 0.282, cabezaY: 0.274, brazo: 0.5, anchoBrazo: [0.05, 0.045, 0.038], piel: '#F0BD92', ropa: '#FFFFFF', manga: '#FFFFFF', pantalon: '#5C6BB5', zapato: '#3A2A3E', suela: '#D8C9E8', colorCejas: '#2B2230', bocaY: -0.17, bocaAlto: 0.12});
 		const p = this.p;
@@ -276,6 +283,18 @@ export class Peruggia extends Monito {
 		this.bulto.position.z = 13.8 * CAPA;
 		this.tronco.add(this.bulto);
 		this.carga(false);
+		// las dos mitades de la bata, para abrirla de par en par
+		this.ella.g.scale.setScalar(0.5);
+		this.ella.g.position.set(0, 0.19, 13.6 * CAPA);
+		this.tronco.add(this.ella.g);
+		for (const l of [-1, 1]) {
+			const f = pieza(p, sSuave([[0, H - 0.05], [l * 0.2, H - 0.1], [l * 0.235, 0.16], [l * 0.215, -0.12], [l * 0.02, -0.15], [0, 0.1]], 50, 0.25), B, 0, 0.022);
+			f.add(malla(geo(sSuave([[l * 0.02, H - 0.075], [l * 0.18, H - 0.12], [l * 0.212, 0.15], [l * 0.195, -0.095], [l * 0.035, -0.125], [l * 0.02, 0.1]], 44, 0.25)), p.de('#C9D3F0'), 1));
+			f.position.x = l * 0.13;
+			f.position.z = 15.2 * CAPA;
+			this.solapas.push(f);
+			this.tronco.add(f);
+		}
 		// ---- pelo de raya en medio, cejas gruesas y bigotazo enroscado
 		orejas(this, 0.284, -0.035, '#F0BD92', '#C27E50', 0.95);
 		const N = '#33283A';
@@ -301,6 +320,15 @@ export class Peruggia extends Monito {
 	/** lleva el cuadro escondido debajo de la bata */
 	carga(si: boolean) {
 		this.bulto.visible = si;
+	}
+	/** abre la bata (0 a 1) y ahí está ella */
+	muestra(k: number) {
+		this.ella.g.visible = k > 0.02;
+		this.solapas.forEach((f, i) => {
+			f.visible = k > 0.02;
+			f.scale.x = Math.max(0.01, 1.15 * k);
+			f.rotation.z = (i ? 1 : -1) * 0.12 * k;
+		});
 	}
 	habla(voz: number, t = 0) {
 		this.bigote.position.y = 0.01 * voz;
@@ -459,6 +487,14 @@ export class MemoArte extends Memo {
 	posa(si: boolean) {
 		this.peluca.visible = this.pelucaAtras.visible = si;
 		this.pelo.visible = !si;
+	}
+	/** la peluca se le resbala de lado */
+	chueca(k: number) {
+		for (const g of [this.peluca, this.pelucaAtras]) {
+			g.rotation.z = -0.42 * k;
+			g.position.x = 0.07 * k;
+			g.position.y = -0.03 * k;
+		}
 	}
 	/** k: qué tan cuadrada se ve la camisa; abre: la camisa se enrolla para arriba como persiana y ahí está ella */
 	esconde(k: number, abre = 0) {

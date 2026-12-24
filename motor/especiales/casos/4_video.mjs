@@ -1,5 +1,5 @@
 // Dibuja el video de un caso y le pega el sonido.
-//   node 4_video.mjs                          video final del caso 1 (1080x1920)
+//   node 4_video.mjs --caso caso2             video final de ese caso (1080x1920); sin --caso es el caso 1
 //   node 4_video.mjs --borrador               borrador rápido y chico
 //   node 4_video.mjs --desde 300 --hasta 420  solo vuelve a dibujar esos cuadros (se usan las partes ya hechas)
 //   --sin-unir deja solo las partes; --hilos N dice cuántas páginas dibujan a la vez; --portada hace también la portada
@@ -18,7 +18,10 @@ const arg = (n, d) => {
 	const i = process.argv.indexOf(`--${n}`);
 	return i < 0 ? d : process.argv[i + 1];
 };
-const CASOS = {caso1: {comp: 'Caso1', nombre: 'fue-memo-caso-1-las-joyas-de-la-princesa'}};
+const CASOS = {
+	caso1: {comp: 'Caso1', nombre: 'fue-memo-caso-1-las-joyas-de-la-princesa'},
+	caso2: {comp: 'Caso2', nombre: 'fue-memo-caso-2-la-mona-lisa'},
+};
 const caso = arg('caso', 'caso1');
 const {comp, nombre} = CASOS[caso];
 const TRABAJO = path.join(MOTOR, 'public/reel/casos', caso);
