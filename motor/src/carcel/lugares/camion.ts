@@ -11,7 +11,7 @@ import {arbol, fig, jardin, monton, PE} from './comun';
 /** piso de la caja, tina de ropa y pared donde se pega la ventosa */
 export const CAJA = {piso: 0.86, x0: -2.02, x1: 0.62, alto: 3.12, z: 0.16};
 export const TINA = {x: -0.86, z: -0.42, w: 1.3, alto: 0.74};
-export const VENTOSA: V3 = [0.4, 1.72, 0.2];
+export const VENTOSA: V3 = [0.36, 1.46, 0.2];
 
 export class Camion implements Lugar {
 	raiz = new THREE.Group();
@@ -26,7 +26,6 @@ export class Camion implements Lugar {
 	/** ropa que tapa a Memo cuando se esconde */
 	tapa = new THREE.Group();
 	private pluma = new THREE.Group();
-	private humo: THREE.Mesh[] = [];
 	constructor() {
 		const raiz = this.raiz;
 		raiz.add(cielo([[0, '#2E9BE6'], [0.45, '#6CC7F2'], [0.72, '#C6ECF6'], [1, '#FFF3D2']], 90, 56, -34, 12));
@@ -182,7 +181,6 @@ export class Camion implements Lugar {
 		const m2 = monton(0.8, 0.3, 11, 4);
 		m2.position.set(-0.12, piso + 0.06, -0.3);
 		c.add(m1, m2);
-		// tendedero al fondo
 		// tina: el frente tapa a Memo; el montón sale por arriba
 		const T = TINA;
 		const tina = new THREE.Group();

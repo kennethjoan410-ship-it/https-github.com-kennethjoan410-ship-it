@@ -311,7 +311,7 @@ export class Monito {
 	private piernas: [Miembro, Miembro];
 	private manos: [Mano, Mano];
 	private agarre: [THREE.Group, THREE.Group];
-	private zapatos: [THREE.Group, THREE.Group];
+	protected zapatos: [THREE.Group, THREE.Group];
 	private ojos: [Ojo, Ojo];
 	private cejas: [THREE.Mesh, THREE.Mesh];
 	private nariz: THREE.Group;

@@ -53,6 +53,29 @@ export class MemoPreso extends Memo {
 		n.rotation.z = -0.05;
 		for (const x of [-0.045, 0, 0.045]) n.add(malla(trazo(vuelta(0.0115, 0.0185, x, 0, 16), 0.0115), p.de(TINTA), 1));
 		this.ropa.add(n);
+		// calcetín con el dedo de fuera, para cuando le roban el zapato
+		const c = new THREE.Group();
+		const k = pieza(p, sSuave([[-0.052, 0.075], [0.03, 0.075], [0.045, 0.03], [0.12, 0.012], [0.142, -0.022], [0.12, -0.056], [0.02, -0.06], [-0.045, -0.052], [-0.062, -0.01]], 40, 0.4), '#FF8FA8', 0, 0.02, TINTA, true);
+		k.add(malla(geo(sSuave([[0.105, 0.012], [0.142, -0.006], [0.146, -0.034], [0.12, -0.054], [0.098, -0.05]], 20, 0.4)), p.de('#F8D4A8'), 1), malla(geo(sCaja(0.088, 0.022, 0.002, -0.011, 0.058)), p.de('#FFFFFF'), 1), malla(trazo([[0.098, 0.012], [0.09, -0.05]], 0.009), p.de(TINTA), 1.4));
+		c.add(k);
+		this.medias = c;
+		this.zapatos[1].add(c);
+		this.descalzo(false);
+	}
+	private medias: THREE.Group;
+	/** sin el zapato derecho */
+	descalzo(si: boolean) {
+		this.zapatos[1].children[0].visible = !si;
+		this.medias.visible = si;
+	}
+	/** copia suelta del zapato */
+	zapatoSuelto() {
+		const z = this.zapatos[0].children[0].clone();
+		z.position.set(-0.03, -0.045, 0);
+		z.visible = true;
+		const g = new THREE.Group();
+		g.add(z);
+		return g;
 	}
 }
 
@@ -378,7 +401,7 @@ export type PosturaGanso = {
 	z?: number;
 	escala?: number;
 	/** hacia dónde mira */
-	mira?: 1 | -1;
+	mira?: number;
 	/** cuánto estira el cuello hacia adelante y hacia arriba (metros) */
 	estira?: P2;
 	/** pico abierto, 0 a 1 */
@@ -402,7 +425,9 @@ export class Ganso {
 	g = new THREE.Group();
 	private voltea = new THREE.Group();
 	private cuerpo = new THREE.Group();
-	private cabeza = new THREE.Group();
+	cabeza = new THREE.Group();
+	/** lo que lleva en el pico */
+	enPico = new THREE.Group();
 	private cuello: Palito;
 	private patas: Palito[] = [];
 	private pies: THREE.Group[] = [];
@@ -487,6 +512,8 @@ export class Ganso {
 			g.rotation.z = 0.14;
 			c.add(g);
 		}
+		this.enPico.position.set(0.175, -0.012, 5.6 * CAPA);
+		c.add(this.enPico);
 		this.cuerpo.add(c);
 		this.voltea.add(this.cuerpo);
 		this.voltea.position.y = PISA;
@@ -521,6 +548,8 @@ export class Ganso {
 		this.cuello.poner([0.165, 0.05], [0.12 + e[0] * 0.35, 0.29 + e[1] * 0.4], [h[0] - 0.02, h[1] - 0.05], 0.86);
 		this.cabeza.position.set(h[0], h[1], 3 * CAPA);
 		this.cabeza.rotation.z = (q.cabeza ?? 0) - inc * 0.6;
+		// lo del pico no sale al revés aunque el ganso voltee
+		this.enPico.scale.x = Math.sign(q.mira ?? 1) || 1;
 		const pico = q.pico ?? 0;
 		this.abajo.rotation.z = -0.62 * pico;
 		const a = q.alas ?? 0;

@@ -300,7 +300,7 @@ export const Riin: React.FC<{t: number; desde: number; hasta: number; x: number;
 	);
 };
 
-const COLOR: Record<string, string> = {M: '#C7A5FF', T: '#FFA9C0', G: '#FFD23F', C: '#7FE9DA', K: '#9CCBFF', P: '#8FB6FF', D: '#8DFFB4'};
+const COLOR: Record<string, string> = {M: '#C7A5FF', T: '#FFA9C0', G: '#FFD23F', C: '#7FE9DA', K: '#9CCBFF', P: '#8FB6FF', D: '#8DFFB4', U: '#FFB877', R: '#8FE6DA', L: '#FFA9C0'};
 const VERDE = '#3EE07B';
 /** subtítulos palabra por palabra; el color dice quién habla */
 export const Subtitulos: React.FC<{palabras: (Palabra & {q: string})[]; cortes: number[]; t: number; y: number}> = ({palabras, cortes, t, y}) => {
