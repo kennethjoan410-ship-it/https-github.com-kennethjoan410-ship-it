@@ -48,9 +48,23 @@ el Inspector, Memo y las bromas son inventados, y eso se dice en la descripción
 | el contador (caso 6) | `77K94gl6ZCRVTHG8Gi1w` | 0.35 |
 | la cocinera (caso 6) | `WtRYgQbAJ4i0AckgdVbq` | 0.45 |
 | la vecina (caso 6) | `9IHug8Bl51zNAM8JEBJI` | 0.35 |
+| la encargada de limpieza (caso 7) | `iV6xDQ4wcM3ZcXDx30GB` | 0.35 |
+| el turista apurado (caso 7) | `cQIBhnciTWugZAxX52uW` | 0.35 |
+| el señor del palacio (caso 7) | `qCpeKeRp8nkdJgckZbTo` | 0.35 |
+| el artista (caso 7) | `gAbH1UmAjr4woIHKYwgX` | 0.35 |
+| el ladrón (caso 7) | `zuKOnzM8OJyC1IQIhCHR` | 0.35 |
+| el cangrejo (caso 8) | `AMBVcbDUrtlxvHXHb36e` | 0.35 |
+| la turista (caso 8) | `aYQAm4rWuigkeuRA5i92` | 0.35 |
+| el niño del castillo (caso 8) | `ihKwLOjVUMG4lgUI6meZ` | 0.35 |
+| el policía (caso 8) | `SbMj2UFx6WJvILenwe1D` | 0.35 |
+| el loro (caso 8) | `pmbvTcigLSLJPZPWD6QD` | 0.35 |
+| la vecina (caso 9) | `IupJPZ6wOjAQMFANPnsX` | 0.35 |
+| la dueña (caso 9) | `xIAbv0BYZ5cojoDC3CXk` | 0.35 |
+| el esposo (caso 9) | `P5oKQC0uccAVbhCpX8GX` | 0.35 |
+| el gato (caso 9) | `CPv3Zr3CQCqE4ZzuCgBP` | 0.35 |
 
-Las grabaciones completas están en `voces/`: A a E para los casos 1, 2 y 3, y F y G para los casos 4, 5 y 6. Los seis casos ya tienen todas sus
-voces, así que hacer su video no gasta nada. Cada frase de `caso*/guion.json` dice de qué
+Las grabaciones completas están en `voces/`: A a E para los casos 1, 2 y 3, F y G para los casos 4, 5 y 6, y H y J para los casos 7, 8 y 9.
+Los nueve casos ya tienen todas sus voces, así que hacer su video no gasta nada. Cada frase de `caso*/guion.json` dice de qué
 grabación y de qué segundo a qué segundo sale. Frases que se repiten en todos los casos (el «kit»): «¿Fue Memo?», «¿Y tú… de quién
 sospechas?», «¡Caso cerrado!», «Suscríbete… o quedas como sospechoso», «¿Y por qué me ven a mí?», «¿Ven? ¡Yo no fui!»,
 «Eh… ¡suscríbanse!» y la tos del Inspector (C, 111.47 a 112.60). Para un caso sin resolver: «Caso… ¡abierto!» (F, 60.62 a 62.24).
@@ -127,3 +141,25 @@ y su `guion.json`, `2_musica.py` y `3_mezcla.py`. A `4_video.mjs` se le dice cu�
 - En julio de 2012 un contador se subió a los barriles y casi se cae porque uno estaba vacío; otros los habían llenado con agua. No había cámaras ni alarmas. Una vecina vio camiones a toda hora, hasta un sábado a medianoche.
 - La policía habló con unas 300 personas. Al jefe de la banda le dieron ocho años, y la Corte Suprema confirmó en marzo de 2022 una multa de unos 9.1 millones (no decir su nombre).
 - Fuentes: [Corte Suprema de Canadá](https://www.scc-csc.ca/judgments-jugements/cb/2022/39162/) · [CBC](https://www.cbc.ca/amp/1.6403757) · [Global News, línea de tiempo](https://globalnews.ca/news/1590072/timeline-the-sweetest-heist) · [Global News, reportaje](https://globalnews.ca/news/1589998/how-did-18-million-dollars-worth-of-maple-syrup-go-missing-from-a-warehouse-in-quebec) · [Mental Floss](https://www.mentalfloss.com/food/worlds-greatest-maple-syrup-heist)
+
+### Caso 7. El inodoro de oro (Inglaterra, 2019)
+- 14 de septiembre de 2019, cerca de las 4:50 de la mañana, en el palacio de Blenheim. Inodoro de oro macizo de 18 quilates, de 98 kilos, que funcionaba de verdad; llevaba dos días instalado. Estaba asegurado en 4.7 millones de libras (unos 6 millones de dólares).
+- Se usaba con cita de tres minutos. Al arrancarlo del tubo hubo daños y se inundó el palacio. Entraron y salieron en menos de cinco minutos y medio.
+- Antes del robo, alguien de la familia del palacio dijo que no pensaba vigilarlo, porque no sería fácil de robar y quién sabe quién lo había usado: poner «algo así dijeron antes del robo».
+- El artista dijo: «ojalá fuera una broma». Uno de los ladrones sacó turno un día antes, lo usó, le tomó fotos y lo llamó «espléndido».
+- En junio de 2025 dos hombres recibieron cárcel (4 años, y 27 meses) y otro una pena suspendida. El oro nunca apareció. No decir nombres.
+- Fuentes: [Fiscalía de la Corona](https://www.cps.gov.uk/node/26621) · [AP en KTLA](https://ktla.com/news/ap-strange-news/ap-men-who-stole-6-million-golden-toilet-from-english-mansion-sentenced-to-prison-terms/amp/) · [AP en ABC13](https://abc13.com/post/solid-gold-toilet-stolen-from-blenheim-palace/5539563/) · [The Art Newspaper](https://www.theartnewspaper.com/2019/09/14/i-wish-it-was-a-prank-maurizio-cattelan-on-the-surreal-theft-of-his-golden-toilet) · [Yahoo UK](https://uk.news.yahoo.com/enigmatic-artist-made-4-8m-133446938.html) · [History](https://www.history.com/articles/winston-churchill-blenheim-palace-toilet) · [CBC](https://amp.cbc.ca/news/entertainment/cattelan-golden-toilet-theft-1.5284007)
+
+### Caso 8. La playa (Jamaica, 2008)
+- Entre mayo y julio de 2008 desapareció la arena de unos 400 metros de playa en Coral Spring, Trelawny. La prensa calculó 500 camiones; otros cálculos son más bajos, por eso se dice «hasta».
+- La policía comparó la arena de otras playas y las pruebas no lo confirmaron. Hubo sospechas de hoteles, camioneros y hasta de algunos policías.
+- Acusaron a cinco hombres y a una empresa; en febrero de 2011 se retiraron los cargos porque el testigo principal ya no quiso declarar (no hablar de amenazas). La arena nunca se recuperó.
+- El Observer de 2020 y Wikipedia dicen que no hubo arrestos: los periódicos de esos años muestran que sí. No decir nombres de hoteles ni de personas.
+- Fuentes: [The Guardian en Mail & Guardian](https://mg.co.za/article/2008-10-21-jamaican-police-left-stranded-after-thieves-steal-a-beach/) · [Jamaica Observer, 2009](https://www.jamaicaobserver.com/2009/01/25/fifth-suspect-arrested-in-sand-theft-probe/) · [Jamaica Gleaner, arrestos](https://past.jamaica-gleaner.com/power/5182) · [Gleaner, fianza](https://past.jamaica-gleaner.com/power/5211) · [Gleaner, empresa](https://past.jamaica-gleaner.com/power/6324) · [Observer, 2020](https://www.jamaicaobserver.com/2020/07/20/this-day-in-jamaican-history-thieves-steal-a-beach-in-trelawny/) · [Observer, juicio civil de 2011](https://www.jamaicaobserver.com/2011/07/05/photo-video-evidence-presented-at-sand-theft-trial/) · [blog que cita la noticia de los cargos retirados](https://commonsenseja.wordpress.com/2014/03/24/you-can-steal-an-entire-beach-in-jamaica-and-get-away-with-it/)
+
+### Caso 9. El ladrón de calcetines (San Mateo, California, 2011)
+- Dusty, un gato, se llevó unas 600 cosas de sus vecinos en tres años (2008 a 2011). Su récord fue de 11 cosas en una noche.
+- Se robó un traje de baño en dos viajes: primero la parte de abajo y, diez minutos después, la de arriba (en el video solo se ve como ropa tendida).
+- Encontraron un guante en la cama y uno le reclamó al otro por el desorden; la respuesta fue: «No fui yo. Creo que fue el gato».
+- Una cámara de noche de un programa de tele lo grabó. Salió en la tele nacional y encabezó un desfile de mascotas en mayo de 2011 y otra vez en 2019. Le pusieron un cascabel y cajas para que cada quien recogiera sus cosas. No decir nombres de personas.
+- Fuentes: [ABC7, el gato](https://abc7news.com/7856/) · [ABC7, famoso en el mundo](https://abc7news.com/post/klepto-cat-becomes-household-name-worldwide/7857/) · [ABC7, desfile](https://abc7news.com/5565896/) · [CBS y AP](https://www.cbsnews.com/sanfrancisco/news/san-mateo-cat-blamed-in-dozens-of-thefts) · [NBC News](https://www.nbcnews.com/id/wbna43468762) · [NBC Bay Area](https://www.nbcbayarea.com/news/local/san-mateo-thief-is-a-real-cat-burglar/1894412/?amp=1) · [Wikipedia](https://en.wikipedia.org/wiki/Dusty_the_Klepto_Kitty)

@@ -1,0 +1,33 @@
+{
+ "titulo": "El ladrón de calcetines (California, 2011)",
+ "quien": {"I": "Inspector Niebla", "M": "Memo", "V": "la vecina", "D": "la dueña", "E": "el esposo", "G": "el gato"},
+ "velocidad": {"I": 1.22, "M": 1.12, "V": 1.12, "D": 1.12, "E": 1.12, "G": 1.0},
+ "volumen": {"I": -17, "M": -17.5, "V": -17, "D": -17.5, "E": -17.5, "G": -17.5},
+ "entrada": 0.1,
+ "cola": 0.4,
+ "lineas": [
+  {"id": "robaron", "q": "V", "toma": [["H", 178.14, 180.54]], "texto": "¡Me robaron… el traje de *BAÑO!"},
+  {"id": "caso", "q": "I", "toma": [["H", 94.14, 96.3], ["H", 96.94, 99.18], ["H", 99.6, 100.42], ["H", 100.7, 101.4], ["H", 101.78, 102.96]], "texto": "*California, 2011. Alguien lleva *TRES años robando… guantes, toallas… ¡y *CALCETINES!"},
+  {"id": "yo", "q": "M", "toma": [["B", 0.32, 2.24]], "texto": "¿Y por qué me ven a *MÍ?"},
+  {"id": "fue", "q": "I", "toma": [["C", 104.1, 105.7]], "texto": "¿Fue *MEMO?"},
+  {"id": "dormido", "q": "M", "toma": [["H", 164.56, 165.22], ["H", 165.5, 167.08]], "texto": "¡Yo estaba *DORMIDO!"},
+  {"id": "pista1", "q": "I", "toma": [["H", 104.18, 104.96], ["H", 105.32, 106.92], ["H", 107.36, 108.18], ["H", 108.5, 110.32]], "texto": "Pista *uno: solo trabaja de *NOCHE. Su récord… *ONCE cosas en una noche."},
+  {"id": "pista2", "q": "I", "toma": [["H", 111.24, 112.04], ["H", 112.44, 114.1], ["H", 114.48, 115.88], ["H", 116.22, 117.74]], "texto": "Pista *dos: se robó la parte de *ABAJO… y a los diez minutos… ¡*VOLVIÓ por la de *ARRIBA!"},
+  {"id": "ordenado", "q": "V", "toma": [["H", 183.78, 185.7]], "texto": "¡Qué ladrón tan *ORDENADO!"},
+  {"id": "guantes", "q": "D", "toma": [["H", 192.12, 194.34]], "texto": "¡Amor! ¡Recoge tus *GUANTES!"},
+  {"id": "esposo", "q": "E", "toma": [["H", 201.06, 203.22]], "texto": "¡Yo no *FUI! Creo que fue…"},
+  {"id": "sospechas", "q": "I", "toma": [["C", 106.47, 108.64]], "texto": "¿Y *tú… de quién *sospechas?"},
+  {"id": "camara", "q": "I", "toma": [["H", 120.12, 121.86], ["H", 122.32, 123.4]], "texto": "Ponen una *CÁMARA de noche… y cae el *LADRÓN."},
+  {"id": "miau", "q": "G", "toma": [["J", 107.16, 107.9]], "texto": "¿*Miau?"},
+  {"id": "gato", "q": "I", "toma": [["H", 124.74, 125.56], ["H", 126.04, 128.88]], "texto": "¡Un *GATO! Seiscientas cosas… en *TRES años."},
+  {"id": "desfile", "q": "I", "toma": [["H", 129.56, 134.4]], "texto": "¿*CÁRCEL? ¡No! Salió en la *TELE… ¡y encabezó un *DESFILE!"},
+  {"id": "cerrado", "q": "I", "toma": [["C", 109.61, 110.91]], "texto": "¡Caso *cerrado!"},
+  {"id": "ven", "q": "M", "toma": [["B", 26.74, 27.28], ["B", 27.63, 28.81]], "texto": "¿Ven? ¡*YO no fui!"},
+  {"id": "calcetin", "q": "I", "toma": [["H", 135.48, 136.08], ["H", 136.3, 138.9]], "texto": "Memo… ¿por qué traes un calcetín de *CADA color?"},
+  {"id": "moda", "q": "M", "toma": [["H", 171.58, 173.12]], "texto": "¡Es… la *MODA!"},
+  {"id": "eh", "q": "M", "toma": [["B", 9.62, 12.07]], "texto": "Eh… ¡*SUSCRÍBANSE!"},
+  {"id": "final", "q": "I", "toma": [["C", 116.75, 117.77], ["C", 118.14, 120.22]], "texto": "*Suscríbete… o quedas como *SOSPECHOSO."}
+ ],
+ "otras_tomas": {"robaron": [["H", 180.9, 182.94]], "dormido (A esa hora…)": [["H", 168.0, 168.94], ["H", 169.2, 170.56]], "ordenado": [["H", 186.26, 187.26], ["H", 187.54, 188.42]], "guantes": [["H", 195.38, 196.1], ["H", 196.28, 197.78]], "esposo": [["H", 204.76, 205.52], ["H", 206.16, 208.02]], "miau (orgulloso, con culpa y mimoso)": [["J", 109.06, 109.94], ["J", 110.7, 111.6], ["J", 112.36, 113.28]], "moda": [["H", 174.0, 175.0]]},
+ "reacciones": []
+}
