@@ -1,0 +1,43 @@
+{
+  "titulo": "¿Por qué ya casi nadie puede escaparse de la cárcel?",
+  "velocidad": {"M": 1.13, "U": 1.12, "G": 1.18, "R": 1.15, "L": 1.12},
+  "volumen": {"M": -17.5, "U": -17.5, "G": -17, "R": -17.5, "L": -17.5},
+  "entrada": 0.12,
+  "cola": 0.5,
+  "lineas": [
+    {"id": "escape", "q": "M", "toma": ["E", 200, 1846], "texto": "¡Ya me *ESCAPÉ!"},
+    {"id": "bufanda", "q": "U", "toma": ["A", 4000, 6429], "texto": "¡Oiga! ¡Esa es mi *bufanda!", "hueco": 0.18},
+    {"id": "hoy", "q": "G", "toma": ["C", 9000, 13362], "texto": "¿Escaparse de la cárcel? Hoy es casi *IMPOSIBLE. Mira.", "hueco": 0.12},
+    {"id": "paso1", "q": "M", "toma": ["A", 16500, 19661], "texto": "Paso *uno: ¡un muñeco en mi cama!", "hueco": 0.14},
+    {"id": "almohada", "q": "R", "toma": [["C", 22000, 23880], ["E", 12240, 13474]], "texto": "Uno, dos… ¿¡una *almohada!?", "hueco": 0.2},
+    {"id": "cuentan", "q": "G", "toma": ["B2", 200, 5451], "texto": "Tarde. A todos los *cuentan: ¡mínimo *cinco veces al día!", "hueco": 0.28},
+    {"id": "paso2", "q": "M", "toma": ["A2", 8000, 11396], "texto": "Paso *dos: ¡me voy en la ropa *sucia!", "hueco": 0.14},
+    {"id": "oigo", "q": "L", "toma": ["A2", 15000, 17586], "texto": "¡Shhh! ¡Oigo un *corazón!", "hueco": 0.25},
+    {"id": "callate", "q": "M", "toma": ["B2", 21000, 22959], "texto": "¡*Cállate, corazón!", "hueco": 0.28},
+    {"id": "aparato", "q": "G", "toma": ["A2", 26000, 29971], "texto": "Ese aparato siente tus *latidos… ¡a través del camión!", "hueco": 0.12},
+    {"id": "paso3", "q": "M", "toma": ["A2", 34000, 36926], "texto": "Paso *tres: ¡no hay *perros!", "hueco": 0.14},
+    {"id": "gansos", "q": "G", "toma": ["A3", 200, 5842], "texto": "No. ¡Hay *GANSOS! En *Brasil, cuidan una cárcel de verdad.", "hueco": 0.55},
+    {"id": "zapato", "q": "M", "toma": ["A3", 10000, 12691], "texto": "¡Ay, ay, ay! ¡Mi *zapato!", "hueco": 0.15},
+    {"id": "paso4", "q": "M", "toma": ["A3", 16000, 18508], "texto": "Paso *cuatro: ¡*nadando!", "hueco": 0.4},
+    {"id": "alcatraz", "q": "G", "toma": ["A3", 22000, 27251], "texto": "De *Alcatraz lo intentaron *treinta *y *seis. Oficialmente… *nadie lo logró.", "hueco": 0.5},
+    {"id": "libre", "q": "M", "toma": ["A3", 32000, 34847], "texto": "¡Ahora sí! ¡Soy *LIBRE!", "hueco": 0.18},
+    {"id": "nueve", "q": "G", "toma": ["A3", 38000, 41631], "texto": "*Nueve de cada diez *vuelven… en menos de un *año.", "hueco": 0.22},
+    {"id": "salias", "q": "R", "toma": ["B4", 200, 2969], "texto": "Memo… hoy *salías libre.", "hueco": 0.2},
+    {"id": "que", "q": "M", "toma": ["B4", 8000, 9411], "texto": "¿¡*QUÉ!?", "hueco": 0.24},
+    {"id": "cinco", "q": "R", "toma": ["B4", 12500, 16706], "texto": "Pero, por escaparte… ¡hasta *cinco *años *más!", "hueco": 0.08},
+    {"id": "final", "q": "G", "toma": ["A4", 19500, 25691], "texto": "¿Qué intenta Memo en la parte *tres? ¡*Comenta! Y *suscríbete… o te pica el *ganso.", "hueco": 0.35},
+    {"id": "cuchara", "q": "U", "toma": ["E", 15000, 18082], "texto": "Psst… mijo… toma esta *cuchara.", "hueco": 0.32}
+  ],
+  "reacciones": [
+    {"id": "uf", "q": "M", "toma": ["D", 10000, 13082]},
+    {"id": "grito", "q": "M", "toma": ["D", 200, 2081]},
+    {"id": "jiji", "q": "M", "toma": ["D", 5000, 6489]},
+    {"id": "frio", "q": "M", "toma": ["D", 15000, 17586]},
+    {"id": "peste", "q": "M", "toma": ["D", 20000, 22351]},
+    {"id": "buaa", "q": "M", "toma": ["D", 25000, 26646]},
+    {"id": "jaja", "q": "G", "toma": ["D", 30000, 32691]},
+    {"id": "encontre", "q": "L", "toma": ["D", 35000, 37769]},
+    {"id": "jeje", "q": "U", "toma": ["D", 40000, 41567]},
+    {"id": "ayno", "q": "M", "toma": ["D", 45000, 47429]}
+  ]
+}
