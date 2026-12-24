@@ -296,7 +296,7 @@ export class Comisaria implements Lugar {
 
 /* ---------------------------------------------------------------- calle */
 
-const nube = (x: number, y: number, z: number, s: number, semilla: number, color = '#FFFFFF') => {
+export const nube = (x: number, y: number, z: number, s: number, semilla: number, color = '#FFFFFF') => {
 	const g = new THREE.Group();
 	const r = azar(semilla);
 	const m = lam(color, {emissive: color, emissiveIntensity: 0.35, fog: false});

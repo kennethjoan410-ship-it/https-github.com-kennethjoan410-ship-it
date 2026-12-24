@@ -23,8 +23,10 @@ SALE = os.path.join(b.MOTOR, 'public', 'reel', 'carcel')
 def preparar(ruta, l, g):
     x = b.leer(ruta)
     v = l.get('tempo', g['velocidad'][l['q']])
-    x = np.concatenate([b.suave(b.estirar(b.sin_pausas(x[int(d * SR): int(h * SR)].copy()), r or v)) for d, h, r in l.get('tramos', [[0, len(x) / SR, 0]])])
-    x = b.nivelar(x, l.get('db', g['volumen'][l['q']]))
+    db = l.get('db', g['volumen'][l['q']])
+    trozos = [b.suave(b.estirar(b.sin_pausas(x[int(d * SR): int(h * SR)].copy()), r or v)) for d, h, r in l.get('tramos', [[0, len(x) / SR, 0]])]
+    # "parejo": sube cada tramo por separado (para frases que terminan muy bajito)
+    x = np.concatenate([b.nivelar(q, db) for q in trozos]) if l.get('parejo') else b.nivelar(np.concatenate(trozos), db)
     i, f = b.orillas(x)
     x = x[max(0, int((i - 0.02) * SR)): int((f + 0.06) * SR)]
     i, f = b.orillas(x)
