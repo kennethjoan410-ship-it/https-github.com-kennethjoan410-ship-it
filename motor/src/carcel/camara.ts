@@ -119,9 +119,10 @@ export function poseEn(t: number, E: Ev, lisa = false): Pose {
 	];
 	for (const [e, amp, k] of g)
 		if (t >= e && t < e + 1) {
-			const x = amp * Math.exp(-(t - e) * k);
-			r.pos = mas(r.pos, [x * Math.sin((t - e) * 61), x * Math.cos((t - e) * 73), 0]);
-			r.mira = mas(r.mira, [x * 0.6 * Math.sin((t - e) * 67 + 1), x * 0.8 * Math.cos((t - e) * 59), 0]);
+			// pocas sacudidas y cortitas: se siente el golpe sin que parpadee la pantalla
+			const x = amp * Math.exp(-(t - e) * k * 1.45);
+			r.pos = mas(r.pos, [x * Math.sin((t - e) * 33), x * Math.cos((t - e) * 40), 0]);
+			r.mira = mas(r.mira, [x * 0.6 * Math.sin((t - e) * 36 + 1), x * 0.8 * Math.cos((t - e) * 31), 0]);
 		}
 	return r;
 }

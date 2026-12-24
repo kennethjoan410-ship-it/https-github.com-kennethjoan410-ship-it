@@ -14,8 +14,8 @@ export const olaEn = (t: number, E: Mesa['E']) => (t < E.oficial + 0.05 ? 9 : le
 export function escenaMar(o: Mesa): Escena {
 	const {E, act, memo, foca, X} = o;
 	const lugar = new Mar();
-	const gotas = crearSalpicon(3, 90);
-	const gotas2 = crearSalpicon(8, 60);
+	const gotas = crearSalpicon(3, 60);
+	const gotas2 = crearSalpicon(8, 34);
 	const aros = [crearAro('#FFFFFF'), crearAro('#FFFFFF')];
 	lugar.raiz.add(gotas.mesh, gotas2.mesh, ...aros.map((r) => r.o));
 	const brinca = E.nadando + 0.24;

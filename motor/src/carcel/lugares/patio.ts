@@ -105,6 +105,8 @@ export class Patio implements Lugar {
 		jardin(raiz, -3.5, 9, -0.9, 3.4, 170, 8);
 		luces(raiz, '#FFFFFF', '#B5DDA2', 2.15, '#FFF1D6', 2.1, [-3.5, 8, 8], [1, 1, 0], 6);
 	}
+	/** material de la malla: se aclara cuando pasa rápido por detrás */
+	alambre!: THREE.MeshBasicMaterial;
 	/** malla de alambre */
 	private malla() {
 		const g = letrero(3.4, 2.1, (c, W, H) => {
@@ -120,6 +122,7 @@ export class Patio implements Lugar {
 				c.stroke();
 			}
 		}, 260);
+		this.alambre = g.material as THREE.MeshBasicMaterial;
 		for (let i = 0; i < 6; i++) {
 			const m = i ? g.clone() : g;
 			m.position.set(-3.3 + i * 3.4, 1.19, -2.3);

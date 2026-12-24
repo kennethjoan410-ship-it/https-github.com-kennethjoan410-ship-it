@@ -3,7 +3,7 @@ import {CAPA} from '../../banco/figuras';
 import {clamp, easeInOutSine, easeOutCubic, lerp, prog} from '../../util';
 import {Patio, SETO} from '../lugares/patio';
 import {hueso, picoFalso} from '../utileria';
-import {A, brinco, entra, type Escena, G, type Mesa, PU, RE, SE, vibra} from './base';
+import {A, entra, type Escena, type Mesa, PU, RE, SE, vibra} from './base';
 
 /* 4. No hay perros… hay gansos. Memo se disfraza, lo descubren y pierde el zapato. */
 
@@ -11,7 +11,7 @@ import {A, brinco, entra, type Escena, G, type Mesa, PU, RE, SE, vibra} from './
 const SALTOS = [{x0: 0.72, x1: 0.93, z1: 1.05}, {x0: -0.72, x1: -0.93, z1: 0.95}, {x0: 1.5, x1: 1.34, z1: 0.15}, {x0: -1.5, x1: -1.36, z1: 0.1}, {x0: 0.5, x1: 0.66, z1: -0.55}, {x0: -0.4, x1: -0.62, z1: -0.55}];
 
 /** por dónde va corriendo Memo en la persecución (hacia la izquierda) */
-export const HUYE = {de: 3.55, a: -1.75};
+export const HUYE = {de: 3.1, a: -0.7};
 
 export function escenaPatio(o: Mesa): Escena {
 	const {E, act, memo, jefe, tropa, X} = o;
@@ -70,7 +70,7 @@ export function escenaPatio(o: Mesa): Escena {
 			{t: tira - 0.1, d: 0.05, v: 1.4, q: {mira: 0.6, pupila: [0.9, -0.8], manoI: [-0.38, 0.24], manoD: [0.34, 0.02], tronco: -0.2, cabeza: 0.1}},
 			{t: tira + 0.1, d: 0.05, v: 1.3, q: {boca: 0.5, manoD: [0.44, 0.04], formaD: A, mira: 0.8, tronco: -0.06}},
 			{t: E.zapato + 0.42, q: {mira: -0.5, manoI: [-0.3, 0.36], manoD: [0.36, 0.3], tronco: -0.14, pupila: [0, 0]}},
-		], 'M', [{t0: huye, t1: E.c5 + 0.12, de: [HUYE.de, 0.75], a: [HUYE.a, 0.9], corre: 1, paso: 0.52, suave: 0.06}]),
+		], 'M', [{t0: huye, t1: E.c5 + 0.12, de: [HUYE.de, 0.75], a: [HUYE.a, 0.9], corre: 1, paso: 0.375, suave: 0.06}]),
 	};
 
 	return {
@@ -80,6 +80,7 @@ export function escenaPatio(o: Mesa): Escena {
 			const s = entra(t, E.honk + 0.1, 0.26, 1.3);
 			lugar.rama.rotation.z = 0.02 * Math.sin(t * 2.2) - 1.15 * s + 0.1 * vibra(t, E.honk + 0.3, 5, 20);
 			lugar.rama.position.set(rama0.x - 0.42 * s, rama0.y - 0.3 * s, rama0.z);
+			lugar.alambre.opacity = lerp(1, 0.4, prog(t, huye, huye + 0.1));
 			lugar.alquila.rotation.z = 0.03 * Math.sin(t * 2.6) + 0.12 * vibra(t, E.gansos, 5, 20);
 
 			suelto.visible = false;
@@ -164,14 +165,12 @@ export function escenaPatio(o: Mesa): Escena {
 			plumas.poner(t - tira, [mx + 0.34, 0.35, 0.95], 0.42, 0.02);
 			zapato.rotation.z = -0.5 + 0.3 * Math.sin(t * 15);
 			tropa.slice(0, 3).forEach((g, i) => {
-				const x = mx + 1.95 + i * 0.86 - 0.3 * prog(t, huye, E.c5);
+				// al morder, los demás se quedan atrás para que se vea el zapato
+				const x = mx + 1.95 + i * 0.86 - 0.2 * prog(t, huye, tira) + 2.2 * prog(t, tira - 0.12, tira + 0.34) ** 2;
 				g.poner({x, z: 0.5 + 0.42 * (i % 2), y: 0.04 * Math.abs(Math.sin(t * 16 + i)), escala: 1.02, mira: -1, paso: t * 3.2 + i * 0.3, bravo: 1, pico: i === 0 ? 0.12 : Math.max(0, Math.sin(t * 13 + i * 2)), alas: 0.3 + 0.4 * Math.abs(Math.sin(t * 9 + i * 2)), estira: [0.04, 0.06]}, c);
 			});
 			X.pico2.visible = true;
 			X.pico2.rotation.z = 0.08 * Math.sin(t * 15);
-			void SE;
-			void G;
-			void brinco;
 		},
 	};
 }

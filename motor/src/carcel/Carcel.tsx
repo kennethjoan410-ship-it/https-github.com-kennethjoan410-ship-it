@@ -128,7 +128,9 @@ export const Carcel: React.FC<PropsCarcel> = ({tiempos, soloMundo, dpr = 1}) => 
 						<br />
 						<span style={{color: '#C9C4D6', fontSize: 30}}>Reuters, 2023</span>
 					</Nota>
-					<Rayas t={t} desde={E.ay1 - 0.1} hasta={E.zapato - 0.1} />
+					<AbsoluteFill style={{opacity: 0.42}}>
+						<Rayas t={t} desde={E.ay1 - 0.1} hasta={E.zapato - 0.1} />
+					</AbsoluteFill>
 					<Onomatopeya t={t} desde={E.zapato - 0.04} hasta={E.c5} x={px([huyeEn(t, E) + 0.75, 1.5, 0.9])[0]} y={px([huyeEn(t, E) + 0.75, 1.62, 0.9])[1]} texto="¡Ñac!" tam={120} color="#FFD23F" />
 
 					{/* 5. el mar */}
