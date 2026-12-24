@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {Destellos} from '../../../carcel/utileria';
-import {crearPuf} from '../../../coco/efectos';
+import {crearAterrizaje} from '../../../coco/efectos';
 import {easeInOutSine, prog} from '../../../util';
 import {FLASHES} from '../eventos';
 import {PEDESTAL} from '../lugares';
@@ -61,14 +61,14 @@ export function escenaParis(o: Mesa): Escena {
 	const {E, act, niebla} = o;
 	const lugar = o.lugares.paris();
 	const extra = new THREE.Group();
-	const puf = crearPuf(12);
-	extra.add(puf.mesh);
+	const polvito = crearAterrizaje(12);
+	extra.add(polvito.g);
 	const baja = ATERRIZA(E);
 	const X0 = -0.3;
 	const a = {
 		i: act(niebla, E.c3 - 0.3, E.c3b + 0.2, [
 			{t: E.c3 - 0.3, corte: true, q: {x: X0, z: 0.5, manoI: [-0.44, 0.34], manoD: [0.44, 0.34], formaI: PU, formaD: PU, codoI: [-1, 0.1], codoD: [1, 0.1], gesto: 0.8, ojos: 'normal', pupila: [0.2, -0.8], cejasSuben: 0.6, pieI: [-0.16, 0.06], pieD: [0.13, 0.12], puntaI: -0.5, puntaD: -0.5}},
-			{t: baja - 0.03, d: 0.05, v: 1.5, q: {baja: 0.22, manoI: [-0.34, 0.02], manoD: [0.34, 0.02], pieI: [-0.2, 0], pieD: [0.2, 0], puntaI: 0, puntaD: 0, pupila: [0, 0], cejasSuben: 0}},
+			{t: baja - 0.03, d: 0.05, v: 1.5, q: {baja: 0.22, manoI: [-0.34, 0.02], manoD: [0.34, 0.02], pieI: [-0.2, 0], pieD: [0.2, 0], puntaI: -1, puntaD: 1, pupila: [0, 0], cejasSuben: 0}},
 			{t: baja + 0.16, d: 0.08, v: 1.4, q: {baja: 0, pieI: [-0.1, 0], pieD: [0.1, 0], manoI: [-0.2, -0.1], formaI: PU, codoI: [-1, 0.1], manoD: [0.2, 0.02], formaD: A, cejas: -0.5, gesto: 0.5}},
 			{t: Math.max(E.ano + 0.06, baja + 0.3), d: 0.08, v: 1.5, q: {manoD: [0.48, 0.2], formaD: SE, mira: 0.5, pupila: [0.8, 0.4], cejasSuben: 0.8, tronco: -0.05, cabeza: -0.06}},
 			{t: E.ano + 0.75, d: 0.1, q: {mira: 0, pupila: [0, 0], cabeza: 0.06, tronco: 0.03}},
@@ -85,7 +85,7 @@ export function escenaParis(o: Mesa): Escena {
 			const mece = (1 - k) * Math.sin((t - E.c3) * 7);
 			o.inspector({...q, x: (q.x ?? X0) + 0.14 * mece, y: alto, giro: 0.1 * mece}, c, t, 1 - 0.75 * easeInOutSine(prog(t, baja - 0.05, baja + 0.3)));
 			niebla.saluda(0.8 * brinco(t, baja + 0.1, baja + 0.52) + 0.35 * (1 - k));
-			puf.poner(t - baja, [X0, 0.05, 0.62], 1.1);
+			polvito.poner(t - baja, [X0, 0.05, 0.56], 1.1);
 			lugar.letrero.rotation.z = 0.03 * Math.sin(t * 2.4) + 0.1 * vibra(t, E.ano + 0.04, 4, 16);
 			lugar.letrero.scale.setScalar(1 + 0.1 * entra(t, E.ano, 0.18) * (1 - prog(t, E.ano + 0.5, E.ano + 0.8)));
 		},

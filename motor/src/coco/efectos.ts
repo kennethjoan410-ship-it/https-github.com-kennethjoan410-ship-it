@@ -89,6 +89,19 @@ export const crearFlores = (semilla = 6) =>
 export const crearPuf = (semilla = 7) =>
 	new Estallido({g: bola(1, 2, 0.06, 3), m: lam('#ffffff', {emissive: '#777777'}), n: 26, colores: ['#FFFFFF', '#F2F6FA', '#E4ECF2'], semilla, fuera: [0.5, 1.9], arriba: [-0.6, 1.9], grav: -0.6, roce: 4.2, vida: [0.35, 0.75], tam: [0.1, 0.24], giro: 1});
 
+/** polvito de un aterrizaje: sale a los dos lados, pegado al suelo, y deja ver los pies */
+export function crearAterrizaje(semilla = 11) {
+	const lados = [-1, 1].map(
+		(l) =>
+			new Estallido({g: bola(1, 2, 0.06, 3), m: lam('#ffffff', {emissive: '#777777'}), n: 15, colores: ['#FFFFFF', '#F4EEF6', '#E7DFEC'], semilla: semilla + l, desde: (l * Math.PI) / 2 - 0.55, hasta: (l * Math.PI) / 2 + 0.55, fuera: [1.4, 4.8], arriba: [0, 1.5], grav: 0.3, roce: 4.8, vida: [0.3, 0.62], tam: [0.05, 0.14], giro: 1}),
+	);
+	const g = new THREE.Group();
+	g.add(...lados.map((x) => x.mesh));
+	/** c: el punto entre los dos pies; abre: qué tan separados están */
+	const poner = (dt: number, c: V3, esc = 1, abre = 0.2) => lados.forEach((x, i) => x.poner(dt, [c[0] + (i ? abre : -abre), c[1], c[2]], esc, c[1]));
+	return {g, poner};
+}
+
 /** aro que se abre en el suelo o en el agua */
 export function crearAro(color: string) {
 	const m = bas(color, {transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide});
