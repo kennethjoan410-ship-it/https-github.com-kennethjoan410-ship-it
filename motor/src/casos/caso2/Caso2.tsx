@@ -138,7 +138,7 @@ export const Caso2: React.FC<PropsCaso> = ({tiempos, soloMundo, dpr = 1}) => {
 					<Onomatopeya t={t} desde={E.protegia - 0.08} hasta={E.c15} x={790} y={560} texto="toc toc" tam={96} color="#FFFFFF" tiembla={0.5} />
 
 					{/* 15. a su casa */}
-					<Nota t={t} desde={E.casa - 0.02} hasta={E.c16} x={540} y={340} tam={38}>
+					<Nota t={t} desde={E.c15 + 0.16} hasta={E.c16} x={540} y={340} tam={38}>
 						Se cree que Leonardo la llevó a Francia
 					</Nota>
 

@@ -40,8 +40,8 @@ const Cuadro: React.FC<{cam: THREE.PerspectiveCamera; t: number}> = ({cam, t}) =
 		o.lugar.cielo(0.12);
 		o.lugar.cuerda.visible = false;
 		o.lugar.miran(0.1, 1.0, 1, t);
-		o.memo.poner({x: 0.08, z: 1.35, escala: 1.08, manoI: [-0.15, -0.27], formaI: 'sostiene', codoI: [-1, 0], manoD: [0.15, -0.27], formaD: 'sostiene', codoD: [1, 0], ojos: 'susto', pupila: [-0.85, 0.05], cejas: 0.8, cejasSuben: 1, gesto: 0.9, boca: 0.5, anchoBoca: 0.13, cabeza: 0.06, hombros: 0.05}, c);
-		o.lisa.poner({x: 0.08, y: 0.72, z: 1.47, escala: 0.78, giro: 0.05, gesto: 1, ojoD: 'feliz', pupila: [0, 0], manoD: [-0.13, 0.13], formaD: 'senala', giroD: 0.15, codoD: [1, -0.6]}, c);
+		o.memo.poner({x: 0.08, z: 1.35, escala: 1.08, manoI: [-0.14, -0.27], formaI: 'sostiene', codoI: [-1, 0], manoD: [0.14, -0.27], formaD: 'sostiene', codoD: [1, 0], ojos: 'susto', pupila: [-0.85, 0.05], cejas: 0.8, cejasSuben: 1, gesto: 0.9, boca: 0.5, anchoBoca: 0.13, cabeza: 0.06, hombros: 0.05}, c);
+		o.lisa.poner({x: 0.08, y: 0.66, z: 1.47, escala: 0.72, giro: 0.05, gesto: 1, ojoD: 'feliz', pupila: [0, 0], manoD: [-0.13, 0.13], formaD: 'senala', giroD: 0.15, codoD: [1, -0.6]}, c);
 		o.lupa.ve(1, 0.4, 0);
 		o.niebla.poner({x: -0.76, z: 0.72, escala: 0.98, mira: 0.3, manoD: [0.06, 0.17], formaD: 'puno', manoI: [-0.32, 0.26], formaI: 'senala', cejas: -0.7, gesto: 0.5, boca: 0.5, curva: 0.08, cabeza: 0.05}, c);
 		o.niebla.vida(0.4, 1, 0.5);
