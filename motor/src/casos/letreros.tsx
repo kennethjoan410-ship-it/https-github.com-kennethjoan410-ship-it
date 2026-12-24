@@ -138,7 +138,7 @@ export const Marco: React.FC<Rato> = ({t, desde, hasta}) => {
 };
 
 /** orilla ondulada de recuerdo: «esa noche…» */
-export const Recuerdo: React.FC<Rato & {texto: string; /** el letrero se va antes que la orilla */ letrero?: number}> = ({t, desde, hasta, texto, letrero = hasta}) => {
+export const Recuerdo: React.FC<Rato & {texto: string; /** el letrero se va antes que la orilla */ letrero?: number; y?: number}> = ({t, desde, hasta, texto, letrero = hasta, y = 232}) => {
 	if (t < desde || t > hasta) return null;
 	const k = easeOutCubic(prog(t, desde, desde + 0.2)) * (1 - prog(t, hasta - 0.1, hasta));
 	const n = 26;
@@ -157,7 +157,7 @@ export const Recuerdo: React.FC<Rato & {texto: string; /** el letrero se va ante
 				<path fillRule="evenodd" fill="#FFF6E2" d={`M-10 -10H${W + 10}V${H + 10}H-10Z M${pts.join('L')}Z`} />
 				<path fill="none" stroke={TINTA} strokeWidth={8} strokeLinejoin="round" d={`M${pts.join('L')}Z`} />
 			</svg>
-			<div style={{...letra, position: 'absolute', left: 540, top: 232, transform: `translate(-50%,-50%) scale(${Math.max(0.001, easeOutBack(prog(t, desde + 0.04, desde + 0.24), 1.8) * (1 - prog(t, letrero - 0.12, letrero)))}) rotate(-2deg)`, background: '#7D52CC', color: '#fff', fontSize: 58, lineHeight: 1, padding: '14px 30px 17px', borderRadius: 20, border: `7px solid ${TINTA}`, boxShadow: '0 9px 0 rgba(0,0,0,0.25)'}}>{texto}</div>
+			<div style={{...letra, position: 'absolute', left: 540, top: y, transform: `translate(-50%,-50%) scale(${Math.max(0.001, easeOutBack(prog(t, desde + 0.04, desde + 0.24), 1.8) * (1 - prog(t, letrero - 0.12, letrero)))}) rotate(-2deg)`, background: '#7D52CC', color: '#fff', fontSize: 58, lineHeight: 1, padding: '14px 30px 17px', borderRadius: 20, border: `7px solid ${TINTA}`, boxShadow: '0 9px 0 rgba(0,0,0,0.25)'}}>{texto}</div>
 		</>
 	);
 };

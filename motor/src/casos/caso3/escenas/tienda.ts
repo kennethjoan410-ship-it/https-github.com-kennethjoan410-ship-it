@@ -62,7 +62,7 @@ export function escenaGrito(o: Mesa): Escena {
 			const q: PoseB = {...a.b.en(t), x: lerp(0.2, 0.03, cae), y: lerp(1.5, PARADO, cae) - 0.235 * 0.92 * (1 - est) + 0.12 * brinco(t, sella - 0.02, sella + 0.24), z: lerp(0.2, 0.6, cae), escala: 0.94, estira: est, onda: t < pega ? 1.2 : 0.25 + 1.4 * Math.abs(golpe), fase: t * 9, llora, rubor: 0.6 + 0.8 * llora};
 			if (t < pega) q.manoI = q.manoD = undefined;
 			billete.poner(q, c);
-			puf.poner(t - pega, [0.03, MOSTRADOR + 0.05, 0.62], 0.42);
+			puf.poner(t - pega, [0.03, MOSTRADOR + 0.06, 0.36], 0.62);
 		},
 	};
 }

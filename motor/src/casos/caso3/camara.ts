@@ -38,9 +38,9 @@ function armarTomas(E: Ev): Toma[] {
 		{t: E.c5, dur: 0, f: (t) => p([-0.02, 1.5, lerp(4.7, 4.5, prog(t, E.c5, E.papel))], [-0.02, 1.42, 0.6], 44, 0)},
 		{t: AVION(E)[1] - 0.06, dur: 0.12, ease: golpe, f: () => p([-0.36, 1.55, 4.0], [-0.36, 1.5, 0.8], 44, -20)},
 		// 6. pista dos
-		{t: E.c6, dur: 0, f: (t) => p([-3.0, 1.5, lerp(6.3, 6.1, prog(t, E.c6, E.mal))], [-3.0, 1.7, 0.3], 44, -20)},
-		{t: LETRAS(E)[0] - 0.05, dur: 0.14, ease: golpe, f: () => p([-3.0, 1.6, 5.8], [-3.0, 1.78, 0.3], 44, -20)},
-		{t: LETRAS(E)[1] + 0.3, dur: 0.26, ease: easeInOutCubic, f: () => p([-2.86, 1.5, 5.5], [-2.86, 1.6, 0.4], 44, -20)},
+		{t: E.c6, dur: 0, f: (t) => p([-3.0, 1.5, lerp(6.3, 6.1, prog(t, E.c6, E.mal))], [-3.0, 1.7, 0.3], 44, 60)},
+		{t: LETRAS(E)[0] - 0.05, dur: 0.14, ease: golpe, f: () => p([-3.0, 1.6, 5.8], [-3.0, 1.78, 0.3], 44, 60)},
+		{t: LETRAS(E)[1] + 0.3, dur: 0.26, ease: easeInOutCubic, f: () => p([-2.86, 1.5, 5.5], [-2.86, 1.62, 0.4], 44, 60)},
 		// 7. pista tres
 		{t: E.c7, dur: 0, f: (t) => {
 			const x = Math.min(7.72, Math.max(0.95, misterioEn(t - 0.06, E) - 0.3));
@@ -78,7 +78,7 @@ function armarTomas(E: Ev): Toma[] {
 		// 15. el pago
 		{t: E.c15, dur: 0, f: (t) => p([0.06, 1.35, lerp(5.0, 4.8, prog(t, E.c15, SACA(E)))], [0.06, 1.18, 0.2], 44, 40)},
 		{t: SACA(E) - 0.04, dur: 0.16, ease: golpe, f: () => p([0.08, 1.32, 4.5], [0.08, 1.16, 0.3], 44, 50)},
-		{t: E.estos - 0.02, dur: 0.24, ease: easeInOutCubic, f: () => p([0.06, 1.38, 4.9], [0.06, 1.18, 0.1], 44, 90)},
+		{t: E.estos - 0.02, dur: 0.24, ease: easeInOutCubic, f: () => p([0.06, 1.38, 4.9], [0.06, 1.18, 0.1], 44, 60)},
 		// 16. el estreno
 		{t: E.c16, dur: 0, f: (t) => p([0.04, 0.95, lerp(6.4, 5.6, prog(t, E.c16, llega))], [0.04, 1.5, 0], 44, 20)},
 		{t: llega - 0.06, dur: 0.24, ease: easeInOutCubic, f: (t) => p([0.05, 1.05, lerp(4.75, 4.55, prog(t, llega, E.gano))], [0.05, 1.0, 0.3], 44, 40)},

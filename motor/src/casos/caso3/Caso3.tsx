@@ -65,7 +65,7 @@ export const Caso3: React.FC<PropsCaso> = ({tiempos, soloMundo, dpr = 1}) => {
 	const ps = COMPRAS(E);
 	const multa: [string, string, number] = t < E.dia - 0.02 ? ['1 año', 'de cárcel', E.ano1] : t < E.multaUn - 0.02 ? ['1 año y 1 día', 'de cárcel', E.dia] : ['$1', '¡de multa!', E.multaUn];
 
-	const ySub = t < E.c2 ? 1480 : t >= E.memo - 0.1 && t < E.c5 ? 1520 : t >= E.c6 && t < E.c7 ? 1565 : t >= E.sus1 - 0.3 && t < E.c21 ? 1530 : 1460;
+	const ySub = t < E.c2 ? 1480 : t >= E.memo - 0.1 && t < E.c5 ? 1520 : t >= E.c6 && t < E.c7 ? 1565 : t >= E.conUno - 0.05 && t < E.c16 ? 1400 : t >= E.gano - 0.04 && t < E.c17 ? 1572 : t >= E.sus1 - 0.3 && t < E.c21 ? 1530 : 1460;
 
 	return (
 		<AbsoluteFill style={{backgroundColor: '#1C1A5A'}}>
@@ -89,7 +89,7 @@ export const Caso3: React.FC<PropsCaso> = ({tiempos, soloMundo, dpr = 1}) => {
 					{/* 2. Nueva York y la ventana */}
 					<LugarFecha t={t} desde={E.c2 + 0.02} hasta={E.c2b - 0.02} x={540} y={350} lugar="Nueva York" fecha="1938" cambioFecha={E.ano - 0.02} />
 					<Nombre t={t} desde={E.ano + 0.3} hasta={E.c2b - 0.02} x={350} y={1290} nombre="Inspector Niebla" que="entra por donde sea" color="#4A3F9E" />
-					<Onomatopeya t={t} desde={TAPA(E)} hasta={E.c2b} x={Math.min(880, px([-1.86, 0.3, 0.5])[0])} y={px([-1.86, 0.5, 0.5])[1]} texto="¡clang!" tam={92} color="#FFFFFF" tiembla={0.6} />
+					<Onomatopeya t={t} desde={TAPA(E)} hasta={E.c2b} x={Math.min(880, px([-1.86, 0.3, 0.5])[0])} y={px([-1.86, 0.78, 0.5])[1]} texto="¡clang!" tam={92} color="#FFFFFF" tiembla={0.6} />
 					<Dato t={t} desde={PLAF(E)} hasta={E.c3} x={540} y={350} numero="$1" abajo="¡cada uno!" cambio={E.dolar - 0.02} tam={250} />
 
 					{/* 4. el título */}
@@ -133,7 +133,7 @@ export const Caso3: React.FC<PropsCaso> = ({tiempos, soloMundo, dpr = 1}) => {
 					<Dato t={t} desde={E.deMas + 0.1} hasta={E.c13 - 0.02} x={540} y={350} numero="73" abajo="años cumplidos" cambio={E.setenta} tam={240} />
 
 					{/* 13. así pagaba */}
-					<Recuerdo t={t} desde={E.c13} hasta={E.c14} texto="Así pagaba" />
+					<Recuerdo t={t} desde={E.c13} hasta={E.c14} texto="Así pagaba" y={344} />
 					<Onomatopeya t={t} desde={CLIN(E)} hasta={E.asi - 0.1} x={Math.min(870, px([0.95, 1.4, 0.5])[0])} y={px([0.9, 1.78, 0.5])[1]} texto="¡clin!" tam={110} color="#FFD23F" />
 
 					{/* 14 y 15. el juzgado */}
@@ -147,7 +147,7 @@ export const Caso3: React.FC<PropsCaso> = ({tiempos, soloMundo, dpr = 1}) => {
 					<Onomatopeya t={t} desde={DESMAYO(E)[1]} hasta={E.c16} x={250} y={1250} texto="¡Pum!" tam={130} color="#FF9CC2" tiembla={0.5} />
 
 					{/* 16. la película */}
-					<Nota t={t} desde={E.c16 + 0.1} hasta={E.gano - 0.02} x={540} y={330} tam={52}>
+					<Nota t={t} desde={E.c16 + 0.1} hasta={E.gano - 0.02} x={540} y={t < E.pelicula + 0.04 ? 330 : 450} tam={52}>
 						Película de 1950
 					</Nota>
 					<Etiquetita t={t} desde={E.gano + 0.06} hasta={E.c17} x={Math.max(170, px([-0.56, 0.3, 1.2])[0])} y={px([-0.56, 0.24, 1.2])[1]} texto="Billetes" color="#2F8F56" />

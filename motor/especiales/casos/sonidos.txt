@@ -33,6 +33,23 @@ tictac_mesa     foley-desk-clock-ticking-bed-0897
 vapor           foley-steam-wand-hiss-01
 vidrio          foley-tempered-side-window-breaking-shatter-14890
 
+# --- caso 3
+arruga          foley-paper-crumple-11632
+avioncito       whoosh-paper-airplane-flyby-near-miss-14160
+baraja          fun-card-shuffle-11402
+bocina_vieja    fun-vintage-car-horn-7150
+caja_registradora fun-cha-ching-01
+campana_tienda  ding-shop-door-bell-11615
+foco_flash      pop-flash-bulb-pop-and-recharge-1132
+imprenta        foley-printing-press-hall-ambience-wide-14847
+lluvia_monedas  foley-coins-pour-11611
+negado          stamp-access-denied-buzz-0080
+ninos_celebran  reaction-children-cheering-at-a-parade-14694
+proyector       foley-old-film-projector-transport-single-13724
+sarten          foley-metal-frying-pan-hit-12433
+tijeras         foley-scissors-snip-11414
+una_moneda      foley-single-coin-drop-6226
+
 # --- ya bajados, guardados para los casos que siguen
 aparece         ding-appearance-sparkle-0012
 barco           foley-ship-horn-7157

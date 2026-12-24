@@ -117,7 +117,7 @@ export function escenaPago(o: Mesa): Escena {
 			agente.baja(1);
 			agente.pon(0.5 * brinco(t, cae, pega + 0.1) + 0.02, -0.7 * d);
 			agente.poner({...a.a.en(t), giro: 1.46 * f + 0.05 * vibra(t, pega, 6, 26), y: 0.12 * f, x: AX + 0.02 * d, z: 0.35 + 0.8 * d}, c);
-			polvo.poner(t - pega, [AX + 0.9, 0.04, 1.1], 0.8, 0.4);
+			polvo.poner(t - pega, [AX + 0.75, 0.04, 0.9], 0.6, 0.9);
 			mareo.actualizar(t, prog(t, pega, pega + 0.12), [AX + 1.42, 0.52, 1.25], c);
 			if (t > saca - 0.02) billete.poner({...a.b.en(t), x: lerp(HX - 0.2, BX, k), y: lerp(0.66, 0.9, k) + 0.02 * Math.sin(t * 7), z: 0.95, escala: 0.66 * Math.max(0.15, k), giro: 0.07 * Math.sin(t * 6), onda: 0.35, fase: t * 9}, c);
 			brilla.poner(t, [BX, 0.95, 0.8], brinco(t, saca, saca + 1.0));

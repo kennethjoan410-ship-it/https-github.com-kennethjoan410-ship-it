@@ -138,7 +138,7 @@ def ambiente(x, tramos, semilla=0, filtro=None, desfase=0.031):
 		x = seguido(x, S.dur, semilla)
 	if filtro:
 		x = filtrar(x, filtro)
-	x = x[:S.n]
+	x = np.pad(x, (0, max(0, S.n - len(x))))[:S.n]
 	db = np.interp(np.arange(S.n) / SR, [p[0] for p in tramos], [p[1] for p in tramos])
 	x = x * suavizar(np.where(db < -89, 0, 10 ** (db / 20)), int(0.04 * SR)).astype(np.float32)
 	S.AMBIENTE[:, 0] += x
