@@ -48,8 +48,8 @@ function armarTomas(E: Ev): Toma[] {
 		{t: E.yUn - 0.06, dur: 0.3, ease: easeInOutCubic, f: (t) => p([3.95, 1.45, lerp(4.7, 4.4, prog(t, E.yUn, E.abrio))], [3.95, 1.2, -0.5], 44, 40)},
 		{t: E.abrio - 0.04, dur: 0.16, ease: golpe, f: () => p([3.85, 1.45, 4.7], [3.85, 1.25, -0.6], 44, 40)},
 		// 8. el plomero
-		{t: E.c8, dur: 0, f: (t) => p([3.86, 1.45, lerp(4.5, 4.25, prog(t, E.c8, E.aqui))], [3.84, 1.2, 0], 44, 60)},
-		{t: E.aqui - 0.05, dur: 0.14, ease: golpe, f: () => p([4.0, 1.5, 3.8], [3.98, 1.28, 0.1], 44, 60)},
+		{t: E.c8, dur: 0, f: (t) => p([3.9, 1.45, lerp(4.5, 4.25, prog(t, E.c8, E.aqui))], [3.88, 1.2, 0], 44, 60)},
+		{t: E.aqui - 0.05, dur: 0.14, ease: golpe, f: () => p([4.06, 1.5, 3.9], [4.04, 1.28, 0.1], 44, 60)},
 		// 9. Picasso
 		{t: E.c9, dur: 0, f: (t) => p([-0.1, 1.55, lerp(5.6, 5.35, prog(t, E.c9, E.pablo))], [-0.1, 1.5, 1.4], 44, 60)},
 		{t: E.pablo - 0.2, dur: 0.24, ease: easeInOutCubic, f: (t) => p([0, 1.4, lerp(5.0, 4.8, prog(t, E.pablo, E.picasso))], [0, 1.3, 0], 44, 60)},
@@ -73,7 +73,7 @@ function armarTomas(E: Ev): Toma[] {
 		{t: E.c14, dur: 0, f: (t) => p([0.02, 1.2, lerp(3.5, 3.3, prog(t, E.c14, E.peruggia))], [0.02, 1.02, 0.4], 44, 40)},
 		{t: E.peruggia - 0.06, dur: 0.12, ease: golpe, f: () => p([0.02, 1.2, 3.0], [0.02, 1.0, 0.4], 44, 40, 0.05)},
 		{t: E.c14b, dur: 0, f: (t) => p([-0.36, 1.55, lerp(4.4, 4.1, prog(t, E.c14b, E.protegia))], [-0.38, 1.5, -1.2], 44, 40)},
-		{t: E.protegia - 0.12, dur: 0.2, ease: golpe, f: () => p([-0.2, 1.75, 2.8], [-0.22, 1.72, -1.4], 44, 50)},
+		{t: E.protegia - 0.12, dur: 0.2, ease: golpe, f: () => p([-0.31, 1.75, 2.85], [-0.33, 1.72, -1.4], 44, 50)},
 		// 15. a su casa
 		{t: E.c15, dur: 0, f: (t) => p([0.12, 1.3, lerp(4.0, 3.8, prog(t, E.c15, E.casa))], [0.12, 1.12, 0.1], 44, 60)},
 		{t: E.casa - 0.05, dur: 0.14, ease: golpe, f: () => p([0.13, 1.28, 3.55], [0.12, 1.07, 0.2], 44, 60)},
@@ -87,7 +87,7 @@ function armarTomas(E: Ev): Toma[] {
 		{t: E.c18, dur: 0, f: (t) => p([0, 0.85, lerp(3.7, 3.5, prog(t, E.c18, E.yoNo))], [0, 1.25, 0.2], 44, 60)},
 		{t: E.yoNo - 0.05, dur: 0.14, ease: golpe, f: (t) => p([0, 0.85, lerp(3.2, 3.05, prog(t, E.yoNo, E.c19))], [0, 1.22, 0.2], 44, 60)},
 		// 19. la camisa
-		{t: E.c19, dur: 0.6, ease: easeInOutCubic, f: () => p([-0.12, 1.5, 4.7], [-0.12, 1.42, 0], 44, 50)},
+		{t: E.c19, dur: 0.36, ease: easeOutCubic, f: () => p([-0.12, 1.5, 4.7], [-0.12, 1.42, 0], 44, 50)},
 		{t: E.llevas - 0.06, dur: 0.24, ease: easeInOutCubic, f: () => p([-0.05, 1.35, 4.0], [-0.05, 1.15, 0.1], 44, 60)},
 		{t: E.camisa - 0.06, dur: 0.14, ease: golpe, f: () => p([0.24, 1.15, 2.9], [0.26, 0.95, 0.2], 44, 60)},
 		{t: E.eh, dur: 0.16, ease: golpe, f: (t) => p([0.0, 1.4, lerp(4.5, 4.3, prog(t, E.eh, E.sus1))], [0.0, 1.2, 0.1], 44, 20)},

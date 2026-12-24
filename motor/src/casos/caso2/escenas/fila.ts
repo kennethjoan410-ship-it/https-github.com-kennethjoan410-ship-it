@@ -118,8 +118,9 @@ export function escenaAmenaza(o: Mesa): Escena {
 			{t: E.sospechoso - 0.04, d: 0.05, v: 1.5, q: {manoD: [0.4, 0.1], formaD: SE, codoD: [1, -0.35], ojos: 'feliz', gesto: 1, cabeza: -0.08}},
 		]),
 		i: act(niebla, t0, t1, [
-			{t: t0, corte: true, q: {x: 0.62, z: 2.7, manoD: [0.17, 0.0], formaD: SE, giroD: 0.2, brazoDFrente: true, manoI: [-0.2, -0.1], formaI: PU, cejas: -0.8, gesto: 0.3, curva: 0.06, cabeza: 0.06}},
-			{t: E.c21 + 0.3, d: 0.08, q: {manoD: [0.16, 0.08], cabeza: -0.05, tronco: 0.06}},
+			{t: t0, corte: true, q: {x: 0.62, z: 2.7, manoD: [0.32, 0.16], formaD: SE, giroD: 0, brazoDFrente: true, manoI: [-0.2, -0.1], formaI: PU, cejas: -0.8, gesto: 0.3, curva: 0.06, cabeza: 0.06}},
+			{t: E.c21 + 0.3, d: 0.08, q: {manoD: [0.3, 0.27], cabeza: -0.05, tronco: 0.06}},
+			{t: E.c21 + 0.56, d: 0.08, q: {manoD: [0.33, 0.18], cabeza: 0.04}},
 			{t: E.oQuedas - 0.12, d: 0.08, v: 1.4, q: {brazoDFrente: false, manoD: [0.5, 0.14], formaD: SE, giroD: 0, mira: 0.7, pupila: [1, 0], cejasSuben: 1, tronco: -0.05}},
 			{t: E.oQuedas + 0.16, d: 0.2, v: 1.3, q: {x: -0.35}},
 		], 'I'),

@@ -91,7 +91,7 @@ export const Caso2: React.FC<PropsCaso> = ({tiempos, soloMundo, dpr = 1}) => {
 					<LugarFecha t={t} desde={E.c3 + 0.02} hasta={E.c3b - 0.02} x={540} y={350} lugar="París" fecha="1911" cambioFecha={E.ano - 0.02} />
 					<Nombre t={t} desde={E.ano + 0.36} hasta={E.c3b - 0.02} x={350} y={1260} nombre="Inspector Niebla" que="trae su propia niebla" color="#4A3F9E" />
 					<Dato t={t} desde={E.tardo - 0.04} hasta={E.robo - 0.1} x={540} y={350} numero={h > 1.0 ? '+24 h' : `${Math.round(24 * clamp(h))} h`} abajo="sin darse cuenta" cambio={E.dia + 0.1} tam={200} />
-					<Onomatopeya t={t} desde={E.c3b + 0.1} hasta={E.cuenta - 0.14} x={px([-0.98, 1.72, 0])[0]} y={px([-0.98, 1.78, 0])[1]} texto="Zzz" tam={84} color="#BFD4FF" tiembla={0.15} />
+					<Onomatopeya t={t} desde={E.c3b + 0.1} hasta={E.cuenta - 0.14} x={px([-0.7, 1.72, 0])[0]} y={px([-0.7, 1.84, 0])[1]} texto="Zzz" tam={84} color="#BFD4FF" tiembla={0.15} />
 					<Onomatopeya t={t} desde={E.robo - 0.02} hasta={E.c4} x={540} y={270} texto="¡Un robo!" tam={164} color="#FF9CC2" tiembla={0.7} />
 
 					{/* 5. el título */}
@@ -125,7 +125,7 @@ export const Caso2: React.FC<PropsCaso> = ({tiempos, soloMundo, dpr = 1}) => {
 					<IconoComentario t={t} desde={E.sospechas + 0.5} hasta={E.c13} x={850} y={590} />
 
 					{/* 13. el tren y la venta */}
-					<Anios t={t} desde={E.c13 + 0.04} hasta={E.c13b} x={540} y={350} anios={[[E.c13, '1911'], [E.anos2 + 0.1, '1912'], [E.despues + 0.16, '1913']]} />
+					<Anios t={t} desde={E.c13 + 0.04} hasta={E.italia - 0.03} x={540} y={350} anios={[[E.c13, '1911'], [E.anos2 + 0.1, '1912'], [E.despues + 0.16, '1913']]} />
 					<Nota t={t} desde={E.vender + 0.1} hasta={E.c14} x={540} y={350} tam={52}>
 						Pedía 500,000 liras
 					</Nota>
@@ -151,7 +151,7 @@ export const Caso2: React.FC<PropsCaso> = ({tiempos, soloMundo, dpr = 1}) => {
 
 					{/* 17. cerrado… ¿o no? */}
 					<Sello t={t} desde={E.cerrado - 0.02} hasta={E.c18} x={540} y={360} texto="Caso cerrado" tam={124} />
-					<Onomatopeya t={t} desde={E.camisa} hasta={E.eh} x={px([-0.1, 0.62, 0.3])[0]} y={px([-0.1, 0.62, 0.3])[1]} texto="toc toc" tam={100} color="#FFFFFF" tiembla={0.6} />
+					<Onomatopeya t={t} desde={E.camisa} hasta={E.eh} x={px([-0.04, 0.6, 0.3])[0]} y={px([-0.04, 0.6, 0.3])[1]} texto="toc toc" tam={100} color="#FFFFFF" tiembla={0.6} />
 
 					{/* 20. suscríbanse */}
 					<Boton t={t} desde={E.sus1 - 0.2} hasta={E.c21} x={520} y={350} aprieta={E.sus1 + 0.34} />

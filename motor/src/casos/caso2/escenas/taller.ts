@@ -18,7 +18,8 @@ export function escenaFamoso(o: Mesa): Escena {
 	const abre = E.pablo - 0.1;
 	const a = {
 		i: act(niebla, E.c9 - 0.3, E.c10 + 0.2, [
-			{t: E.c9 - 0.3, corte: true, q: {x: -0.3, z: 1.7, manoI: [-0.2, -0.1], formaI: PU, codoI: [-1, 0.1], manoD: [0.12, 0.12], formaD: SE, cejas: -0.6, gesto: 0.4, curva: 0.04, cabeza: 0.08}},
+			{t: E.c9 - 0.3, corte: true, q: {x: -0.3, z: 1.7, manoI: [-0.2, -0.1], formaI: PU, codoI: [-1, 0.1], manoD: [0.33, 0.2], formaD: SE, cejas: -0.6, gesto: 0.4, curva: 0.04, cabeza: -0.06}},
+			{t: E.c9 + 0.34, d: 0.08, q: {manoD: [0.3, 0.28], cabeza: 0.05}},
 			{t: E.famoso - 0.08, d: 0.08, v: 1.5, q: {manoD: [0.5, 0.2], formaD: A, tronco: -0.06, cabeza: -0.08, mira: 0.7, cejasSuben: 1, cejas: 0, gesto: 0.8}},
 			{t: abre - 0.16, d: 0.12, v: 1.6, seco: true, q: {x: -2.7}},
 		], 'I'),

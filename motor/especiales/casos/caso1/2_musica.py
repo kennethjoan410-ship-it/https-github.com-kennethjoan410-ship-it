@@ -14,54 +14,6 @@ from orquesta import *  # noqa: E402,F403
 SALE = os.path.abspath(os.path.join(AQUI, '../../../public/reel/casos/caso1'))
 E = json.loads(subprocess.run(['node', os.path.join(AQUI, '../ver_eventos.mjs'), 'caso1'], capture_output=True, text=True, check=True).stdout)
 PIES, FIN = E['pisadas'], E['fin']
-CUERDAS, TREMOLO, CORO = 48, 44, 52
-
-
-def reloj(t0, t1, b, v=50):
-	"""tic… tac…"""
-	i = 0
-	while t0 + i * b < t1 - 0.03:
-		n(t0 + i * b, 0.05, BAT, BLOQUE_B if i % 2 else BLOQUE_A, v - (12 if i % 2 else 0))
-		i += 1
-
-
-def aja(t, raiz, v=92):
-	"""¡una pista!: dos notas que brincan y un acorde que brilla"""
-	n(t - 0.09, 0.08, CLA, raiz + 7, v - 14)
-	n(t - 0.09, 0.08, PIZ, raiz + 7, v - 6)
-	juntas(t, 0.55, VIB, [raiz + 12, raiz + 15, raiz + 19, raiz + 22], v - 10)
-	n(t, 0.3, CLA, raiz + 12, v)
-	juntas(t, 0.12, PIZ, [raiz, raiz + 12], v)
-	n(t, 0.1, BAT, TRIANG, v - 24)
-
-
-def brilla(t0, t1, notas, v0=60, v1=44, cada=0.07, ch=GLK):
-	"""destellos sueltos, siempre distintos"""
-	t = t0
-	while t < t1:
-		k = (t - t0) / (t1 - t0)
-		n(t, 0.25, ch, azar.choice(notas), v0 + (v1 - v0) * k + azar.uniform(-8, 8))
-		t += cada * azar.uniform(0.75, 1.25)
-
-
-# el tema de la pesquisa (en negras): fagot y pizzicato de puntillas
-PESQUISA = [(0, 62, 0.3), (0.75, 61, 0.2), (1, 62, 0.3), (1.5, 67, 0.4), (2, 58, 0.3), (2.5, 57, 0.2), (2.75, 56, 0.2), (3, 55, 0.4), (3.5, 58, 0.25), (4, 57, 0.3), (4.5, 60, 0.25), (4.75, 58, 0.2), (5, 54, 0.8)]
-
-
-def pesquisa(t0, b, pulsos, mas=0, v=92, bajo=(43, 50, 43, 51, 50, 38), hasta=None):
-	canta(t0, b, FAG, PESQUISA, v, mas, hasta=hasta)
-	canta(t0, b, PIZ, PESQUISA, v - 4, mas + 12, hasta=hasta)
-	for i in range(pulsos):
-		t = t0 + i * b
-		if hasta is not None and t > hasta - 0.05:
-			break
-		n(t, b * 0.6, BAJ, bajo[i % len(bajo)] + mas, v + 8, 0.003)
-		n(t + 0.5 * b, 0.05, BAT, HH, 40)
-		n(t, 0.05, BAT, HHPIE, 44)
-		if i % 2:
-			n(t, 0.05, BAT, ARO, 56)
-			n(t + 0.75 * b, b * 0.2, BAJ, bajo[(i + 1) % len(bajo)] + mas - 1, v - 24)
-
 
 # ======== 1 · el grito (0 – 1.85) ========
 def grito(t, largo=0.8):
@@ -167,25 +119,7 @@ juntas(E['ami'] + 0.02, E['c3'] - E['ami'] - 0.05, CUE, [61, 67], 80)
 cambia(E['c3'] - 0.06, VIB, 11)
 
 # ======== 3 · ¿Fue Memo? (9.81 – 11.38) ========
-t = E['c3']
-callar(t - 0.02, [CUE, CLA])
-n(t, 0.6, BAJ, 31, 104)
-n(t, 0.5, TIM, 31, 88)
-cc(t, CUE, 11, 40)
-juntas(t + 0.01, E['memo'] - t - 0.08, CUE, [43, 49, 55], 84)
-rampa(t + 0.05, E['memo'] - 0.08, CUE, 40, 116)
-for q in (0.18, 0.25):  # parpadea el ojote
-	n(t + q, 0.06, GLK, 91, 60)
-	n(t + q, 0.05, BAT, BLOQUE_A, 58)
-redoble(t + 0.36, E['memo'] - 0.06, TIM, 43, 30, 88, 16, 28)
-callar(E['memo'] - 0.05, [CUE])
-u = firma(E['memo'] - 0.02, 'pregunta', 55, 0.135, 108, 0.55)
-for i, g in enumerate((43, 46, 49)):
-	n(E['memo'] - 0.02 + i * 0.135, 0.12 if i < 2 else 0.5, MET, g + 12, 88)
-	n(E['memo'] - 0.02 + i * 0.135, 0.12 if i < 2 else 0.5, BAJ, g, 104)
-golpe(u, [37], [61, 64, 67, 70], 104, 0.4, PLATO, 80)
-redoble(u + 0.12, E['c4'] - 0.06, TIM, 37, 60, 34, 24, 20)
-brilla(u + 0.1, E['c4'] - 0.05, [85, 88, 91, 94, 97], 62, 40, 0.08)
+titulo(E['c3'], E['memo'], E['c4'])
 
 # ======== 4 · pista uno (11.38 – 16.29) ========
 t = E['c4']
@@ -356,29 +290,7 @@ canta(E['probarlo'] + 0.32, 0.12, CLV, [(0, 77, 0.6), (1, 79, 0.6), (2, 81, 0.6)
 juntas(E['probarlo'] + 0.68, 0.16, PIZ, [53, 60, 65, 69], 78)
 
 # ======== 9 · ¿y tú, de quién sospechas? (31.54 – 33.77) ========
-t = E['c9']
-cambia(t, CUE, TREMOLO)
-cc(t, CUE, 11, 48)
-juntas(t, E['c10'] - t - 0.08, CUE, [43, 50], 84)
-rampa(t + 0.2, E['c10'] - 0.1, CUE, 48, 108)
-n(t + 0.02, 0.4, BAJ, 31, 100)
-golpe(E['tu'] - 0.04, [31], [55, 61, 67], 100, 0.12, None)
-n(E['tu'] + 0.3, 0.1, VIB, 79, 70)  # le guiña el ojo a quien mira
-n(E['tu'] + 0.3, 0.06, BAT, TRIANG, 56)
-reloj(E['tu'] + 0.2, E['lamparas'][3] + 0.1, 0.2, 60)
-for i, q in enumerate(E['lamparas']):  # A, B, C, D
-	g = (43, 46, 49, 52)[i]
-	golpe(q, [g], [g + 12, g + 15, g + 18, g + 24], 88 + 6 * i, 0.12 if i < 3 else 0.5, None, quien=(MET, PIZ, VIB))
-	n(q, 0.05, BAT, ARO, 80)
-	n(q, 0.3, GLK, g + 48, 70)
-i, q = 0, E['lamparas'][3] + 0.17
-while q < E['c10'] - 0.09:  # se acaba el tiempo
-	n(q, 0.05, BAT, BLOQUE_B if i % 2 else BLOQUE_A, 66 + 3 * i)
-	n(q, 0.05, PIZ, (76, 73)[i % 2], 58 + 3 * i)
-	q += 0.1
-	i += 1
-n(E['c10'] - 0.07, 0.3, GLK, 96, 92)
-n(E['c10'] - 0.07, 0.2, BAT, TRIANG, 84)
+pregunta(E['c9'], E['tu'], E['lamparas'], E['c10'])
 
 # ======== 10 · el barquito (33.77 – 36.37): tonada de mar con acordeón ========
 t = E['c10']
@@ -552,16 +464,7 @@ firma(E['cerrado'] + 0.34, 'inocente', 67, 0.11, 84, 0.24)
 juntas(E['cerrado'] + 0.72, 0.08, PIZ, [43, 55, 67], 92)
 
 # ======== 16 · ¿y esa corona? (50.28 – 55.64) ========
-t, b = E['c16'], 0.26
-cambia(t - 0.05, FLA, 78)  # Memo viene chiflando
-canta(t + 0.03, b, FLA, [(0, 79, 0.45), (0.67, 83, 0.25), (1, 86, 0.6), (2, 84, 0.3), (2.33, 86, 0.3), (2.67, 84, 0.25), (3, 81, 0.6), (4, 79, 0.45), (4.67, 81, 0.25), (5, 83, 0.5)], 88)
-for i, (g, ac) in enumerate(((43, (59, 62)), (50, (59, 62)), (48, (60, 64)), (50, (60, 66)), (43, (59, 62)), (50, (60, 66)))):
-	if t + i * b > E['memo2'] - 0.1:
-		break
-	n(t + 0.03 + i * b, 0.12, BAJ, g, 92)
-	juntas(t + 0.03 + (i + 0.5) * b, 0.06, PIZ, ac, 74)
-	n(t + 0.03 + (i + 0.5) * b, 0.05, BAT, CAJA, 36)
-	n(t + 0.03 + i * b, 0.05, BAT, BOMBO, 48)
+chifla(E['c16'], 0.26, E['memo2'])
 n(E['yoNo2'], 0.1, BAT, SPLASH, 52)
 t = E['memo2']  # Memo…
 callar(t - 0.03, [FLA, PIZ])
@@ -606,29 +509,7 @@ for q in (0, 0.09):  # suena la campanita del botón
 	n(E['aprieta'] + 0.02 + q, 0.3, VIB, 89, 92)
 
 # ======== 17 · …o quedas como sospechoso (55.64 – 58.0) ========
-t = E['c17']
-callar(t - 0.03, [CUE, MET, FLA])
-cambia(t, CUE, TREMOLO)
-cc(t, CUE, 11, 46)
-juntas(t, E['sospechoso'] - t - 0.04, CUE, [43, 50], 86)
-rampa(t + 0.1, E['sospechoso'] - 0.05, CUE, 46, 112)
-b = (E['oQuedas'] - t) / 2
-canta(t + 0.02, b, FAG, [(0, 55, 0.4), (0.5, 58, 0.3), (1, 57, 0.4), (1.5, 61, 0.4)], 92)
-canta(t + 0.02, b, PIZ, [(0, 67, 0.3), (0.5, 70, 0.3), (1, 69, 0.3), (1.5, 73, 0.3)], 84)
-n(t + 0.02, 0.4, BAJ, 31, 100)
-n(t + 0.02 + b, 0.3, BAJ, 33, 100)
-reloj(t + 0.02, E['sospechoso'] - 0.05, b / 2, 58)
-golpe(E['oQuedas'] + 0.02, [34], [58, 61, 64, 70], 98, 0.12, None)  # se prende tu luz
-b = (E['sospechoso'] - E['oQuedas']) / 4
-canta(E['oQuedas'] + 0.02, b, FAG, [(1, 58, 0.5), (2, 60, 0.5), (3, 61, 0.7)], 94)
-canta(E['oQuedas'] + 0.02, b, PIZ, [(1, 70, 0.4), (2, 72, 0.4), (3, 73, 0.4)], 86)
-redoble(E['oQuedas'] + 0.3, E['sospechoso'] - 0.02, TIM, 38, 30, 88, 16, 28)
-callar(E['sospechoso'] - 0.03, [CUE])
-u = firma(E['sospechoso'], 'pregunta', 55, 0.13, 108, 0.42)
-for i, g in enumerate((43, 46, 49)):
-	n(E['sospechoso'] + i * 0.13, 0.11 if i < 2 else 0.4, MET, g + 12, 90)
-	n(E['sospechoso'] + i * 0.13, 0.11 if i < 2 else 0.4, BAJ, g, 104)
-golpe(u, [37], [61, 64, 67, 70], 106, 0.34, PLATO, 80)
+amenaza(E['c17'], E['oQuedas'], E['sospechoso'])
 
 # ======== 18 · ¡mi corona! … y vuelve a empezar (58.0 – 58.9) ========
 t = E['c18']

@@ -110,6 +110,7 @@ export function escenaPuerta(o: Mesa): Escena {
 		poner(t, c) {
 			const tiembla = j.reduce((s, e) => s + 0.035 * Math.abs(vibra(t, e - 0.04, 9, 44)), 0) + 0.05 * vibra(t, pum, 6, 40);
 			const gira = t > E.plomero + 0.36 && t < E.abrio ? 0.012 * Math.sin(t * 50) : 0;
+			lugar.salida.visible = false;
 			lugar.poner(easeOutBack(prog(t, E.abrio - 0.02, E.abrio + 0.26), 1.4), t < E.abrio ? -Math.abs(tiembla) + gira : 0);
 			suelta.visible = t < pum;
 			suelta.position.set(HOYO[0] + 0.02, HOYO[1], PUERTA.z + 0.12);
@@ -142,9 +143,9 @@ export function escenaPlomero(o: Mesa): Escena {
 	const sale = E.trabajaba + 0.1;
 	const a = {
 		f: act(plomero, E.c8 - 0.3, E.c9 + 0.2, [
-			{t: E.c8 - 0.3, corte: true, q: {x: 4.08, z: 0.35, manoI: [-0.3, 0.1], manoD: [0.3, 0.12], formaI: SO, formaD: SO, objI: 0.4, objD: -0.5, hombros: 0.08, cabeza: 0.12, cejas: 0.8, cejasSuben: 0.9, gesto: 0.7}},
-			{t: E.trabajaba - 0.06, d: 0.07, v: 1.3, q: {manoI: [-0.24, -0.04], manoD: [0.34, 0.22], cabeza: -0.08, hombros: 0.03, mira: -0.3}},
-			{t: E.aqui - 0.05, d: 0.06, v: 1.5, q: {manoI: [-0.34, 0.12], manoD: [0.36, 0.08], hombros: 0.09, cabeza: 0.08, mira: 0, ojos: 'feliz', gesto: 1}},
+			{t: E.c8 - 0.3, corte: true, q: {x: 4.24, z: 0.35, manoI: [-0.2, -0.18], manoD: [0.3, 0.12], formaI: SO, formaD: SO, objI: 0.4, objD: -0.5, hombros: 0.08, cabeza: 0.12, cejas: 0.8, cejasSuben: 0.9, gesto: 0.7}},
+			{t: E.trabajaba - 0.06, d: 0.07, v: 1.3, q: {manoI: [-0.22, -0.2], manoD: [0.34, 0.22], cabeza: -0.08, hombros: 0.03, mira: -0.3}},
+			{t: E.aqui - 0.05, d: 0.06, v: 1.5, q: {manoI: [-0.3, -0.06], manoD: [0.36, 0.08], hombros: 0.09, cabeza: 0.08, mira: 0, ojos: 'feliz', gesto: 1}},
 		], 'F'),
 		l: act(peruggia, E.c8 - 0.3, E.c9 + 0.2, [
 			{t: E.c8 - 0.3, corte: true, q: {x: 3.32, z: -1.6, manoI: [-0.24, 0.2], formaI: A, manoD: [0.26, -0.1], formaD: G, mira: 0.2, cabeza: 0.06}},
@@ -158,6 +159,7 @@ export function escenaPlomero(o: Mesa): Escena {
 	return {
 		lugar,
 		poner(t, c) {
+			lugar.salida.visible = true;
 			lugar.poner(1.0 + 0.02 * vibra(t, E.c8, 3, 12));
 			X.pinzas.visible = X.destapador.visible = true;
 			const f = a.f.en(t);

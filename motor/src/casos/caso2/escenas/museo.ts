@@ -311,7 +311,7 @@ export function escenaYoNo(o: Mesa): Escena {
 		m: act(memo, E.c18 - 0.3, E.c19 + 0.2, [
 			{t: E.c18 - 0.3, corte: true, q: {x: 0, z: 0.3, manoI: [-0.33, 0.1], manoD: [0.33, 0.1], formaI: A, formaD: A, giroI: -0.3, giroD: 0.3, ojos: 'feliz', gesto: 1, hombros: 0.04, curva: -0.06, cabeza: -0.08}},
 			{t: E.yoNo - 0.3, d: 0.1, q: {ojos: 'normal', manoI: [-0.2, -0.13], formaI: PU, codoI: [-1, 0.1], manoD: [0.2, -0.13], formaD: PU, codoD: [1, 0.1], hombros: 0, cabeza: 0}},
-			{t: E.yoNo - 0.05, d: 0.05, v: 1.7, q: {manoD: [0.02, 0.02], formaD: SE, giroD: -0.5, cejas: -0.4, curva: -0.08, cejasSuben: 0.5}},
+			{t: E.yoNo - 0.05, d: 0.05, v: 1.7, q: {manoD: [-0.01, -0.12], formaD: SE, giroD: 0.5, cejas: -0.4, curva: -0.08, cejasSuben: 0.5}},
 			{t: E.noFui - 0.04, d: 0.06, v: 1.4, q: {manoD: [0.22, 0.24], formaD: SE, giroD: 0, codoD: [1, -0.5]}},
 			{t: E.noFui + 0.62, d: 0.08, q: {pupila: [-1, 0.3], gesto: 0.4, cejas: 0.5}},
 		], 'M'),
@@ -341,7 +341,7 @@ export function escenaCamisa(o: Mesa): Escena {
 	const a = {
 		m: act(memo, E.c19 - 0.3, E.c21 + 0.2, [
 			{t: E.c19 - 0.3, corte: true, q: {x: 0.42, z: 0.2, manoI: [-0.2, -0.13], formaI: PU, codoI: [-1, 0.1], manoD: [0.2, -0.13], formaD: PU, codoD: [1, 0.1], gesto: 0.5, pupila: [-1, 0.1], mira: -0.3}},
-			{t: E.c19 + 0.36, d: 0.08, q: {mira: 0.6, pupila: [1, 0.7], boca: 0.35, anchoBoca: 0.035, gesto: 0, cejasSuben: 0.8, manoD: [0.12, 0.26], formaD: A, codoD: [1, 0.2]}},
+			{t: E.c19 + 0.36, d: 0.08, q: {mira: 0.6, pupila: [1, 0.7], boca: 0.35, anchoBoca: 0.035, gesto: 0, cejasSuben: 0.8, manoD: [0.27, 0.27], formaD: A, codoD: [1, -0.2]}},
 			{t: E.llevas - 0.02, d: 0.06, v: 1.5, q: {manoI: [0.12, -0.2], formaI: A, codoI: [-1, 0], manoD: [-0.06, -0.12], formaD: A, codoD: [1, 0], ojos: 'susto', mira: 0, pupila: [-0.6, -0.4], boca: 0.05, anchoBoca: 0.085, gesto: -0.6, cejas: 0.9, hombros: 0.05, tiembla: 1}},
 			{t: toc, d: 0.05, v: 1.7, q: {pupila: [0, -1], manoI: [-0.24, 0.0], manoD: [0.24, 0.0], codoI: [-1, -0.35], codoD: [1, -0.35], hombros: 0.07}},
 			{t: abre - 0.04, d: 0.05, v: 1.6, q: {manoI: [-0.34, 0.24], manoD: [0.34, 0.24], pupila: [0, 0], ojos: 'susto', gesto: 0.4, boca: 0.2, hombros: 0.04, tiembla: 0.3}},

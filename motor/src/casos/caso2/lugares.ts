@@ -466,7 +466,8 @@ export class Servicio implements Lugar {
 	niebla = new THREE.Fog('#C9D8F2', 30, 90);
 	private hoja = new THREE.Group();
 	private afuera = brillo('#FFF6C8', 3.4, 0.9);
-	/** el hoyo donde iba la perilla */
+	/** el letrero de arriba de la puerta (se quita cuando ahí va la ficha de la pista) */
+	salida = new THREE.Group();
 	constructor() {
 		const {raiz} = this;
 		const {x, z, w, h} = PUERTA;
@@ -512,7 +513,8 @@ export class Servicio implements Lugar {
 		raiz.add(o.fin());
 		const le = placa('SALIDA', 0.8, 0.22, '#3FAE6B', '#FFFFFF', 420);
 		le.position.set(x, h + 0.38, z + 0.06);
-		raiz.add(le);
+		this.salida.add(le);
+		raiz.add(this.salida);
 		const ls = placa('SERVICIO', 0.62, 0.19, '#FFF3D0', '#2B3F86', 420);
 		ls.position.set(0.52, 2.2, z + 0.05);
 		raiz.add(ls);
