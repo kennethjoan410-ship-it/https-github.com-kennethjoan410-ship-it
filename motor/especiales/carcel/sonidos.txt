@@ -1,0 +1,35 @@
+# Efectos de sonido de «Memo, parte 2» (la cárcel).
+# Son de la biblioteca de efectos de vidIQ, así que los audios no se guardan en el repositorio.
+# Para volver a mezclar: busca cada uno en la biblioteca, bájalo por su número (la segunda columna)
+# y guárdalo como motor/public/reel/carcel/sfx/<nombre>.wav
+# Otros ruiditos (latidos, pops, tics, foca, patito, dientes que tiemblan, cama que rechina, alarma) los fabrica 3_mezcla.py.
+
+alas            nature-crow-wings-flapping-11831
+aparece         ding-appearance-sparkle-0012
+asombro2        reaction-near-miss-gasp-bench-3584
+catedral        ding-hollow-cathedral-shimmer-0045
+chapuzon        foley-pond-water-quick-splash-2080
+corneta         fun-party-horn-15359
+destello        click-title-shine-with-glass-tick-1050
+espantasuegras  fun-misfiring-party-blower-backspin-13563
+frenos2         foley-truck-brakes-7265
+frenos_aire     foley-air-brakes-release-before-a-truck-pulls-away-15741
+ganso2          nature-goose-honking-12892
+jalon           foley-rope-pull-12729
+mosca           nature-housefly-buzzing-16650
+motor           foley-truck-engine-rumble-7161
+nac1            fun-big-cartoon-chomp-bite-crunch-12551
+nac2            fun-big-cartoon-chomp-bite-crunch-12552
+pasto1          foley-footsteps-on-grass-11431
+pasto2          foley-footsteps-on-grass-7169
+polvo_magico    ding-magic-dust-transition-0015
+rayon           fun-abrupt-vinyl-brake-squeak-1183
+silbo_sube      fun-ascending-slide-whistle-12541
+tacones2        foley-heels-on-tile-0612
+ventana         nature-sliding-a-window-open-to-birdsong-15698
+ventosa         pop-air-popping-from-a-bottle-13009
+
+# Prestados de la lista del banco (especiales/banco/sonidos.txt):
+# aire, apaga, aplauso2, aves, banco, calle, campanita, casillero, cerradura, corre_calle, corre_piso, crujido_puerta, drama, enciende, gente, gente_confeti, golpe_bajo, golpe_concreto, golpe_seco, golpes_reja, grillos, lampara, latigo, latigo2, llaves, noche, nube, papel, pin, porton, puerta_metal, puntillas, reloj, reloj_voltea, resorte, resorte2, resorte_c, resorte_t, sello, silbido_baja, tela, tela2, titulo_metal, vitoreo, voltea, whoosh_high, whoosh_low, whoosh_mid
+# Prestados de la lista del coco (especiales/coco/sonidos.txt):
+# arena, burbujas, gaviota, gotas, hojas, olas_fuerte, olas_suaves, piscina, soga, zambullida

@@ -3,7 +3,7 @@
 Continuación del reel del banco: Memo ya está preso y prueba cuatro planes para escaparse. Todos fallan.
 Va con el mismo estilo (monitos planos con contorno, mundo 3D, brazos sueltos) y con personajes nuevos.
 
-Estado: personajes y cuadro de inicio listos; faltan voces, escenas, música, efectos y video.
+Video final: `videos/reels/por-que-nadie-escapa-de-la-carcel/` (59.6 s, 1080x1920, se repite sin corte).
 
 ## Personajes
 
@@ -24,22 +24,26 @@ Los dibujos están en `motor/src/carcel/elenco.ts`. Memo y Don Goyo son los del 
 
 ## Guion
 
-1. **Memo** (bajando por la bufanda): ¡Me ESCAPÉ! *(se prende el reflector, graznan los gansos)*
-2. **Don Goyo:** Escaparse de la cárcel hoy es casi IMPOSIBLE. Mira.
-3. **Memo:** Paso uno: ¡un muñeco en mi cama!
-   **Don Goyo:** Tarde. En muchas cárceles te cuentan… ¡cinco veces al día! *(se le cae la cabeza al muñeco)*
-4. **Memo:** Paso dos: ¡me voy en la ropa sucia! *(TUM TUM)*
-   **Don Goyo:** Este aparato escucha tu corazón.
-   **Memo:** ¡Shhh! ¡Cállate, corazón!
-5. **Memo:** Paso tres: ¡corro! ¡No hay perros!
-   **Don Goyo:** Perros no… ¡GANSOS! En Brasil cuidan una cárcel de verdad.
-6. **Memo:** Paso cuatro: ¡nadando!
-   **Don Goyo:** De Alcatraz lo intentaron treinta y seis. Oficialmente, nadie lo logró.
-7. **Memo:** ¡Ahora sí! ¡Soy LIBRE!
-   **Don Goyo:** Nueve de cada diez vuelven antes de un año.
-8. **Directora Rejas:** Memo… hoy salías libre. **Memo:** ¿QUÉ?
-   **Directora Rejas:** Pero por escaparte… ¡hasta cinco años más!
-9. **Don Goyo:** ¿Qué intenta Memo en la parte tres? Comenta… ¡y suscríbete, o te pica el ganso!
+1. **Memo** (bajando por la bufanda): ¡Ya me ESCAPÉ! *(se prende el reflector, graznan los gansos)*
+   **Don Chucho:** ¡Oiga! ¡Esa es mi bufanda!
+   **Don Goyo:** ¿Escaparse de la cárcel? Hoy es casi IMPOSIBLE. Mira.
+2. **Memo:** Paso uno: ¡un muñeco en mi cama!
+   **Directora Rejas:** Uno, dos… ¿¡una almohada!?
+   **Don Goyo:** Tarde. A todos los cuentan: ¡mínimo cinco veces al día! *(1–0)*
+3. **Memo:** Paso dos: ¡me voy en la ropa sucia!
+   **Inge Latido:** ¡Shhh! ¡Oigo un corazón! — **Memo:** ¡Cállate, corazón!
+   **Don Goyo:** Ese aparato siente tus latidos… ¡a través del camión! *(2–0)*
+4. **Memo:** Paso tres: ¡no hay perros! *(¡HONK!)*
+   **Don Goyo:** No. ¡Hay GANSOS! En Brasil, cuidan una cárcel de verdad.
+   **Memo:** ¡Ay, ay, ay! ¡Mi zapato! *(3–0)*
+5. **Memo:** Paso cuatro: ¡nadando! *(¡splash!)* Brrr…
+   **Don Goyo:** De Alcatraz lo intentaron treinta y seis. Oficialmente… nadie lo logró. *(4–0)*
+6. **Memo:** ¡Ahora sí! ¡Soy LIBRE!
+   **Don Goyo:** Nueve de cada diez vuelven… en menos de un año. *(5–0)*
+7. **Directora Rejas:** Memo… hoy salías libre. — **Memo:** ¿¡QUÉ!?
+   **Directora Rejas:** Pero, por escaparte… ¡hasta cinco años más!
+8. **Don Goyo:** ¿Qué intenta Memo en la parte tres? ¡Comenta! Y suscríbete… o te pica el ganso.
+   **Don Chucho** (de noche): Psst… mijo… toma esta cuchara. *(brilla la cuchara y vuelve al principio)*
 
 ## Datos y de dónde salen
 
@@ -54,10 +58,23 @@ En pantalla cada dato lleva una nota chiquita con el lugar, porque no valen para
 | Más de 91 % de 610 fugados de cárceles de EE. UU. volvieron en menos de un año | [Peterson, Security Journal, 2024](https://doi.org/10.1057/s41284-023-00411-3); [Scripps News](https://www.scrippsnews.com/us-news/how-common-are-prison-escapes-in-the-us) |
 | Ley federal de EE. UU.: escaparse puede sumar hasta 5 años | [18 U.S.C. § 751](https://www.law.cornell.edu/uscode/text/18/751) |
 
+## Volver a hacer el video
+
+Desde `motor/especiales/carcel/`:
+
+1. `python3 1_voz.py` corta las tomas de `voz/`, pone cada línea en su segundo y saca `tiempos.json` (palabras y boca).
+2. `python3 2_musica.py` compone la música (fluidsynth con FluidR3 GM).
+3. `python3 3_mezcla.py` junta voces, música y efectos (los sonidos se bajan antes: `sonidos.txt`).
+4. `node 4_video.mjs --portada` dibuja y une el video. Para probar rápido: `--borrador`. Para ir más rápido, tres a la vez:
+   `--sin-unir --hilos 2 --desde 0 --hasta 599`, `600–1199` y `1200–1789`, y al final `--desde 99999 --portada` para unir.
+
+`ver_eventos.mjs` dice en qué segundo pasa cada cosa; de ahí salen la música y los efectos.
+Las escenas están en `motor/src/carcel/escenas/`, los lugares en `lugares/` y la cámara en `camara.ts`.
+
 ## Revisar los dibujos
 
 ```
 node motor/especiales/carcel/fotos.mjs trabajos.json
 ```
 
-`trabajos.json` es una lista como `[{"comp": "CarcelFichas", "salida": "/ruta/fichas.png", "escala": 2}]`. También está `CarcelMuestra`.
+`trabajos.json` es una lista como `[{"comp": "CarcelFichas", "salida": "/ruta/fichas.png", "escala": 2}]`. También está `CarcelPortada`.

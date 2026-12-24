@@ -12,7 +12,7 @@ import {Bufanda} from './bufanda';
 import {agujas, Chucho, Ganso, MemoPreso} from './elenco';
 import {Muro, VENTANA, ZM} from './muro';
 
-/* Cuadro de muestra: así se vería el arranque del video. */
+/* Cuadro del arranque: sirvió de muestra y es la portada del video. */
 
 const VISTA: Vista = {pos: [0.25, 2.3, 8.6], mira: [0.0, 2.5, -0.8], fov: 45, sube: 290};
 const MEMO = {x: -0.36, y: 1.1, z: -0.72};
@@ -92,12 +92,12 @@ export const Muestra: React.FC = () => {
 				<>
 					<div style={{...letra, position: 'absolute', left: 34, top: 142, fontSize: 38, color: '#1A1512', background: '#FFC93C', border: '7px solid #1A1512', borderRadius: 22, padding: '8px 24px', transform: 'rotate(-4deg)'}}>MEMO, PARTE 2</div>
 					<Globo t={t} desde={0} hasta={99} x={846} y={640} cola={[boca[0] + 96, boca[1] + 26]} tam={80} grito>
-						¡Me
+						¡Ya me
 						<br />
 						<span style={{color: '#E0263C'}}>escapé</span>!
 					</Globo>
 					<div style={{...letra, position: 'absolute', left: 0, width: ANCHO, top: 1392, textAlign: 'center', fontSize: 82, lineHeight: 1.05, color: '#fff', WebkitTextStroke: '18px #1A1512', paintOrder: 'stroke fill', letterSpacing: -1}}>
-						¿Escaparse de la <span style={{color: '#FFC93C'}}>cárcel</span>?
+						¿Escaparse de la <span style={{color: '#FFC93C', position: 'relative', zIndex: 1, marginRight: 9}}>cárcel</span>?
 						<br />
 						Hoy es casi <span style={{color: '#FF5D5D'}}>imposible</span>
 					</div>
