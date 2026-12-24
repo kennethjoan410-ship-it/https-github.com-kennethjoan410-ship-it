@@ -14,7 +14,8 @@ const MAX_LETRAS = 14;
 
 type Bloque = {palabras: (Palabra & {i: number})[]; inicio: number; fin: number};
 
-export function armarBloques(palabras: Palabra[]): Bloque[] {
+/** cortes: segundos en que cambia la escena; ahí empieza otro renglón, para que no se pierda ninguna palabra */
+export function armarBloques(palabras: Palabra[], cortes: number[] = []): Bloque[] {
 	const bloques: Bloque[] = [];
 	let actual: (Palabra & {i: number})[] = [];
 	const cerrar = () => {
@@ -23,7 +24,9 @@ export function armarBloques(palabras: Palabra[]): Bloque[] {
 	};
 	palabras.forEach((p, i) => {
 		const letras = actual.reduce((a, x) => a + x.texto.length + 1, 0) + p.texto.length;
-		if (actual.length && (actual.length >= MAX_PALABRAS || letras > MAX_LETRAS || actual[0].escena !== p.escena)) cerrar();
+		const antes = actual[actual.length - 1];
+		const cambia = antes && cortes.some((c) => c > antes.inicio + 0.1 && c <= p.inicio + 0.06);
+		if (actual.length && (actual.length >= MAX_PALABRAS || letras > MAX_LETRAS || actual[0].escena !== p.escena || cambia)) cerrar();
 		actual.push({...p, i});
 		if (/[.,:;!?…]$/.test(p.texto)) cerrar();
 	});

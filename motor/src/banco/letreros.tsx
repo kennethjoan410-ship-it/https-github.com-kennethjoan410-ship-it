@@ -305,7 +305,7 @@ const VERDE = '#3EE07B';
 /** subtítulos palabra por palabra; el color dice quién habla */
 export const Subtitulos: React.FC<{palabras: (Palabra & {q: string})[]; cortes: number[]; t: number; y: number; /** color de cada voz, si no es el de siempre */ colores?: Record<string, string>}> = ({palabras, cortes, t, y, colores = COLOR}) => {
 	// ningún subtítulo se queda escrito cuando ya cambió la escena
-	const bloques = useMemo(() => armarBloques(palabras).map((b) => ({...b, fin: Math.min(b.fin, cortes.find((c) => c > b.inicio + 0.1) ?? 99)})), [palabras, cortes]);
+	const bloques = useMemo(() => armarBloques(palabras, cortes).map((b) => ({...b, fin: Math.min(b.fin, cortes.find((c) => c > b.inicio + 0.1) ?? 99)})), [palabras, cortes]);
 	const b = bloques.find((x) => t >= x.inicio - 0.06 && t < x.fin);
 	if (!b) return null;
 	const letras = b.palabras.reduce((a, p) => a + p.texto.length, 0);

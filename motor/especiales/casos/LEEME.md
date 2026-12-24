@@ -89,9 +89,9 @@ luego `--desde 99999 --portada --crf 22` une las partes y hace la portada.
   `cuenta` (el mismo, cuando solo cuenta), `salon`, `pasillo` y `recuerdo`.
 - `sonidos.txt`: qué sonidos de la biblioteca se usan.
 - El dibujo está en `motor/src/casos/`: `elenco.ts` (personajes), `lugares.ts`, `utileria.ts` (lupa, llave, paraguas…), `escenas/`, `eventos.ts`
-  (los momentos, que usan el dibujo y el sonido a la vez), `camara.ts`, `letreros.tsx`, `Caso1.tsx` y `Portada.tsx` (con `MarcoPortada`, que pone el título en todas). Lo propio del caso 2 está en `caso2/`.
+  (los momentos, que usan el dibujo y el sonido a la vez), `camara.ts`, `letreros.tsx`, `Caso1.tsx` y `Portada.tsx` (con `MarcoPortada`, que pone el título en todas). Lo propio de los casos 2 y 3 está en `caso2/` y `caso3/`.
 
-Para un caso nuevo (el caso 2 es el mejor ejemplo): una carpeta `casoN/` con su elenco, lugares, momentos, escenas, cámara, `CasoN.tsx` y `PortadaN.tsx`;
+Para un caso nuevo (los casos 2 y 3 son los mejores ejemplos): una carpeta `casoN/` con su elenco, lugares, momentos, escenas, cámara, `CasoN.tsx` y `PortadaN.tsx`;
 su renglón en `CASOS` y su `CasoNPortada` en `entrada.tsx`; su nombre en `CASOS` de `4_video.mjs`; sus tiempos en `ver_eventos.mjs`;
 y su `guion.json`, `2_musica.py` y `3_mezcla.py`. A `4_video.mjs` se le dice cuál con `--caso casoN`.
 
@@ -116,10 +116,12 @@ y su `guion.json`, `2_musica.py` y `3_mezcla.py`. A `4_video.mjs` se le dice cu�
 - Fuentes: [History](https://www.history.com/articles/the-heist-that-made-the-mona-lisa-famous) · [Smithsonian](https://www.smithsonianmag.com/arts-culture/stolen-how-the-mona-lisa-became-the-worlds-most-famous-painting-16406234/) · [History Hit](https://www.historyhit.com/theft-mona-lisa/) · [History Today](https://historytoday.com/node/50732) · [Wikipedia, Peruggia](https://en.wikipedia.org/wiki/Vincenzo_Peruggia) · [Wikipedia, Mona Lisa](https://en.wikipedia.org/wiki/Mona_Lisa)
 
 ### Caso 3. El peor falsificador (Nueva York, 1938 a 1948)
-- Emerich Juettner, viudo, hacía billetes de un dólar en papel corriente y escribió «Wahsington». Nunca pagaba dos veces en la misma tienda.
-- El Servicio Secreto lo buscó diez años (expediente 880). En enero de 1948 unos niños encontraron billetes y placas en un terreno baldío y jugaban póker con ellos.
-- Tenía más de 70 años. Le dieron un año y un día, y una multa de un dólar. Ganó más con la película de 1950 sobre su caso que con sus billetes.
-- Fuentes: [Snopes](https://www.snopes.com/fact-check/mister-880/) · [Wikipedia](https://en.wikipedia.org/wiki/Emerich_Juettner)
+- Emerich Juettner, viudo, hacía billetes de un dólar en papel corriente y escribió «Wahsington». Nunca pagaba dos veces en la misma tienda y daba solo uno a cada persona («así nadie perdió más de un dólar», dijo él mismo).
+- El Servicio Secreto lo buscó diez años (expediente 880). En enero de 1948 unos niños encontraron billetes y placas en un terreno baldío (otras fuentes dicen callejón) y a uno su papá lo halló jugando póker con ellos.
+- Tenía más de 70 años (unas fuentes dicen 73, pero nació en enero de 1876: decir siempre «más de 70»). Le dieron un año y un día, salió a los cuatro meses, y una multa de un dólar. Ganó más con la película de 1950 sobre su caso que con sus billetes.
+- Se inventó: que quiso pagar la multa con un billete de los suyos (el video lo dice: «multa real, pago de broma») y los otros sospechosos.
+- La máquina solo se ve en sombra: nunca enseñar cómo se hacían.
+- Fuentes: [The Hustle](https://thehustle.co/worst-counterfeiter-in-history-mr-880) · [Snopes](https://www.snopes.com/fact-check/mister-880/) · [Splice Today](https://www.splicetoday.com/writing/little-old-moneymaker) · [Wikipedia](https://en.wikipedia.org/wiki/Emerich_Juettner)
 
 ### Caso 4. La Copa del Mundo (Londres, 20 de marzo de 1966)
 - Un domingo, en una exposición de estampillas, se llevaron la copa a unos meses del Mundial. Al lado había estampillas que valían tres millones de libras y no tocaron ninguna.

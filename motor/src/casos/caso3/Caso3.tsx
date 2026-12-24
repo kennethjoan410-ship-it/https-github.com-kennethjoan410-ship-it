@@ -89,7 +89,7 @@ export const Caso3: React.FC<PropsCaso> = ({tiempos, soloMundo, dpr = 1}) => {
 					{/* 2. Nueva York y la ventana */}
 					<LugarFecha t={t} desde={E.c2 + 0.02} hasta={E.c2b - 0.02} x={540} y={350} lugar="Nueva York" fecha="1938" cambioFecha={E.ano - 0.02} />
 					<Nombre t={t} desde={E.ano + 0.3} hasta={E.c2b - 0.02} x={350} y={1290} nombre="Inspector Niebla" que="entra por donde sea" color="#4A3F9E" />
-					<Onomatopeya t={t} desde={TAPA(E)} hasta={E.c2b} x={Math.min(880, px([-1.86, 0.3, 0.5])[0])} y={px([-1.86, 0.78, 0.5])[1]} texto="¡clang!" tam={92} color="#FFFFFF" tiembla={0.6} />
+					<Onomatopeya t={t} desde={TAPA(E)} hasta={E.c2b} x={Math.min(835, px([-1.86, 0.3, 0.5])[0])} y={px([-1.86, 0.78, 0.5])[1]} texto="¡clang!" tam={92} color="#FFFFFF" tiembla={0.6} />
 					<Dato t={t} desde={PLAF(E)} hasta={E.c3} x={540} y={350} numero="$1" abajo="¡cada uno!" cambio={E.dolar - 0.02} tam={250} />
 
 					{/* 4. el título */}
@@ -130,7 +130,7 @@ export const Caso3: React.FC<PropsCaso> = ({tiempos, soloMundo, dpr = 1}) => {
 					{TOCA(E).map((e, i) => (
 						<Onomatopeya key={i} t={t} desde={e} hasta={E.abuelito - 0.2} x={i ? 700 : 400} y={i ? 420 : 340} texto="¡toc!" tam={120} color="#FFFFFF" tiembla={0.5} />
 					))}
-					<Dato t={t} desde={E.deMas + 0.1} hasta={E.c13 - 0.02} x={540} y={350} numero="73" abajo="años cumplidos" cambio={E.setenta} tam={240} />
+					<Dato t={t} desde={E.deMas + 0.1} hasta={E.c13 - 0.02} x={540} y={350} numero="+70" abajo="añitos" cambio={E.setenta} tam={240} />
 
 					{/* 13. así pagaba */}
 					<Recuerdo t={t} desde={E.c13} hasta={E.c14} texto="Así pagaba" y={344} />
