@@ -35,7 +35,7 @@ function ponCam(c){cam.fov=c.fov;cam.position.set(c.x||0,c.y,c.d);cam.rotation.s
 function zona(x,y,a,b){cam.setViewOffset(FW,FH,-MX+x/ESC,ponCam.y+y/ESC,a/ESC,b/ESC);cam.updateProjectionMatrix();}
 /* personajes: se construyen cuando se piden */
 const P={};
-async function dame(q){if(P[q])return P[q];let o;if(q==='carro'){o=await crearCarro();mundo.add(o.root);o.firma=[];return P[q]=o;}if(q==='canelo'){o=crearCanelo();}else o=crearPersonaje(q);mundo.add(o.root);o.firma=[];
+async function dame(q){if(P[q])return P[q];let o;if(window.CREAR?.[q]){o=await window.CREAR[q]();mundo.add(o.root);o.firma=o.firma||[];o.acento=o.acento||[];return P[q]=o;}/* cosas de otros edits */if(q==='carro'){o=await crearCarro();mundo.add(o.root);o.firma=[];return P[q]=o;}if(q==='canelo'){o=crearCanelo();}else o=crearPersonaje(q);mundo.add(o.root);o.firma=[];
   o.root.traverse(m=>{if(!m.isMesh)return;const a=m.material;
     if(q==='chepe'&&a.map&&a.map.image&&a.map.image.width===512){m.material=a.clone();o.firma.push([m.material,()=>{m.material.emissive.set(0xffffff);m.material.emissiveMap=m.material.map;}]);}
     if(q==='lupe'&&a.vertexColors&&a.color.getHexString()==='ffc22e'){const k=a.clone();k.onBeforeCompile=a.onBeforeCompile;k.customProgramCacheKey=a.customProgramCacheKey;k.userData=a.userData;m.material=k;o.firma.push([k,()=>k.emissive.set(0xffc21a)]);}
@@ -73,6 +73,6 @@ window.capa=async(o)=>{for(const k in P)P[k].root.visible=false;const partes=o.p
     if(antes)for(const [m,c,i,q] of antes){m.emissive.copy(c);m.emissiveIntensity=i;if(q){m.emissiveMap=q;m.needsUpdate=true;}}
     if(n==='mate'){if(!await saca('mate',1,0.98))return [];if(AC.length)await saca('acento',2,0.90);}else await saca(n,0,0.96);}
   return sale;};
-window.taller={s,cam,L,PASES,CAM,P,dame,THREE,r,ENV,mundo};
+window.taller={s,cam,L,PASES,CAM,P,POSES,dame,THREE,r,ENV,mundo,ponCam,zona,b64,w,h,MX,MY,FW,FH,ESC};
 for(const q of (Qy.get('q')||'').split(',').filter(Boolean))await dame(q);
 window.ready=true;

@@ -1,0 +1,8 @@
+/* Convierte las formas del carrito blanco en mallas y las guarda en assets/carrito.bin (se corre una vez): node videos/edit-asi-te-veo/carrito_malla.mjs [piezas] */
+import fs from 'node:fs';import {Worker,isMainThread,workerData,parentPort} from 'node:worker_threads';import {fileURLToPath} from 'node:url';
+import {PIEZAS} from './js/carrito_formas.js';import {malla} from '../../personajes/v2/sdf.js';
+if(!isMainThread){const [f,a,b,p,re]=PIEZAS[workerData];const t=Date.now(),m=malla(f,a,b,p,re);parentPort.postMessage({n:workerData,pos:m.pos,nor:m.nor,idx:m.idx,ms:Date.now()-t});}
+else{const sal=new URL('./assets/carrito.bin',import.meta.url),N=(process.argv[2]||Object.keys(PIEZAS).join(',')).split(',');const L=[...N],R=[];const uno=()=>new Promise((ok,mal)=>{const n=L.shift();if(!n)return ok();const w=new Worker(fileURLToPath(import.meta.url),{workerData:n});w.on('message',m=>{R.push(m);console.log(n,m.pos.length/3,'puntos',m.idx.length/3,'triángulos',m.ms,'ms');});w.on('error',mal);w.on('exit',()=>ok(uno()));});
+  await Promise.all([uno(),uno(),uno(),uno()]);const ind={},buf=[];let o=0;const mete=(a)=>{const b=Buffer.from(a.buffer,a.byteOffset,a.byteLength);buf.push(b);const i=o;o+=b.length;const r=(4-o%4)%4;if(r){buf.push(Buffer.alloc(r));o+=r;}return i;};
+  for(const m of R.sort((a,b)=>a.n<b.n?-1:1)){const nn=new Int16Array(m.nor.length);for(let i=0;i<nn.length;i++)nn[i]=Math.round(m.nor[i]*32767);ind[m.n]={n:m.pos.length/3,t:m.idx.length,pos:mete(m.pos),nor:mete(nn),idx:mete(m.idx)};}
+  const J=Buffer.from(JSON.stringify(ind).padEnd(4096,' '));fs.writeFileSync(sal,Buffer.concat([J,...buf]));console.log('carrito.bin',(fs.statSync(sal).size/1e6).toFixed(1),'MB');}

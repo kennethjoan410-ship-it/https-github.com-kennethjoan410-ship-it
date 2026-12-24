@@ -9,8 +9,9 @@ import {cl,lerp,ss,gauss} from './sdf.js';
 import {lin} from './materiales.js';
 const V3=(...a)=>new THREE.Vector3(...a),Q=()=>new THREE.Quaternion(),E=(x,y,z)=>new THREE.Euler(x,y,z,'YXZ');
 
-export function crearPersonaje(quien){
-  const ch=quien==='chepe',F=FICHA[quien],root=new THREE.Group(),cara=crearCara(quien),T=crearTronco(F);cara.D.piel.id=quien;
+/* op.cara: otra cabeza en vez de la suya (por ejemplo, la del maniquí sin cara) */
+export function crearPersonaje(quien,{cara:hazCara=crearCara}={}){
+  const ch=quien==='chepe',F=FICHA[quien],root=new THREE.Group(),cara=hazCara(quien),T=crearTronco(F);if(hazCara===crearCara)cara.D.piel.id=quien;
   const ropa=(ch?ropaChepe:ropaLupe)(T,F,cara.pielLisa);root.add(...ropa.L);root.add(cara.g);
   const mano={I:crearMano(cara.D.piel,cara.pielLisa,F.mano),D:crearMano(cara.D.piel,cara.pielLisa,F.mano)};for(const l of ['I','D']){mano[l].g.matrixAutoUpdate=false;root.add(mano[l].g);}
   const pie={I:(ch?botaChepe:tenisLupe)(1),D:(ch?botaChepe:tenisLupe)(-1)};root.add(pie.I,pie.D);
@@ -43,7 +44,7 @@ export function crearPersonaje(quien){
     const fa={...(e.cara||{})};if(e.cola)fa.cola=e.cola;if(e.mirar&&e.mirar.w>0){root.updateMatrixWorld(true);const m=haciaDonde(a.set(...e.mirar.p)),w=e.mirar.w,m0=fa.mira||[0,0];fa.mira=[lerp(m0[0],m[0],w),lerp(m0[1],m[1],w)];}cara.aplicar(fa);root.updateMatrixWorld(true);cara.matrices();}
   /* convierte un punto del mundo en giro de ojos respecto a la cabeza (e.mirar={p:[x,y,z],w:0..1} lo usa solo) */
   function haciaDonde(pt){const v=V3().copy(pt);cara.g.updateMatrixWorld(true);cara.g.worldToLocal(v);v.y-=cara.D.ojo.y;v.z-=cara.D.ojo.z;return [Math.atan2(v.x,Math.max(v.z,0.02)),Math.atan2(v.y,Math.hypot(v.x,v.z))];}
-  return {root,cara,T,F,mano,pie,ropa,aplicar,haciaDonde,quien};
+  return {root,cara,T,F,mano,pie,ropa,cv,aplicar,haciaDonde,quien};
 }
 /* brazo colgando, suelto */
 export const REPOSO={p:[0.24,-0.93,0.10],codo:[0.35,-0.2,-1],d:[-0.05,-1,0.12],n:[-1,0,-0.15],dedos:MANOS.relajada};
