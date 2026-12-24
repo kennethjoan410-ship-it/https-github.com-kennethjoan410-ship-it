@@ -1,0 +1,33 @@
+{
+  "titulo": "¿Quién se llevó la Mona Lisa? (París, 1911)",
+  "quien": {"I": "Inspector Niebla", "M": "Memo", "A": "el pintor", "O": "el guardia", "F": "el plomero", "Z": "Pablo Picasso", "V": "Vincenzo Peruggia"},
+  "velocidad": {"I": 1.22, "M": 1.12, "A": 1.12, "O": 1.15, "F": 1.12, "Z": 1.12, "V": 1.12},
+  "volumen": {"I": -17, "M": -17.5, "A": -17, "O": -17.5, "F": -17.5, "Z": -17.5, "V": -17.5},
+  "entrada": 0.1,
+  "cola": 0.4,
+  "lineas": [
+    {"id": "noesta", "q": "A", "toma": [["D", 72.15, 74.05]], "texto": "¡La Mona *Lisa… no está!"},
+    {"id": "fotos", "q": "O", "toma": [["D", 82.07, 85.82]], "texto": "Tranquilo… le están tomando *fotos."},
+    {"id": "caso", "q": "I", "toma": [["D", 0.38, 3.07], ["D", 3.81, 5.96], ["D", 6.31, 8.06]], "texto": "*París, 1911. El museo tardó *MÁS de un día… en darse cuenta del robo."},
+    {"id": "yo", "q": "M", "toma": [["B", 20.05, 21.53]], "texto": "¿Y por qué me ven a *MÍ?"},
+    {"id": "fue", "q": "I", "toma": [["C", 104.10, 105.70]], "texto": "¿Fue *MEMO?"},
+    {"id": "pista1", "q": "I", "toma": [["D", 9.15, 9.86], ["D", 10.29, 12.58], ["D", 12.94, 13.94]], "texto": "Pista *uno: el vidrio, tirado en una *escalera… con una *huella."},
+    {"id": "pista2", "q": "I", "toma": [["D", 14.90, 15.68], ["D", 16.07, 17.43], ["D", 17.76, 19.37]], "texto": "Pista *dos: una puerta *cerrada… y un *plomero que la abrió."},
+    {"id": "plomero", "q": "F", "toma": [["D", 94.09, 96.12]], "texto": "¡Pensé que *trabajaba aquí!"},
+    {"id": "famoso", "q": "I", "toma": [["D", 20.33, 21.89], ["D", 22.32, 23.35]], "texto": "Un sospechoso *famoso: Pablo *Picasso."},
+    {"id": "picasso", "q": "Z", "toma": [["E", 0.27, 0.98], ["E", 1.41, 2.78]], "texto": "¿¡*YO!? ¡Si yo solo *pinto!"},
+    {"id": "inocente", "q": "I", "toma": [["D", 36.12, 37.35], ["D", 37.71, 39.12]], "texto": "Lo interrogaron… y era *inocente."},
+    {"id": "sospechas", "q": "I", "toma": [["C", 106.47, 108.64]], "texto": "¿Y *tú… de quién *sospechas?"},
+    {"id": "italia", "q": "I", "toma": [["D", 39.91, 42.31], ["D", 42.83, 44.91]], "texto": "Dos años *después, en *Italia… un hombre quiso *vender el cuadro."},
+    {"id": "peruggia", "q": "I", "toma": [["D", 45.80, 47.23], ["D", 47.68, 50.54]], "texto": "Vincenzo *Peruggia. Él ayudó a hacer el *vidrio… que la protegía."},
+    {"id": "casa", "q": "V", "toma": [["E", 11.03, 13.01]], "texto": "¡Yo solo la llevé a su *casa!"},
+    {"id": "baul", "q": "I", "toma": [["D", 51.27, 53.83], ["D", 54.16, 55.78]], "texto": "La policía lo interrogó *DOS veces… ¡y la tenía en un *baúl!"},
+    {"id": "cerrado", "q": "I", "toma": [["C", 109.61, 110.91]], "texto": "¡Caso *cerrado!"},
+    {"id": "ven", "q": "M", "toma": [["B", 26.74, 27.28], ["B", 27.63, 28.81]], "texto": "¿Ven? ¡*YO no fui!"},
+    {"id": "camisa", "q": "I", "toma": [["D", 56.52, 57.13], ["D", 57.60, 59.20]], "texto": "Memo… ¿qué llevas bajo la *camisa?"},
+    {"id": "eh", "q": "M", "toma": [["B", 29.49, 32.45]], "texto": "¡Eeeh! ¡*Suscríbanse! ¡*Suscríbanse!"},
+    {"id": "final", "q": "I", "toma": [["C", 116.75, 117.77], ["C", 118.14, 120.22]], "texto": "*Suscríbete… o quedas como *SOSPECHOSO."}
+  ],
+  "otras_tomas": {"noesta": [["D", 74.68, 75.07], ["D", 75.47, 76.88]], "fotos": [["D", 87.20, 91.04]], "plomero": [["D", 97.18, 99.78]], "picasso": [["E", 3.77, 4.35], ["E", 4.87, 6.23]], "casa": [["E", 13.60, 16.04]]},
+  "reacciones": []
+}

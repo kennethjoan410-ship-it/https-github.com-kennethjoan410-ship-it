@@ -1,0 +1,31 @@
+{
+  "titulo": "El peor falsificador de billetes (Nueva York, 1938)",
+  "quien": {"I": "Inspector Niebla", "M": "Memo", "E": "la tendera", "H": "el abuelito", "B": "los niños"},
+  "velocidad": {"I": 1.22, "M": 1.12, "E": 1.15, "H": 1.1, "B": 1.1},
+  "volumen": {"I": -17, "M": -17.5, "E": -17, "H": -17.5, "B": -17.5},
+  "entrada": 0.1,
+  "cola": 0.4,
+  "lineas": [
+    {"id": "feo", "q": "E", "toma": [["E", 78.05, 81.10]], "texto": "¡Este billete es *FALSO! ¡Y está feísimo!"},
+    {"id": "caso", "q": "I", "toma": [["E", 20.09, 23.11], ["E", 23.61, 27.33]], "texto": "*Nueva *York, 1938. Alguien imprime billetes falsos… de *UN *dólar."},
+    {"id": "yo", "q": "M", "toma": [["B", 20.05, 21.53]], "texto": "¿Y por qué me ven a *MÍ?"},
+    {"id": "fue", "q": "I", "toma": [["C", 104.10, 105.70]], "texto": "¿Fue *MEMO?"},
+    {"id": "pista1", "q": "I", "toma": [["E", 28.43, 29.20], ["E", 29.67, 30.73]], "texto": "Pista *uno: papel *corriente."},
+    {"id": "pista2", "q": "I", "toma": [["E", 31.49, 32.36], ["E", 32.75, 33.83], ["E", 34.18, 35.07]], "texto": "Pista *dos: escribió mal… ¡*WASHINGTON!"},
+    {"id": "pista3", "q": "I", "toma": [["E", 35.91, 36.76], ["E", 37.17, 40.58]], "texto": "Pista *tres: *nunca paga dos veces… en la misma *tienda."},
+    {"id": "diez", "q": "I", "toma": [["E", 41.34, 44.76]], "texto": "El Servicio Secreto lo buscó… ¡*DIEZ *años!"},
+    {"id": "sospechas", "q": "I", "toma": [["C", 66.62, 67.23], ["C", 67.54, 68.91]], "texto": "¿Y *tú… de quién *sospechas?"},
+    {"id": "ninos", "q": "I", "toma": [["E", 54.13, 57.90]], "texto": "Hasta que unos *niños… encontraron los *billetes."},
+    {"id": "poker", "q": "B", "toma": [["E", 105.05, 106.75]], "texto": "¡Estamos jugando *póker!"},
+    {"id": "abuelito", "q": "I", "toma": [["E", 58.59, 59.00], ["E", 59.31, 61.97]], "texto": "Era… un *abuelito de más de *setenta años."},
+    {"id": "uno", "q": "H", "toma": [["E", 90.06, 94.61]], "texto": "Solo daba *UNO… así nadie perdía más de un *dólar."},
+    {"id": "multa", "q": "I", "toma": [["E", 62.60, 64.39], ["E", 64.72, 66.62]], "texto": "Le dieron un año y un *día… y una multa de *UN *dólar."},
+    {"id": "pago", "q": "H", "toma": [["E", 96.04, 98.35]], "texto": "¿Y la pago… con uno de *estos?"},
+    {"id": "pelicula", "q": "I", "toma": [["E", 67.24, 71.41]], "texto": "Y con la *película de su caso… ganó *MÁS que con sus billetes."},
+    {"id": "helado", "q": "I", "toma": [["E", 72.04, 72.66], ["E", 73.12, 74.85]], "texto": "Memo… ¿con qué pagaste ese *helado?"},
+    {"id": "eh", "q": "M", "toma": [["B", 29.49, 32.45]], "texto": "¡Eeeh! ¡*Suscríbanse! ¡*Suscríbanse!"},
+    {"id": "final", "q": "I", "toma": [["C", 74.75, 75.71], ["C", 76.06, 77.81]], "texto": "*Suscríbete… o quedas como *SOSPECHOSO."}
+  ],
+  "otras_tomas": {"feo": [["E", 82.24, 85.44]], "poker": [["E", 107.47, 110.46]]},
+  "reacciones": []
+}
