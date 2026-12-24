@@ -6,6 +6,8 @@ import {Caso2} from './caso2/Caso2';
 import {Fichas2} from './caso2/Fichas2';
 import {Portada2} from './caso2/Portada2';
 import {Sets2} from './caso2/Sets2';
+import {Fichas3} from './caso3/Fichas3';
+import {Sets3} from './caso3/Sets3';
 import {Fichas} from './Fichas';
 import {Portada} from './Portada';
 import {Sets} from './Sets';
@@ -37,6 +39,8 @@ const Raiz: React.FC = () => (
 		<Composition id="Caso2Portada" component={Portada2} width={ANCHO} height={ALTO} fps={FPS} durationInFrames={30} />
 		<Composition id="CasosFichas" component={Fichas as unknown as React.FC<Record<string, unknown>>} width={ANCHO} height={ALTO} fps={FPS} durationInFrames={30} defaultProps={{modo: 'ficha'}} />
 		<Composition id="Caso2Fichas" component={Fichas2 as unknown as React.FC<Record<string, unknown>>} width={ANCHO} height={ALTO} fps={FPS} durationInFrames={30} defaultProps={{modo: 'ficha'}} />
+		<Composition id="Caso3Fichas" component={Fichas3 as unknown as React.FC<Record<string, unknown>>} width={ANCHO} height={ALTO} fps={FPS} durationInFrames={30} defaultProps={{modo: 'ficha'}} />
+		<Composition id="Caso3Sets" component={Sets3 as unknown as React.FC<Record<string, unknown>>} width={ANCHO} height={ALTO} fps={FPS} durationInFrames={30} defaultProps={{cual: 'tienda'}} />
 		<Composition id="Caso2Sets" component={Sets2 as unknown as React.FC<Record<string, unknown>>} width={ANCHO} height={ALTO} fps={FPS} durationInFrames={30} defaultProps={{cual: 'galeria'}} />
 		<Composition id="CasosSets" component={Sets as unknown as React.FC<Record<string, unknown>>} width={ANCHO} height={ALTO} fps={FPS} durationInFrames={30} defaultProps={{cual: 'recamara'}} />
 	</>

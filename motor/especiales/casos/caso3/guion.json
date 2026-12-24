@@ -22,6 +22,8 @@
     {"id": "multa", "q": "I", "toma": [["E", 62.60, 64.39], ["E", 64.72, 66.62]], "texto": "Le dieron un año y un *día… y una multa de *UN *dólar."},
     {"id": "pago", "q": "H", "toma": [["E", 96.04, 98.35]], "texto": "¿Y la pago… con uno de *estos?"},
     {"id": "pelicula", "q": "I", "toma": [["E", 67.24, 71.41]], "texto": "Y con la *película de su caso… ganó *MÁS que con sus billetes."},
+    {"id": "cerrado", "q": "I", "toma": [["C", 109.61, 110.91]], "texto": "¡Caso *cerrado!"},
+    {"id": "ven", "q": "M", "toma": [["B", 6.92, 7.34], ["B", 7.71, 8.69]], "texto": "¿Ven? ¡*YO no fui!"},
     {"id": "helado", "q": "I", "toma": [["E", 72.04, 72.66], ["E", 73.12, 74.85]], "texto": "Memo… ¿con qué pagaste ese *helado?"},
     {"id": "eh", "q": "M", "toma": [["B", 29.49, 32.45]], "texto": "¡Eeeh! ¡*Suscríbanse! ¡*Suscríbanse!"},
     {"id": "final", "q": "I", "toma": [["C", 74.75, 75.71], ["C", 76.06, 77.81]], "texto": "*Suscríbete… o quedas como *SOSPECHOSO."}
