@@ -19,7 +19,7 @@
     {"id": "inocente", "q": "I", "toma": [["D", 36.12, 37.35], ["D", 37.71, 39.12]], "texto": "Lo interrogaron… y era *inocente."},
     {"id": "sospechas", "q": "I", "toma": [["C", 106.47, 108.64]], "texto": "¿Y *tú… de quién *sospechas?"},
     {"id": "italia", "q": "I", "toma": [["D", 39.91, 42.31], ["D", 42.83, 44.91]], "texto": "Dos años *después, en *Italia… un hombre quiso *vender el cuadro."},
-    {"id": "peruggia", "q": "I", "toma": [["D", 45.80, 47.23], ["D", 47.68, 50.54]], "texto": "Vincenzo *Peruggia. Él ayudó a hacer el *vidrio… que la protegía."},
+    {"id": "peruggia", "q": "I", "toma": [["F", 90.04, 91.72], ["F", 92.12, 95.06]], "texto": "Vincenzo *Peruggia. Él ayudó a hacer el *vidrio… que la protegía."},
     {"id": "casa", "q": "V", "toma": [["E", 11.03, 13.01]], "texto": "¡Yo solo la llevé a su *casa!"},
     {"id": "baul", "q": "I", "toma": [["D", 51.27, 53.83], ["D", 54.16, 55.78]], "texto": "La policía lo interrogó *DOS veces… ¡y la tenía en un *baúl!"},
     {"id": "cerrado", "q": "I", "toma": [["C", 109.61, 110.91]], "texto": "¡Caso *cerrado!"},
@@ -28,6 +28,6 @@
     {"id": "eh", "q": "M", "toma": [["B", 29.49, 32.45]], "texto": "¡Eeeh! ¡*Suscríbanse! ¡*Suscríbanse!"},
     {"id": "final", "q": "I", "toma": [["C", 116.75, 117.77], ["C", 118.14, 120.22]], "texto": "*Suscríbete… o quedas como *SOSPECHOSO."}
   ],
-  "otras_tomas": {"noesta": [["D", 74.68, 75.07], ["D", 75.47, 76.88]], "fotos": [["D", 87.20, 91.04]], "plomero": [["D", 97.18, 99.78]], "picasso": [["E", 3.77, 4.35], ["E", 4.87, 6.23]], "casa": [["E", 13.60, 16.04]]},
+  "otras_tomas": {"peruggia": [["D", 45.80, 47.23], ["D", 47.68, 50.54]], "noesta": [["D", 74.68, 75.07], ["D", 75.47, 76.88]], "fotos": [["D", 87.20, 91.04]], "plomero": [["D", 97.18, 99.78]], "picasso": [["E", 3.77, 4.35], ["E", 4.87, 6.23]], "casa": [["E", 13.60, 16.04]]},
   "reacciones": []
 }

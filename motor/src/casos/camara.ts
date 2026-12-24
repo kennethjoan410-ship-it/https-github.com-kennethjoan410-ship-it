@@ -7,12 +7,12 @@ import {FILA, rutaEn} from './lugares';
 /* La cámara siempre se mueve: cada toma dice desde dónde se ve y cuánto tarda en llegar. dur 0 es corte seco. */
 
 export {armarCamara, type Pose};
-type Toma = {t: number; dur: number; ease?: (k: number) => number; f: (t: number) => Pose};
+export type Toma = {t: number; dur: number; ease?: (k: number) => number; f: (t: number) => Pose};
 
-const p = (pos: V3, mira: V3, fov = 44, sube = 150, rueda = 0): Pose => ({pos, mira, fov, sube, rueda});
+export const p = (pos: V3, mira: V3, fov = 44, sube = 150, rueda = 0): Pose => ({pos, mira, fov, sube, rueda});
 const l3 = (a: V3, b: V3, k: number): V3 => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
 const mezclar = (a: Pose, b: Pose, k: number): Pose => p(l3(a.pos, b.pos, k), l3(a.mira, b.mira, k), lerp(a.fov, b.fov, k), lerp(a.sube, b.sube, k), lerp(a.rueda, b.rueda, k));
-const golpe = (k: number) => easeOutBack(k, 1.5);
+export const golpe = (k: number) => easeOutBack(k, 1.5);
 let guardadas: {E: Ev; tomas: Toma[]} | null = null;
 
 function armarTomas(E: Ev): Toma[] {
@@ -124,9 +124,8 @@ const sacudidas = (E: Ev): [number, number, number][] => [
 	[E.paraguas, 0.024, 8], [E.polari, 0.02, 9], [E.muro, 0.034, 7], [E.novia2, 0.014, 8], [E.carcel, 0.045, 7], [E.cerrado, 0.035, 8], [E.corona, 0.02, 8], [E.suscribanse, 0.018, 8], [E.sospechoso, 0.035, 8], [E.coronaP, 0.02, 7],
 ];
 
-export function poseEn(t: number, E: Ev): Pose {
-	if (!guardadas || guardadas.E !== E) guardadas = {E, tomas: armarTomas(E)};
-	const {tomas} = guardadas;
+/** en qué pose está la cámara: mezcla cada toma con la anterior, respira y se sacude con los golpes */
+export function filmar(tomas: Toma[], golpes: [number, number, number][], t: number, fin: number): Pose {
 	let i = 0;
 	for (let k = 0; k < tomas.length; k++) if (t >= tomas[k].t) i = k;
 	const a = tomas[i];
@@ -142,10 +141,10 @@ export function poseEn(t: number, E: Ev): Pose {
 		}
 	}
 	// cámara en mano, quieta en las orillas para que el final pegue con el principio
-	const m = 0.01 * Math.min(1, prog(t, 0, 0.4), 1 - prog(t, E.fin - 0.4, E.fin));
+	const m = 0.01 * Math.min(1, prog(t, 0, 0.4), 1 - prog(t, fin - 0.4, fin));
 	const pos: V3 = [q.pos[0] + m * Math.sin(t * 2.1) + m * 0.6 * Math.sin(t * 3.7 + 1), q.pos[1] + m * Math.sin(t * 2.6 + 2), q.pos[2]];
 	const mira: V3 = [...q.mira];
-	for (const [e, amp, k] of sacudidas(E))
+	for (const [e, amp, k] of golpes)
 		if (t >= e && t < e + 1) {
 			// pocas sacudidas y cortitas: se siente el golpe sin que parpadee la pantalla
 			const x = amp * Math.exp(-(t - e) * k * 1.45);
@@ -155,4 +154,9 @@ export function poseEn(t: number, E: Ev): Pose {
 			mira[1] += x * 0.8 * Math.cos((t - e) * 31);
 		}
 	return {...q, pos, mira};
+}
+
+export function poseEn(t: number, E: Ev): Pose {
+	if (!guardadas || guardadas.E !== E) guardadas = {E, tomas: armarTomas(E)};
+	return filmar(guardadas.tomas, sacudidas(E), t, E.fin);
 }
