@@ -6,6 +6,7 @@ import {Caso2} from './caso2/Caso2';
 import {Fichas2} from './caso2/Fichas2';
 import {Portada2} from './caso2/Portada2';
 import {Sets2} from './caso2/Sets2';
+import {Caso3} from './caso3/Caso3';
 import {Fichas3} from './caso3/Fichas3';
 import {Sets3} from './caso3/Sets3';
 import {Fichas} from './Fichas';
@@ -16,6 +17,7 @@ import {Sets} from './Sets';
 const CASOS = [
 	['Caso1', 'caso1', Caso1, 1767],
 	['Caso2', 'caso2', Caso2, 1603],
+	['Caso3', 'caso3', Caso3, 1601],
 ] as const;
 const Raiz: React.FC = () => (
 	<>

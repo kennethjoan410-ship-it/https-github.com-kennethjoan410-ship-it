@@ -479,47 +479,60 @@ export function lluviaBilletes(semilla: number, n = 60, o: {arriba?: [number, nu
 /** listón gigante con el nombre mal escrito: las letras H y S se pueden cambiar de lugar */
 export class Liston {
 	g = new THREE.Group();
-	private letras: {o: THREE.Group; rojo: THREE.Mesh; verde: THREE.Mesh; x: number}[] = [];
-	static readonly PASO = 0.232;
+	private letras: {o: THREE.Group; rojo: THREE.Mesh; verde: THREE.Mesh; x: number; bien: number}[] = [];
 	constructor(p: Pinturas) {
 		const w = 1.28;
 		for (const s of [-1, 1]) this.g.add(pieza(p, sPuntos([[s * (w - 0.1), 0.13], [s * (w + 0.2), 0.17], [s * (w + 0.1), -0.02], [s * (w + 0.2), -0.23], [s * (w - 0.1), -0.25]]), '#A9D88C', -3, 0.024, TINTA, true));
 		this.g.add(pieza(p, sSuave([[-w, 0.21], [0, 0.17], [w, 0.21], [w, -0.17], [0, -0.215], [-w, -0.17]], 70, 0.12), CLARO, 0, 0.026, TINTA, true));
 		const s = 'WAHSINGTON';
 		const r = azar(5);
+		// cada letra ocupa lo que mide (la I es flaquita)
+		const EM = 0.292;
+		const AIRE = 0.012;
+		const regla = document.createElement('canvas').getContext('2d') as CanvasRenderingContext2D;
+		regla.font = '900 100px InterDisplay';
+		const an = [...s].map((l) => (regla.measureText(l).width / 100) * EM);
+		let cur = -(an.reduce((a, b) => a + b, 0) + AIRE * (s.length - 1)) / 2;
+		const xs = an.map((w) => {
+			const x = cur + w / 2;
+			cur += w + AIRE;
+			return x;
+		});
+		const par = xs[2] - an[2] / 2;
 		[...s].forEach((l, i) => {
 			const o = new THREE.Group();
 			const hoja = (color: string) =>
 				letrero(0.34, 0.4, (c, W, H) => {
-					c.font = `900 ${H * 0.8}px InterDisplay`;
+					c.font = `900 ${(H * EM) / 0.4}px InterDisplay`;
 					c.textAlign = 'center';
 					c.textBaseline = 'middle';
 					c.lineJoin = 'round';
 					c.strokeStyle = TINTA;
 					c.lineWidth = H * 0.12;
 					c.strokeText(l, W / 2, H * 0.55);
-					letra(c, l, W / 2, H * 0.55, H * 0.8, color);
+					letra(c, l, W / 2, H * 0.55, (H * EM) / 0.4, color);
 				}, 330);
 			const verde = hoja('#43B566');
 			const rojo = hoja('#FF4B55');
 			rojo.position.z = 0.3 * CAPA;
 			o.add(verde, rojo);
-			const x = (i - 4.5) * Liston.PASO;
+			const x = xs[i];
+			const bien = i === 2 ? par + an[3] + AIRE + an[2] / 2 : i === 3 ? par + an[3] / 2 : x;
 			o.position.set(x, 0, (3 + i * 0.3) * CAPA);
 			o.rotation.z = (r() - 0.5) * 0.16;
-			this.letras.push({o, rojo, verde, x});
+			this.letras.push({o, rojo, verde, x, bien});
 			this.g.add(o);
 		});
 	}
 	/** mal: 0 a 1, H y S se ponen rojas y tiemblan. cambia: 0 mal escrito, 1 bien escrito */
 	poner(t: number, mal: number, cambia: number) {
 		const k = clamp(cambia);
-		this.letras.forEach(({o, rojo, verde, x}, i) => {
+		this.letras.forEach(({o, rojo, verde, x, bien}, i) => {
 			const es = i === 2 || i === 3;
 			rojo.visible = es && mal > 0.5 && k < 0.98;
 			verde.visible = !rojo.visible;
 			const s = i === 2 ? 1 : -1;
-			o.position.x = es ? x + s * Liston.PASO * k : x;
+			o.position.x = x + (bien - x) * k;
 			o.position.y = -0.004 + 0.012 * Math.sin(i * 1.7) + (es ? 0.02 * mal * (1 - k) * Math.sin(t * 34 + i * 2) + (s > 0 ? 0.42 : 0.16) * Math.sin(Math.PI * k) * (k < 1 ? 1 : 0) : 0);
 			o.scale.setScalar(es ? 1 + 0.16 * mal * (1 - k) + 0.2 * Math.sin(Math.PI * k) : 1);
 		});

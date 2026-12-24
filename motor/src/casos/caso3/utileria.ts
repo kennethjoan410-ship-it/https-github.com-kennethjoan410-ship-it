@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {sEstrella} from '../../banco/elenco';
 import {arco, CAPA, geo, type P2, sCaja, sElipse, sPuntos, sSuave, TINTA, trazo} from '../../banco/figuras';
-import {letra, letrero, redondo} from '../../banco/lobby';
+import {letra, letrero, Obra, redondo} from '../../banco/lobby';
 import {malla, pieza, type Pinturas} from '../../banco/monito';
 import {sCorazon} from '../../carcel/elenco';
 import {TAU} from '../../coco/base';
@@ -411,3 +411,14 @@ export class Tijeras {
 
 /** barajas, sombras y demás se hacen con las mismas tintas; esto es una nubecita de vapor de alcantarilla */
 export const vapor = (p: Pinturas) => nube(p, [[0, 0, 0.12], [0.11, 0.03, 0.09], [-0.1, 0.04, 0.09], [0.02, 0.1, 0.09]], '#FFFFFF', 0, 0.022);
+
+/** tapa redonda de alcantarilla */
+export function tapaCalle() {
+	const g = new THREE.Group();
+	const o = new Obra();
+	o.cil('#4A4468', 0.37, 0.37, 0.05, 0, 0, 0, 34).cil('#6E6894', 0.33, 0.33, 0.012, 0, 0.03, 0, 34).cil('#4A4468', 0.27, 0.27, 0.014, 0, 0.032, 0, 30);
+	for (let i = 0; i < 8; i++) o.cil('#8A84B0', 0.032, 0.032, 0.012, Math.cos((i * TAU) / 8) * 0.18, 0.042, Math.sin((i * TAU) / 8) * 0.18, 10);
+	o.cil('#8A84B0', 0.06, 0.06, 0.014, 0, 0.042, 0, 14);
+	g.add(o.fin());
+	return g;
+}

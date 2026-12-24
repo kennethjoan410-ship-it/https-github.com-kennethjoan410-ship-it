@@ -44,7 +44,7 @@ export const Titulo: React.FC<Rato & {y: number; caso: string; nombre: string}> 
 };
 
 /** hoja de libreta con la pista; cada renglón se escribe cuando se dice */
-export const Pista: React.FC<Rato & {numero: number; renglones: [number, string][]; x?: number; y?: number}> = ({t, desde, hasta, numero, renglones, x = 540, y = 300}) => {
+export const Pista: React.FC<Rato & {numero: number; renglones: [number, string][]; x?: number; y?: number; /** cuántas pistas hay en el caso */ total?: number}> = ({t, desde, hasta, numero, renglones, x = 540, y = 300, total = 2}) => {
 	if (t < desde || t > hasta) return null;
 	const k = easeOutBack(prog(t, desde, desde + 0.22), 1.6) * (1 - easeInOutCubic(prog(t, hasta - 0.16, hasta)));
 	return (
@@ -52,7 +52,7 @@ export const Pista: React.FC<Rato & {numero: number; renglones: [number, string]
 			<div style={{...letra, background: '#2B4C86', color: '#fff', fontSize: 54, lineHeight: 1, padding: '14px 26px 16px', borderBottom: `6px solid ${TINTA}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
 				<span>Pista {numero}</span>
 				<span style={{display: 'flex', gap: 14}}>
-					{[1, 2].map((i) => (
+					{Array.from({length: total}, (_, i) => i + 1).map((i) => (
 						<span key={i} style={{width: 26, height: 26, borderRadius: 20, border: `5px solid ${TINTA}`, background: i <= numero ? AMARILLO : '#7E97C8'}} />
 					))}
 				</span>
@@ -209,5 +209,16 @@ export const Reloj: React.FC<Rato & {x: number; y: number; r?: number}> = ({t, d
 			<path d={`M0 0L${Math.sin(a) * 0.72} ${-Math.cos(a) * 0.72}`} stroke={TINTA} strokeWidth={0.13} strokeLinecap="round" />
 			<circle r={0.11} fill={TINTA} />
 		</svg>
+	);
+};
+
+/** letrerito de color que se le cuelga a una cosa */
+export const Etiquetita: React.FC<Rato & {x: number; y: number; texto: string; color: string; tam?: number}> = ({t, desde, hasta, x, y, texto, color, tam = 46}) => {
+	if (t < desde || t > hasta) return null;
+	const k = easeOutBack(prog(t, desde, desde + 0.2), 2) * (1 - easeInOutCubic(prog(t, hasta - 0.12, hasta)));
+	return (
+		<div style={{position: 'absolute', left: x, top: y, transform: `translate(-50%,-50%) scale(${Math.max(0.001, k)})`, whiteSpace: 'nowrap'}}>
+			<span style={{...letra, display: 'inline-block', background: color, color: '#fff', fontSize: tam, lineHeight: 1, padding: '11px 22px 13px', borderRadius: 16, border: `6px solid ${TINTA}`, boxShadow: '0 8px 0 rgba(0,0,0,0.25)'}}>{texto}</span>
+		</div>
 	);
 };

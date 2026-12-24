@@ -41,6 +41,13 @@ export class Tienda implements Lugar {
 	caja = new Registradora(PE);
 	private frascos: THREE.Group[] = [];
 	private lamparas: THREE.Group[] = [];
+	/** el letrero de «Hoy no se fía» */
+	fia: THREE.Object3D;
+	/** pasa la caja al lado derecho y quita los frascos de dulces */
+	cajaDerecha(x: number) {
+		this.caja.g.position.x = x;
+		for (const f of this.frascos) f.visible = false;
+	}
 	constructor() {
 		const {raiz} = this;
 		const z = -1.5;
@@ -96,11 +103,9 @@ export class Tienda implements Lugar {
 		o.caja('#E8505B', 3.7, m - 0.06, 0.5, 0, (m - 0.06) / 2, 0.46).caja(MADERA, 3.86, 0.07, 0.62, 0, m - 0.02, 0.46).caja('#8E2440', 3.72, 0.1, 0.52, 0, 0.05, 0.47);
 		for (let i = 0; i < 9; i++) o.caja('#FFF3D0', 0.17, m - 0.2, 0.02, -1.62 + i * 0.405, m / 2 - 0.0, 0.715);
 		raiz.add(o.fin());
-		const l = cartel(1.12, 0.32, '#2F6FB5', (c, W, H) => cabe(c, 'TIENDA', W / 2, H * 0.55, H * 0.66, W * 0.86, '#FFFDF4'), 380);
-		l.position.set(0, 0.33, 0.74);
-		raiz.add(l);
 		const f = cartel(2.5, 0.42, '#FFFDF4', (c, W, H) => cabe(c, 'HOY NO SE FÍA, MAÑANA SÍ', W / 2, H * 0.55, H * 0.5, W * 0.9, '#C2385A'), 330);
 		f.position.set(0, 2.98, z + 0.06);
+		this.fia = f;
 		raiz.add(f);
 		this.caja.g.position.set(-1.08, m + 0.02, 0.4);
 		raiz.add(this.caja.g);
@@ -213,6 +218,8 @@ export class Ciudad implements Lugar {
 	raiz = new THREE.Group();
 	niebla = new THREE.Fog('#FFDCCB', 16, 70);
 	private nubes: {n: THREE.Group; x: number}[] = [];
+	/** el farol del final de la calle (x 8.6) */
+	farol = new THREE.Group();
 	constructor() {
 		const {raiz} = this;
 		raiz.add(cielo([[0, '#6FB8FF'], [0.42, '#B5DCFF'], [0.7, '#FFE6C4'], [1, '#FFC3A6']], 80, 38, -30, 10));
@@ -358,7 +365,15 @@ export class Ciudad implements Lugar {
 			raiz.add(le);
 		});
 		// farol, hidrante y tapa de alcantarilla
-		for (const x of [-1.28, 8.6]) o.cil('#3A3560', 0.12, 0.08, 0.26, x, 0.13, -0.6, 12).cil('#3A3560', 0.04, 0.032, 2.5, x, 1.45, -0.6, 10).cil('#FFE9A8', 0.09, 0.15, 0.32, x, 2.84, -0.6, 8).cil('#3A3560', 0.19, 0.03, 0.12, x, 3.05, -0.6, 8);
+		for (const x of [-1.28, 8.6]) {
+			const f = new Obra();
+			f.cil('#3A3560', 0.12, 0.08, 0.26, 0, 0.13, 0, 12).cil('#3A3560', 0.04, 0.032, 2.5, 0, 1.45, 0, 10).cil('#FFE9A8', 0.09, 0.15, 0.32, 0, 2.84, 0, 8).cil('#3A3560', 0.19, 0.03, 0.12, 0, 3.05, 0, 8);
+			const g = new THREE.Group();
+			g.add(f.fin());
+			g.position.set(x, 0, -0.6);
+			raiz.add(g);
+			this.farol = g;
+		}
 		o.cil('#E8404F', 0.13, 0.12, 0.36, -3.9, 0.18, 0.35, 14).mas(bola(0.12, 2, 0, 1), '#E8404F', [-3.9, 0.38, 0.35]).cil('#B92F45', 0.15, 0.15, 0.05, -3.9, 0.34, 0.35, 14).cil('#FFC93C', 0.05, 0.05, 0.36, -3.9, 0.24, 0.35, 10, [0, 0, Math.PI / 2]).cil('#B92F45', 0.16, 0.16, 0.05, -3.9, 0.025, 0.35, 14);
 		raiz.add(o.fin());
 		const [ax, , az] = ALCANTARILLA;
@@ -600,11 +615,11 @@ export class Oficina implements Lugar {
 				c.fill();
 			}
 		}, 320);
-		rl.position.set(-0.42, 3.12, z + 0.05);
+		rl.position.set(-1.22, 3.1, z + 0.05);
 		raiz.add(rl);
 		for (const [l, w] of [[0.17, 0.024], [0.12, 0.034]]) {
 			const a = malla(trazo([[0, -0.02], [0, l]], w), PE.de(TINTA), 1);
-			a.position.set(-0.42, 3.12, z + 0.07);
+			a.position.set(-1.22, 3.1, z + 0.07);
 			this.agujas.push(a);
 			raiz.add(a);
 		}
@@ -904,22 +919,22 @@ export class Juzgado implements Lugar {
 		for (const x of [-0.84, 0, 0.84]) o.caja('#B8763A', 0.66, 0.66, 0.03, x, 0.55, -0.4).caja('#D9A066', 0.5, 0.5, 0.03, x, 0.55, -0.385);
 		o.caja('#6E3F9A', 2.4, 0.4, 1.0, 0, 0.2, -1.2);
 		raiz.add(o.fin());
-		// balanza dorada en el escudo
+		// balanza tallada en la madera
 		const e = letrero(1.16, 1.16, (c, W) => {
 			const m = W / 2;
-			c.fillStyle = TINTA;
+			c.fillStyle = '#A65A2C';
 			c.beginPath();
 			c.arc(m, m, m, 0, TAU);
 			c.fill();
-			c.fillStyle = '#FFC93C';
+			c.fillStyle = '#D98A4E';
 			c.beginPath();
 			c.arc(m, m, m * 0.94, 0, TAU);
 			c.fill();
-			c.fillStyle = '#5C3F9A';
+			c.fillStyle = '#B9693A';
 			c.beginPath();
 			c.arc(m, m, m * 0.78, 0, TAU);
 			c.fill();
-			c.strokeStyle = c.fillStyle = '#FFE28A';
+			c.strokeStyle = c.fillStyle = '#E8A468';
 			c.lineWidth = W * 0.032;
 			c.lineCap = 'round';
 			c.beginPath();
