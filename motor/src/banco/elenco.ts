@@ -68,10 +68,10 @@ export class Costal {
 export class Memo extends Monito {
 	costal: Costal;
 	private pompon: THREE.Group;
-	/** tinta: ya le reventó el fajo y quedó rojo */
-	constructor(tinta = false) {
+	/** tinta: ya le reventó el fajo y quedó rojo; preso: pantalón a rayas como la camisa */
+	constructor(tinta = false, preso = false) {
 		const r = tinta ? (c: string) => '#' + new THREE.Color(c).lerp(new THREE.Color('#E3173A'), c === '#F8D4A8' ? 0.5 : 0.74).getHexString() : (c: string) => c;
-		super({pierna: 0.55, torso: 0.45, hombro: 0.15, cintura: 0.128, cabeza: 0.3, brazo: 0.545, anchoBrazo: [0.043, 0.036, 0.028], mano: 1.16, guante: r('#7D52CC'), orillaGuante: r('#A681EA'), piel: r('#F8D4A8'), ropa: r('#FFF8EA'), manga: r('#FFF8EA'), rayaManga: NEGRO, pantalon: tinta ? '#5B2A50' : '#3A3F66', zapato: r(DORADO), suela: r('#FFFFFF'), antifaz: NEGRO});
+		super({pierna: 0.55, torso: 0.45, hombro: 0.15, cintura: 0.128, cabeza: 0.3, brazo: 0.545, anchoBrazo: [0.043, 0.036, 0.028], mano: 1.16, guante: r('#7D52CC'), orillaGuante: r('#A681EA'), piel: r('#F8D4A8'), ropa: r('#FFF8EA'), manga: r('#FFF8EA'), rayaManga: NEGRO, pantalon: preso ? '#FFF8EA' : tinta ? '#5B2A50' : '#3A3F66', rayaPantalon: preso ? NEGRO : undefined, zapato: r(DORADO), suela: r('#FFFFFF'), antifaz: NEGRO});
 		const p = this.p;
 		for (const [a, b] of [[0.045, 0.105], [0.165, 0.225], [0.285, 0.345]]) this.vestir(this.formaTorso(a, b), NEGRO);
 		// orejas

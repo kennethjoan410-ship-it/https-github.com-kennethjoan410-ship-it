@@ -28,7 +28,7 @@ export function cielo(colores: [number, string][], w = 70, h = 40, z = -30, y = 
 }
 
 /** luces parejas: cielo y sol con sombra */
-function luces(raiz: THREE.Group, arriba: string, abajo: string, k: number, sol: string, ks: number, pos: V3, mira: V3 = [0, 0.5, 0], r = 5) {
+export function luces(raiz: THREE.Group, arriba: string, abajo: string, k: number, sol: string, ks: number, pos: V3, mira: V3 = [0, 0.5, 0], r = 5) {
 	const h = new THREE.HemisphereLight(arriba, abajo, k);
 	const s = new THREE.DirectionalLight(sol, ks);
 	s.position.set(...pos);
@@ -123,7 +123,7 @@ export function caraMemo(c: CanvasRenderingContext2D, x: number, y: number, r: n
 }
 
 /** pared de ladrillos con luz de verdad */
-function ladrillos(w: number, h: number, colores: string[], junta: string, semilla: number, fila = 0.16) {
+export function ladrillos(w: number, h: number, colores: string[], junta: string, semilla: number, fila = 0.16) {
 	const t = letrero(w, h, (c, W, H) => {
 		const r = azar(semilla);
 		c.fillStyle = junta;

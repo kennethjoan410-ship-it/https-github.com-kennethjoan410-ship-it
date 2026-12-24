@@ -24,6 +24,8 @@ export type Medidas = {
 	manga?: string;
 	rayaManga?: string;
 	pantalon: string;
+	/** rayas atravesadas en el pantalón (uniforme de preso) */
+	rayaPantalon?: string;
 	zapato: string;
 	suela?: string;
 	/** medio ancho del brazo en el hombro, el codo y la muñeca */
@@ -320,7 +322,13 @@ export class Monito {
 		const p = this.p;
 		const ry = m.cabezaY ?? m.cabeza * 1.02;
 		// piernas y zapatos
-		const pierna = () => new Miembro(p, {r: m.anchoPierna ?? [0.036, 0.029, 0.025], tela: m.pantalon, fundido: false});
+		const pierna = () =>
+			new Miembro(p, {
+				r: m.anchoPierna ?? [0.036, 0.029, 0.025],
+				tela: m.pantalon,
+				fundido: false,
+				rayas: m.rayaPantalon ? {color: m.rayaPantalon, tramos: [[0.2, 0.325], [0.475, 0.6], [0.75, 0.875]]} : undefined,
+			});
 		this.piernas = [pierna(), pierna()];
 		const sz = forma((s) => {
 			s.moveTo(-0.05, 0);
