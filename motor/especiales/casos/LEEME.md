@@ -47,8 +47,26 @@ Ojo: en «Vincenzo Peruggia» (caso 2) la voz casi dice «Perulla»; si se vuelv
 ## Hacer un caso
 
 ```
-python3 -B 1_voz.py caso1        # une las voces y saca el tiempo de cada palabra
+python3 -B 1_voz.py caso1             # une las voces y saca el tiempo de cada palabra
+python3 -B caso1/2_musica.py          # música propia del caso (musica.mid y musica.wav)
+python3 -I -B caso1/3_mezcla.py       # voces + música + efectos, a −14 LUFS (mezcla.wav)
+node 4_video.mjs --borrador           # borrador chico para revisar
+node 4_video.mjs --portada --crf 22   # video final y portada, en videos/reels/<nombre>/
 ```
+
+El video final sale más rápido en tres procesos a la vez: `--sin-unir --hilos 2` con `--desde 0 --hasta 599`, `600 1199` y `1200 1766`;
+luego `--desde 99999 --portada --crf 22` une las partes y hace la portada.
+
+- `node ver.mjs Caso1 <lista.json> <hoja.jpg> 0.3 5` saca fotos sueltas; `node ver_eventos.mjs caso1` dice el segundo exacto de cada cosa que pasa.
+- `orquesta.py`: los 16 instrumentos y la «firma» de tres notas de la serie (fue-Me-mo): `firma(t, 'pregunta' | 'inocente' | 'culpable')`.
+- `estudio.py`: herramientas para mezclar. `CLIMAS` es el tono de cada voz: `investiga` (grave, cerquita y con eco: el Inspector buscando pistas),
+  `cuenta` (el mismo, cuando solo cuenta), `salon`, `pasillo` y `recuerdo`.
+- `sonidos.txt`: qué sonidos de la biblioteca se usan.
+- El dibujo está en `motor/src/casos/`: `elenco.ts` (personajes), `lugares.ts`, `utileria.ts` (lupa, llave, paraguas…), `escenas/`, `eventos.ts`
+  (los momentos, que usan el dibujo y el sonido a la vez), `camara.ts`, `letreros.tsx`, `Caso1.tsx` y `Portada.tsx`.
+
+Para un caso nuevo: su `guion.json`, sus momentos y escenas, una composición `Caso2` y `Caso2Portada` en `entrada.tsx`, su nombre en `CASOS`
+de `4_video.mjs`, y su `2_musica.py` y `3_mezcla.py`.
 
 ## Datos y fuentes
 

@@ -303,7 +303,7 @@ export const Riin: React.FC<{t: number; desde: number; hasta: number; x: number;
 const COLOR: Record<string, string> = {M: '#C7A5FF', T: '#FFA9C0', G: '#FFD23F', C: '#7FE9DA', K: '#9CCBFF', P: '#8FB6FF', D: '#8DFFB4', U: '#FFB877', R: '#8FE6DA', L: '#FFA9C0'};
 const VERDE = '#3EE07B';
 /** subtítulos palabra por palabra; el color dice quién habla */
-export const Subtitulos: React.FC<{palabras: (Palabra & {q: string})[]; cortes: number[]; t: number; y: number}> = ({palabras, cortes, t, y}) => {
+export const Subtitulos: React.FC<{palabras: (Palabra & {q: string})[]; cortes: number[]; t: number; y: number; /** color de cada voz, si no es el de siempre */ colores?: Record<string, string>}> = ({palabras, cortes, t, y, colores = COLOR}) => {
 	// ningún subtítulo se queda escrito cuando ya cambió la escena
 	const bloques = useMemo(() => armarBloques(palabras).map((b) => ({...b, fin: Math.min(b.fin, cortes.find((c) => c > b.inicio + 0.1) ?? 99)})), [palabras, cortes]);
 	const b = bloques.find((x) => t >= x.inicio - 0.06 && t < x.fin);
@@ -321,7 +321,7 @@ export const Subtitulos: React.FC<{palabras: (Palabra & {q: string})[]; cortes: 
 				const activa = t < (sig ? Math.min(sig.inicio, p.fin + 0.25) : p.fin + 0.25);
 				const brinco = easeOutBack(prog(t, p.inicio - 0.04, p.inicio + 0.14), 2.2);
 				const escala = (0.55 + 0.45 * brinco) * (activa ? (p.enfasis ? 1.2 : 1.1) : 1);
-				const color = p.enfasis ? VERDE : activa ? COLOR[quien] ?? '#FFD23F' : '#FFFFFF';
+				const color = p.enfasis ? VERDE : activa ? colores[quien] ?? '#FFD23F' : '#FFFFFF';
 				const reserva = (((p.enfasis ? 1.2 : 1.1) - 1) / 2) * p.texto.length * 0.62 * tam + (p.enfasis ? 6 : 0);
 				return (
 					<span key={k} style={{position: 'relative', display: 'inline-block', margin: `0 ${reserva.toFixed(1)}px`, transform: `translateY(${(1 - brinco) * 26}px) scale(${escala}) rotate(${p.enfasis && activa ? -3 : 0}deg)`, filter: 'drop-shadow(0 7px 0 rgba(0,0,0,0.35))', whiteSpace: 'nowrap'}}>

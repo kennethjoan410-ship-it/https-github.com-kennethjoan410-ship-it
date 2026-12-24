@@ -1,6 +1,6 @@
 ---
 name: reel
-description: Hace un reel vertical 9:16 completo a partir de un tema, con las voces de los videos anteriores (Tella), subtítulos palabra por palabra, música y efectos. Normalmente sale Chispa (personaje 2D en un mundo 3D low-poly, 30-45 s); si el tema nombra a Don Chepe, Lupe o Soledad, o pide un "episodio", hace un episodio nuevo de esa serie (1 minuto o menos). Úsala con "/reel <tema>" o cuando pidan un reel o short hecho con el motor.
+description: Hace un reel vertical 9:16 completo a partir de un tema, con las voces de los videos anteriores (Tella), subtítulos palabra por palabra, música y efectos. Normalmente sale Chispa (personaje 2D en un mundo 3D low-poly, 30-45 s); si el tema nombra a Don Chepe, Lupe o Soledad, o pide un "episodio", hace un episodio nuevo de esa serie (1 minuto o menos); si nombra a Memo o pide un "caso", hace un caso nuevo de la serie «¿Fue Memo?». Úsala con "/reel <tema>" o cuando pidan un reel o short hecho con el motor.
 argument-hint: <tema del video>
 ---
 
@@ -11,6 +11,7 @@ Tema pedido: **$ARGUMENTS**
 ## 0. ¿Qué tipo de reel es?
 
 - **Nombra a Don Chepe, Lupe o Soledad, o pide un "episodio":** ve a [Episodio de Don Chepe y Lupe](#episodio-de-don-chepe-y-lupe).
+- **Nombra a Memo, o pide un "caso" o un robo de verdad:** es la serie «¿Fue Memo?». Parte de `motor/especiales/casos/` (su guía es `LEEME.md`: forma de cada caso, voces y pasos).
 - **Pide uno "como el del coco", o un tema de cómo nace o cómo funciona algo que merece su propio mundo 3D:** parte de `motor/especiales/coco/` (su guía es `LEEME.md`) y de `motor/src/coco/`.
 - **Cualquier otro tema:** reel con Chispa (pasos 2 a 5). El motor vive en `motor/`; su guía es `motor/LEEME.md`.
 

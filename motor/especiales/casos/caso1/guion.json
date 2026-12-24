@@ -30,5 +30,10 @@
     {"id": "final", "q": "I", "toma": [["C", 74.75, 75.71], ["C", 76.06, 77.81]], "pausa": 0.12, "texto": "*Suscríbete… o quedas como *SOSPECHOSO.", "hueco": 0.14},
     {"id": "mi", "q": "P", "toma": [["B", 48.22, 49.13]], "texto": "¡Mi *CORONA!", "hueco": 0.1}
   ],
-  "reacciones": []
+  "reacciones": [
+    {"id": "aybajas", "q": "W", "db": -25, "toma": [["B", 85.58, 85.86]], "en": ["deudas", "inicio", 0.66]},
+    {"id": "jadeo", "q": "P", "db": -24, "toma": [["B", 44.96, 45.27]], "en": ["esposo", "inicio", 1.46]},
+    {"id": "jeje", "q": "K", "db": -20, "toma": [["C", 96.7, 97.46]], "en": ["paraguas", "fin", -0.14]},
+    {"id": "buaa", "q": "K", "db": -24, "toma": [["C", 93.5, 93.84], ["C", 94.19, 95.1]], "pausa": 0.05, "en": ["novia", "fin", -0.02]}
+  ]
 }
