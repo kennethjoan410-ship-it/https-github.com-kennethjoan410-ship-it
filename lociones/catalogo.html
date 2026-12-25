@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lociones originales Palín</title>
-<meta name="claude:search" content="Catálogo de venta de lociones originales con precios en quetzales, entrega en Palín y pago contra entrega. Cada producto tiene un botón para pedirlo por WhatsApp, y un asistente de chat ayuda a elegir, responde preguntas, toma pedidos y pasa al cliente con el vendedor. Diseño navideño en tono vino con frascos de perfume ilustrados. También funciona como tienda en línea o menú de productos.">
+<meta name="claude:search" content="Catálogo de venta de lociones originales con precios en quetzales, entrega en Palín y pago contra entrega. Cada producto tiene un botón para pedirlo por WhatsApp, y un asistente de chat ayuda a elegir, responde preguntas, toma pedidos y pasa al cliente con el vendedor. Diseño navideño en tono vino con fotos reales de los perfumes que se deslizan con el dedo. También funciona como tienda en línea o menú de productos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -25,13 +25,24 @@ header{background:var(--wine);color:#f8ecdc}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:99px;background:var(--wa);color:#fff;text-decoration:none;font-weight:700;border:0}
 .btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .btn.alt{background:var(--gold);color:#2a0c15}
-svg.art{width:100%;height:auto;display:block}
+img.art{width:100%;height:auto;display:block;border-radius:22px}
 .note{font-size:13px;color:#d9bfa8;margin-top:14px}
 h2{font-size:clamp(28px,3.6vw,40px);margin-bottom:8px}
 .sub{color:var(--soft);margin:0 0 28px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px}
-.card svg{width:100%;height:170px}
+.pics{position:relative;margin:-20px -20px 6px;border-radius:17px 17px 0 0;overflow:hidden;background:light-dark(#f1e7df,#3a1621)}
+.rail{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.rail::-webkit-scrollbar{display:none}
+.rail:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.rail img{flex:0 0 100%;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;display:block;scroll-snap-align:start;scroll-snap-stop:always}
+.nav{position:absolute;bottom:10px;width:44px;height:44px;border:0;border-radius:99px;background:rgb(42 12 21/.72);color:#fff;font:700 26px/1 "DM Sans",system-ui,sans-serif;display:grid;place-items:center;padding:0 0 4px;cursor:pointer}
+.nav:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pre{right:62px}.sig{right:10px}
+.cnt{position:absolute;left:12px;bottom:18px;background:rgb(42 12 21/.72);color:#fff;font-size:14px;font-weight:500;padding:4px 12px;border-radius:99px}
+.dib{aspect-ratio:4/3;display:grid;place-items:center}
+.dib svg{width:100%;height:78%}
+@media(min-width:601px){.dib{aspect-ratio:4/5}.dib svg{height:52%}}
 .kind{font-size:14px;color:var(--soft)}
 .card h3{font-size:24px}
 .price{font-size:30px;font-weight:700;font-family:"Playfair Display",Georgia,serif;color:light-dark(var(--wine),var(--gold))}
@@ -78,7 +89,8 @@ footer{background:var(--wine);color:#e9d3bf;font-size:14px}
 .pulse{animation:pl 1s 3}@keyframes pl{50%{transform:scale(1.05)}}
 @media(prefers-reduced-motion:reduce){.pulse{animation:none}}
 
-@media(max-width:760px){.hero,.combo .in{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.hero,.combo .in{grid-template-columns:minmax(0,1fr)}
+.hero .art{order:-1;width:100vw;max-width:none;margin:calc(-1*clamp(28px,4vw,64px)) calc(-1*max(5vw,16px)) 0;border-radius:0}}
 </style>
 </head>
 <body>
@@ -87,33 +99,13 @@ footer{background:var(--wine);color:#e9d3bf;font-size:14px}
   <div class="in hero">
     <div>
       <h1>Lociones Armaf originales, listas para regalar</h1>
-      <p>Perfumes de 100 ml sellados de fábrica y body sprays de 200 ml nuevos. Te los entrego en Palín y pagas al recibir, después de revisarlos.</p>
+      <p>Perfumes de 100 ml nuevos, abiertos solo para las fotos, y body sprays de 200 ml nuevos. Te los entrego en Palín y pagas al recibir, después de revisarlos.</p>
       <ul class="tags"><li>Entrega en Palín</li><li>Pago contra entrega</li><li>Efectivo o transferencia</li></ul>
       <a class="btn wa" data-msg="Hola, quiero información de las lociones." href="#">Pedir por WhatsApp</a>
       <a class="btn alt" href="#productos" style="margin-left:8px">Ver precios</a>
       <p class="note">Vendedor independiente. No somos tienda oficial de Armaf.</p>
     </div>
-    <svg class="art" viewBox="0 0 520 360" role="img" aria-label="Cuatro frascos de loción sobre una repisa">
-      <defs>
-        <linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#f6d79a"/><stop offset="1" stop-color="#b9843a"/></linearGradient>
-        <linearGradient id="br" x1="0" x2="1"><stop offset="0" stop-color="#7a4a2a"/><stop offset="1" stop-color="#3f2213"/></linearGradient>
-        <linearGradient id="bl" x1="0" x2="1"><stop offset="0" stop-color="#3a3f4a"/><stop offset="1" stop-color="#14171d"/></linearGradient>
-        <linearGradient id="pk" x1="0" x2="1"><stop offset="0" stop-color="#f4c7c9"/><stop offset="1" stop-color="#c98589"/></linearGradient>
-        <radialGradient id="glow" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#8a2340"/><stop offset="1" stop-color="#5a1126"/></radialGradient>
-      </defs>
-      <rect width="520" height="360" rx="22" fill="url(#glow)"/>
-      <g fill="#e3b866" opacity=".55"><circle cx="60" cy="50" r="3"/><circle cx="460" cy="70" r="2.5"/><circle cx="410" cy="30" r="2"/><circle cx="120" cy="100" r="2"/><circle cx="300" cy="40" r="2.5"/></g>
-      <rect x="20" y="300" width="480" height="18" rx="4" fill="#3a0b19"/>
-      <ellipse cx="260" cy="302" rx="230" ry="8" fill="#2a0712" opacity=".6"/>
-      <!-- chocolate EDP -->
-      <g><rect x="56" y="150" width="96" height="150" rx="14" fill="url(#br)"/><rect x="64" y="160" width="14" height="128" rx="7" fill="#fff" opacity=".18"/><rect x="82" y="118" width="44" height="34" rx="5" fill="url(#gl)"/><rect x="72" y="205" width="64" height="38" rx="4" fill="#e3b866"/><text x="104" y="229" font-size="13" font-family="DM Sans,sans-serif" text-anchor="middle" fill="#3f2213" font-weight="700">ODYSSEY</text></g>
-      <!-- art du parfum -->
-      <g><rect x="170" y="130" width="92" height="170" rx="6" fill="url(#bl)"/><rect x="178" y="140" width="12" height="150" rx="6" fill="#fff" opacity=".15"/><rect x="190" y="92" width="52" height="40" rx="4" fill="url(#gl)"/><rect x="186" y="200" width="60" height="36" rx="3" fill="none" stroke="#e3b866" stroke-width="2"/><text x="216" y="223" font-size="12" font-family="DM Sans,sans-serif" text-anchor="middle" fill="#e3b866" font-weight="700">ART</text></g>
-      <!-- body sprays -->
-      <g><rect x="284" y="110" width="70" height="190" rx="30" fill="#20242c"/><rect x="292" y="122" width="10" height="160" rx="5" fill="#fff" opacity=".14"/><rect x="298" y="86" width="42" height="28" rx="8" fill="#8d939e"/><text x="319" y="210" font-size="11" font-family="DM Sans,sans-serif" text-anchor="middle" fill="#e3b866" font-weight="700" transform="rotate(-90 319 210)">CLUB DE NUIT</text></g>
-      <g><rect x="376" y="110" width="70" height="190" rx="30" fill="url(#pk)"/><rect x="384" y="122" width="10" height="160" rx="5" fill="#fff" opacity=".3"/><rect x="390" y="86" width="42" height="28" rx="8" fill="#e8d6cf"/><text x="411" y="210" font-size="11" font-family="DM Sans,sans-serif" text-anchor="middle" fill="#5a1126" font-weight="700" transform="rotate(-90 411 210)">WOMAN</text></g>
-      <path d="M455 300c10-30 30-34 44-30-6 14-22 26-44 30z" fill="#2f6b3a"/><circle cx="470" cy="280" r="6" fill="#c62a3a"/>
-    </svg>
+    <img class="art" src="fotos/portada.webp" width="1120" height="800" alt="Odyssey Dubai Chocolat y Art Du' Parfum, cada frasco junto a su caja" onerror="this.remove()">
   </div>
 </header>
 
@@ -152,7 +144,7 @@ footer{background:var(--wine);color:#e9d3bf;font-size:14px}
 <section class="band faq">
   <div class="in">
     <h2>Preguntas frecuentes</h2>
-    <details><summary>¿Son originales?</summary><p>Sí. Son de la marca Armaf, nuevos, comprados en una tienda formal de perfumería en Guatemala. Los perfumes vienen sellados con su celofán de fábrica y puedes revisarlos antes de pagar.</p></details>
+    <details><summary>¿Son originales?</summary><p>Sí. Son de la marca Armaf, nuevos, comprados en una tienda formal de perfumería en Guatemala. Los perfumes se abrieron solo para tomarles las fotos, y puedes revisarlos antes de pagar.</p></details>
     <details><summary>¿Cuánto duran puestos?</summary><p>Los perfumes de 100 ml son más concentrados y duran más. Los body sprays de 200 ml son más suaves, ideales para el día a día. La duración cambia según la piel y el clima.</p></details>
     <details><summary>¿Qué diferencia hay entre perfume y body spray?</summary><p>El perfume (EDP) viene en frasco de vidrio de 100 ml y es más intenso. El body spray trae 200 ml, es más ligero y rinde para uso diario.</p></details>
     <details><summary>¿Hacen envíos fuera de Palín?</summary><p>Escríbeme por WhatsApp y vemos si puedo llegar a tu zona.</p></details>
@@ -174,13 +166,32 @@ footer{background:var(--wine);color:#e9d3bf;font-size:14px}
   // Pon aquí tu número con código de país, sin espacios ni +. Ejemplo: 50212345678
   const TEL = "50238591197";
   const P = [
-    {n:"Odyssey Dubai Chocolate", k:"Perfume EDP 100 ml · Hombre / unisex", p:400, s:"Solo 1 disponible", d:"Dulce y cremoso, con aroma a chocolate, pistacho y café. Llamativo y diferente, ideal para la noche y para regalar.", c:["#7a4a2a","#3f2213"], cap:"#e3b866", r:14},
-    {n:"Art Du' Parfum", k:"Perfume EDP 100 ml · Hombre", p:400, s:"Solo 1 disponible", d:"Masculino, especiado y amaderado. Elegante para cenas, eventos o un regalo formal.", c:["#3a3f4a","#14171d"], cap:"#e3b866", r:6},
+    {n:"Odyssey Dubai Chocolat", k:"Perfume EDP 100 ml · Hombre / unisex", p:400, s:"Solo 1 disponible", d:"Dulce y cremoso, con aroma a chocolate, pistacho y café. Llamativo y diferente, ideal para la noche y para regalar.", c:["#7a4a2a","#3f2213"], cap:"#e3b866", r:14,
+      f:[["dubai-1","Frasco verde con tapa café en forma de termo, junto a su caja"],["dubai-2","Caja verde cerrada, de frente"],["dubai-3","Frasco destapado: se ve el atomizador dorado y la tapa al lado"],["dubai-4","Frasco dentro de su caja abierta, dorada por dentro"],["dubai-5","Frasco de frente con la cinta que dice Odyssey"]]},
+    {n:"Art Du' Parfum", k:"Perfume EDP 100 ml · Hombre", p:400, s:"Solo 1 disponible", d:"Masculino, especiado y amaderado. Elegante para cenas, eventos o un regalo formal.", c:["#3a3f4a","#14171d"], cap:"#e3b866", r:6,
+      f:[["art-1","Frasco blanco y negro en forma de encendedor, junto a su caja"],["art-2","Frasco con la tapa levantada: se ve el atomizador"],["art-3","Caja blanca y negra, de frente"],["art-4","Caja de lado"],["art-5","Frasco dentro de su caja abierta"]]},
     {n:"Club De Nuit Intense", k:"Body spray 200 ml · Hombre", p:140, s:"2 disponibles", d:"Fresco y cítrico, con un fondo ahumado. Práctico para el trabajo y el día a día.", c:["#2a2f38","#14171d"], cap:"#8d939e", r:30},
     {n:"Club De Nuit Woman", k:"Body spray 200 ml · Mujer", p:140, s:"2 disponibles", d:"Floral y cítrico, suavemente dulce. Un aroma limpio y femenino, seguro para regalar.", c:["#f4c7c9","#c98589"], cap:"#e8d6cf", r:30}
   ];
   const bottle = (b,i) => `<svg viewBox="0 0 200 170" aria-hidden="true"><defs><linearGradient id="b${i}" x1="0" x2="1"><stop offset="0" stop-color="${b.c[0]}"/><stop offset="1" stop-color="${b.c[1]}"/></linearGradient></defs><ellipse cx="100" cy="162" rx="46" ry="6" fill="#000" opacity=".15"/><rect x="66" y="44" width="68" height="118" rx="${b.r}" fill="url(#b${i})"/><rect x="73" y="52" width="9" height="100" rx="4.5" fill="#fff" opacity=".22"/><rect x="84" y="16" width="32" height="30" rx="5" fill="${b.cap}"/></svg>`;
-  document.getElementById("grid").innerHTML = P.map((b,i) => `<article class="card">${bottle(b,i)}<div class="kind">${b.k}</div><h3>${b.n}</h3><div class="price">Q${b.p}</div><div class="stock">${b.s}</div><p>${b.d}</p><a class="btn wa" data-msg="Hola, me interesa ${b.n} (${b.k.split(' · ')[0]}) de Q${b.p}. ¿Sigue disponible?" href="#">Pedir por WhatsApp</a></article>`).join("");
+  const dibujo = (b,i) => `<div class="pics dib">${bottle(b,i)}<span class="cnt">Dibujo de referencia</span></div>`;
+  const pics = (b,i) => !b.f ? dibujo(b,i) : `<div class="pics" data-i="${i}"><div class="rail" tabindex="0" role="group" aria-label="Fotos de ${b.n}">${b.f.map(([s,t],j) => `<img src="fotos/${s}.webp" width="900" height="1125" alt="${t}" decoding="async"${j ? ' loading="lazy"' : ""}>`).join("")}</div><button type="button" class="nav pre" aria-label="Foto anterior">‹</button><button type="button" class="nav sig" aria-label="Foto siguiente">›</button><span class="cnt" aria-live="polite"></span></div>`;
+  document.getElementById("grid").innerHTML = P.map((b,i) => `<article class="card">${pics(b,i)}<div class="kind">${b.k}</div><h3>${b.n}</h3><div class="price">Q${b.p}</div><div class="stock">${b.s}</div><p>${b.d}</p><a class="btn wa" data-msg="Hola, me interesa ${b.n} (${b.k.split(' · ')[0]}) de Q${b.p}. ¿Sigue disponible?" href="#">Pedir por WhatsApp</a></article>`).join("");
+  // Fotos que se deslizan con el dedo, con los botones o con las flechas del teclado
+  const calma = matchMedia("(prefers-reduced-motion:reduce)");
+  document.querySelectorAll(".rail").forEach(r => {
+    const box = r.parentElement, n = r.children.length, cnt = box.querySelector(".cnt");
+    let t = 0, h;
+    const at = () => Math.round(r.scrollLeft / (r.clientWidth || 1));
+    const paint = () => { const x = `Foto real ${at() + 1} de ${n}`; if (cnt.textContent !== x) cnt.textContent = x; };
+    const go = d => { t = (t + d + n) % n; r.scrollTo({left: t * r.clientWidth, behavior: calma.matches ? "auto" : "smooth"}); };
+    box.querySelector(".pre").addEventListener("click", () => go(-1));
+    box.querySelector(".sig").addEventListener("click", () => go(1));
+    r.addEventListener("keydown", e => { if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return; e.preventDefault(); go(e.key === "ArrowRight" ? 1 : -1); });
+    r.addEventListener("scroll", () => { paint(); clearTimeout(h); h = setTimeout(() => { t = at(); }, 140); }, {passive:true});
+    r.addEventListener("error", () => { const i = +box.dataset.i; if (box.isConnected) box.outerHTML = dibujo(P[i], i); }, true);   // si no carga una foto, vuelve el dibujo
+    paint();
+  });
   const base = TEL ? `https://wa.me/${TEL}` : "https://wa.me/";
   document.querySelectorAll("a.wa").forEach(a => { a.href = `${base}?text=${encodeURIComponent(a.dataset.msg)}`; });
   if (!TEL) document.getElementById("warn").style.display = "block";
@@ -201,35 +212,37 @@ footer{background:var(--wine);color:#e9d3bf;font-size:14px}
   const quiz = () => {
     say("¡Te ayudo! ¿Para quién es?", "b");
     buttons(["Para él", "Para ella", "Para mí, me gusta lo dulce"], who => {
-      if (who === "Para ella") { say("Para ella te recomiendo el Club De Nuit Woman: floral, cítrico y suave, seguro para regalar.", "b"); prodCard(P[3]); say("Si quieres un regalo más completo, el Odyssey Dubai Chocolate es unisex y muy llamativo.", "b"); prodCard(P[0]); return; }
-      if (who.includes("dulce")) { say("Entonces el Odyssey Dubai Chocolate es para ti: dulce y cremoso, a chocolate, pistacho y café.", "b"); prodCard(P[0]); return; }
+      if (who === "Para ella") { say("Para ella te recomiendo el Club De Nuit Woman: floral, cítrico y suave, seguro para regalar.", "b"); prodCard(P[3]); say("Si quieres un regalo más completo, el Odyssey Dubai Chocolat es unisex y muy llamativo.", "b"); prodCard(P[0]); return; }
+      if (who.includes("dulce")) { say("Entonces el Odyssey Dubai Chocolat es para ti: dulce y cremoso, a chocolate, pistacho y café.", "b"); prodCard(P[0]); return; }
       say("¿Qué estilo le va más?", "b");
       buttons(["Elegante, para salir", "Fresco, para diario", "Algo dulce y diferente", "Quiero el regalo completo"], st => {
         if (st.startsWith("Elegante")) { say("El Art Du' Parfum: especiado y amaderado, ideal para cenas y eventos.", "b"); prodCard(P[1]); }
         else if (st.startsWith("Fresco")) { say("El Club De Nuit Intense: fresco, cítrico y con un toque ahumado. Rinde mucho para el día a día.", "b"); prodCard(P[2]); }
-        else if (st.startsWith("Algo dulce")) { say("El Odyssey Dubai Chocolate: dulce, cremoso y llama la atención.", "b"); prodCard(P[0]); }
+        else if (st.startsWith("Algo dulce")) { say("El Odyssey Dubai Chocolat: dulce, cremoso y llama la atención.", "b"); prodCard(P[0]); }
         else { say("El combo navideño: un perfume de 100 ml + un body spray de 200 ml por Q520. Por ejemplo, Art Du' Parfum + Club De Nuit Intense.", "b"); prodCard(find("combo")); }
       });
     });
   };
 
   // Formulario de pedido dentro del chat
-  const orderForm = pre => {
+  let pedido = null;
+  const orderForm = (pre, v) => {
     say("Perfecto, llena estos datos y se lo mando al vendedor por WhatsApp para que te confirme.", "b");
     const f = el("form", "of");
     const opts = P.map(b => b.n).concat(["Combo navideño"]).map(n => `<option${n === pre ? " selected" : ""}>${n}</option>`).join("");
     f.innerHTML = `<label>Producto<select name="p">${opts}</select></label><label>Tu nombre<input name="n" required autocomplete="name"></label><label>Lugar de entrega en Palín<input name="l" required placeholder="Ej.: parque central"></label><label>Día y hora<input name="h" required placeholder="Ej.: sábado 4 pm"></label><label>Pago<select name="pay"><option>Efectivo</option><option>Transferencia</option></select></label><button>Enviar pedido por WhatsApp</button>`;
     f.onsubmit = e => { e.preventDefault(); const d = Object.fromEntries(new FormData(f)); const a = el("a", "btn", "Abrir WhatsApp y enviar"); a.href = waOrder(d); a.target = "_blank"; a.rel = "noopener"; f.replaceWith(a); say(`Listo, ${d.n}. Toca el botón verde para enviar tu pedido. El vendedor te confirma por WhatsApp. Recuerda: pagas al recibir.`, "b"); hist.push("Cliente: pedido de " + d.p); upd(); };
-    log.appendChild(f); scroll(); f.querySelector("select").focus();
+    for (const [k, x] of Object.entries(v || {})) if (f.elements[k]) f.elements[k].value = x;
+    pedido = f; log.appendChild(f); scroll(); f.querySelector("select").focus();
   };
 
   // Respuestas con reglas (para todos)
   const R = [
-    {k:["original","falso","replica","clon","pirata","autentic"], a:"Sí, son originales de la marca Armaf, nuevos, comprados en una tienda formal de perfumería en Guatemala. Los perfumes de 100 ml vienen sellados de fábrica. Al recibir puedes revisar todo antes de pagar."},
-    {k:["chocolate","odyssey","dubai"], p:0, a:"Odyssey Dubai Chocolate: dulce y cremoso, a chocolate, pistacho y café."},
+    {k:["original","falso","replica","clon","pirata","autentic"], a:"Sí, son originales de la marca Armaf, nuevos, comprados en una tienda formal de perfumería en Guatemala. Los perfumes de 100 ml se abrieron solo para tomarles las fotos. Al recibir puedes revisar todo antes de pagar."},
+    {k:["chocolat","odyssey","dubai"], p:0, a:"Odyssey Dubai Chocolat: dulce y cremoso, a chocolate, pistacho y café."},
     {k:["art du","art d","artdu","elegante"], p:1, a:"Art Du' Parfum: especiado y amaderado, elegante para eventos."},
     {k:["woman","mujer","dama","novia","esposa","mama","hermana"], p:3, a:"Para ella: Club De Nuit Woman, floral y cítrico, suavemente dulce."},
-    {k:["intense","club de nuit","hombre","caballero","novio","esposo","papa","hermano","fresco"], p:2, a:"Para él tengo el Club De Nuit Intense (fresco, cítrico, ahumado), y los perfumes Art Du' Parfum y Odyssey Dubai Chocolate a Q400."},
+    {k:["intense","club de nuit","hombre","caballero","novio","esposo","papa","hermano","fresco"], p:2, a:"Para él tengo el Club De Nuit Intense (fresco, cítrico, ahumado), y los perfumes Art Du' Parfum y Odyssey Dubai Chocolat a Q400."},
     {k:["descuento","rebaja","mas barato","dejan en","por mayor","compro 2","compro 3","varios"], a:"El descuento que tengo es el combo navideño (Q520 por un perfume + un body spray, ahorras Q20). Para otro descuento por llevar varios, lo decide el vendedor.", h:1},
     {k:["combo","regalo","navidad","promo","oferta"], a:"Combo navideño: 1 perfume de 100 ml + 1 body spray de 200 ml por Q520. Te ahorras Q20."},
     {k:["precio","cuanto","cuesta","vale","costo","barato","economico"], a:"Precios:\n• Perfumes EDP 100 ml: Q400\n• Body sprays 200 ml: Q140\n• Combo (1 perfume + 1 body spray): Q520"},
@@ -238,9 +251,10 @@ footer{background:var(--wine);color:#e9d3bf;font-size:14px}
     {k:["entrega","envio","donde","palin","domicilio","escuintla","llevan","mixco","guatemala","zona"], a:"Entrego en persona en Palín. Para otras zonas, el vendedor te confirma si puede llegar."},
     {k:["pago","pagar","transfer","efectivo","tarjeta","deposito"], a:"Pagas al recibir, después de revisar el producto. Por ahora solo efectivo o transferencia bancaria."},
     {k:["apart","reserv","separ"], a:"Sí se puede apartar. Llena el pedido y el vendedor te confirma cómo apartarlo."},
-    {k:["disponible","queda","existencia","stock","tienen"], a:"Disponibles: 1 Odyssey Dubai Chocolate, 1 Art Du' Parfum, 2 Club De Nuit Intense y 2 Club De Nuit Woman. Pueden agotarse en cualquier momento."},
+    {k:["disponible","queda","existencia","stock","tienen"], a:"Disponibles: 1 Odyssey Dubai Chocolat, 1 Art Du' Parfum, 2 Club De Nuit Intense y 2 Club De Nuit Woman. Pueden agotarse en cualquier momento."},
     {k:["cambio","devol","garantia","reembolso","queja","dañad","roto"], a:"Como revisas el producto antes de pagar, cualquier detalle se resuelve en la entrega. Para un caso especial, te paso con el vendedor.", h:1},
     {k:["hola","buenas","buenos"], a:"¡Hola! ¿En qué te ayudo? Puedo ayudarte a elegir, darte precios o tomar tu pedido."},
+    {k:["foto","imagen"], a:"En Precios hay fotos reales de los dos perfumes: deslízalas para ver más. Si quieres foto de un body spray, pídela por WhatsApp."},
     {k:["gracias"], a:"¡Con gusto! Si ya sabes cuál quieres, toca \"Hacer pedido\"."}
   ];
   const norm = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -260,12 +274,12 @@ footer{background:var(--wine);color:#e9d3bf;font-size:14px}
   // IA con Claude: solo con los datos del negocio, responde en JSON
   const FACTS = `Negocio: venta de lociones originales Armaf en Palín, Escuintla, Guatemala. Vendedor independiente, no tienda oficial.
 Productos (precio, existencias):
-- Odyssey Dubai Chocolate, perfume EDP 100 ml, hombre/unisex, Q400, queda 1. Dulce y cremoso: chocolate, pistacho, café.
+- Odyssey Dubai Chocolat, perfume EDP 100 ml, hombre/unisex, Q400, queda 1. Dulce y cremoso: chocolate, pistacho, café.
 - Art Du' Parfum, perfume EDP 100 ml, hombre, Q400, queda 1. Especiado y amaderado, elegante para eventos.
 - Club De Nuit Intense, body spray 200 ml, hombre, Q140, quedan 2. Fresco, cítrico, toque ahumado; uso diario.
 - Club De Nuit Woman, body spray 200 ml, mujer, Q140, quedan 2. Floral, cítrico, suavemente dulce.
 - Combo navideño: 1 perfume 100 ml + 1 body spray 200 ml por Q520 (ahorra Q20).
-Perfumes sellados de fábrica; body sprays nuevos. Comprados en tienda formal de perfumería en Guatemala.
+Perfumes nuevos, abiertos solo para tomarles fotos (no digas que están sellados); body sprays nuevos. Comprados en tienda formal de perfumería en Guatemala.
 Entrega en persona en Palín; otras zonas las confirma el vendedor. Pago al recibir, tras revisar: efectivo o transferencia (no tarjeta).
 Duración: depende de la piel; nunca prometas horas exactas.`;
   const SYS = `Eres el asistente de ventas de este catálogo. Hablas español de Guatemala, cercano, breve (máximo 3 frases), sin emojis en exceso.
@@ -307,6 +321,10 @@ Responde SOLO con JSON: {"reply":"texto","products":["..."],"handoff":false,"ord
   document.getElementById("fab").addEventListener("click", () => toggle(!bot.classList.contains("open")));
   document.getElementById("close").addEventListener("click", () => toggle(false));
   say("¡Hola! Soy el asistente de lociones. Te ayudo a elegir, te doy precios y tomo tu pedido. Si prefieres, te paso con el vendedor.", "b");
+  const hot = window.claude?.hot;
+  hot?.snapshot?.(() => ({open:bot.classList.contains("open"), q:q.value, pedido:pedido?.isConnected ? Object.fromEntries(new FormData(pedido)) : null}));
+  const vuelve = d => { if (!d?.open) return; toggle(true); if (d.q) q.value = d.q; if (d.pedido) orderForm(d.pedido.p, d.pedido); };
+  if (hot?.ready) hot.ready(vuelve); else vuelve(hot?.data);
   (async () => { try { const s = await window.claude?.use?.("sample"); if (s) { ai = s; mode.textContent = "Asistente con IA"; } } catch {} })();
 }
 </script>
