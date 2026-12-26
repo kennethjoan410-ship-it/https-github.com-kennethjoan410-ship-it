@@ -1,0 +1,7 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;background:#222}</style>
+<script type="importmap">{"imports":{"three":"/videos/chicas-goticas-por-dentro/assets/three/build/three.module.js","three/addons/":"/videos/chicas-goticas-por-dentro/assets/three/jsm/"}}</script></head>
+<body><canvas id="c"></canvas><script type="module">
+import * as THREE from 'three';
+const q=new URLSearchParams(location.search);window.W=+(q.get('w')||540);window.H=+(q.get('h')||960);window.THREE=THREE;
+try{const m=await import('./'+(q.get('e')||'e_motor')+'.js?'+Date.now());await m.listo;window.foto=m.foto;window.ready=true;}catch(e){console.error('ERR',e.stack||e);window.ready='error';}
+</script></body></html>

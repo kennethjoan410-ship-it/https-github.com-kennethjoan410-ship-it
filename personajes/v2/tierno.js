@@ -41,21 +41,21 @@ const FB=`float cua(float x){return x*x;}uniform vec4 uB1,uB2,uB3,uRu;uniform ve
   float dBoca(vec2 p){float yu,yl;labios(p.x,yu,yl);float s=(abs(p.x-uB2.x)<uB1.x&&p.y<yu&&p.y>yl)?1.:-1.,m=1.;vec2 a=vec2(0.),b=vec2(0.);
     for(int i=0;i<=22;i++){float x=uB2.x-uB1.x*cos(3.14159265*float(i)/22.);labios(x,yu,yl);vec2 u=vec2(x,yu),l=vec2(x,yl);if(i>0)m=min(m,min(seg(p,a,u),seg(p,b,l)));a=u;b=l;}return s*m;}`;
 /* boca pintada con fondo de verdad: los dientes y la lengua se corren según desde dónde se mire */
-const CB=(pecas,rp)=>`float mB=0.,dB=-1.;float aa=max(fwidth(vRest.x)+fwidth(vRest.y),1e-5)*.55;
+const CB=(pecas,rp,hueco,mancha)=>`float mB=0.,dB=-1.;float aa=max(fwidth(vRest.x)+fwidth(vRest.y),1e-5)*.55;
   if(vRest.z>.02){vec2 r=(vec2(abs(vRest.x),vRest.y)-uRu.xy)/uRu.zw;diffuseColor.rgb=mix(diffuseColor.rgb,uRuC,(1.-smoothstep(.45,1.10,length(r)))*uRuK);
-    ${pecas?`float pk=0.;for(int i=0;i<3;i++){vec2 c=i==0?vec2(${n4(pecas[0][0])},${n4(pecas[0][1])}):i==1?vec2(${n4(pecas[1][0])},${n4(pecas[1][1])}):vec2(${n4(pecas[2][0])},${n4(pecas[2][1])});pk=max(pk,1.-smoothstep(${n4(rp)}-aa,${n4(rp)}+aa,length(vec2(abs(vRest.x),vRest.y)-c)));}diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.62,.42,.34),pk*.85);`:''}}
+    ${pecas?`float pk=0.;for(int i=0;i<3;i++){vec2 c=i==0?vec2(${n4(pecas[0][0])},${n4(pecas[0][1])}):i==1?vec2(${n4(pecas[1][0])},${n4(pecas[1][1])}):vec2(${n4(pecas[2][0])},${n4(pecas[2][1])});pk=max(pk,1.-smoothstep(${n4(rp)}-aa,${n4(rp)}+aa,length(vec2(abs(vRest.x),vRest.y)-c)));}diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.62,.42,.34),pk*.85);`:''}${mancha||''}}
   if(vRest.z>.05&&abs(vRest.x-uB2.x)<uB1.x+.02&&vRest.y<uB2.y+uB1.y+max(uB1.w,0.)*1.7+.02&&vRest.y>uB2.y-uB1.z+min(uB1.w,0.)*1.7-.02){vec2 p=vRest.xy;dB=dBoca(p);mB=smoothstep(-aa,aa,dB);
     diffuseColor.rgb*=mix(vec3(1.),vec3(.78,.50,.44),exp(-cua(min(dB,0.)/.0036))*.50);
     if(mB>0.){vec3 V=normalize(vVo);vec2 k=clamp(V.xy/max(V.z,.35),-1.4,1.4);float yu,yl;vec3 c;labios(p.x,yu,yl);float som=smoothstep(0.,.020,yu-p.y);
       vec2 q=p-k*.022;c=mix(vec3(.200,.020,.030),vec3(.330,.050,.062),smoothstep(.5,-.6,(q.y-uB2.y)/max(uB1.z,.004)));
       q=p-k*.010;float y1,y0;labios(uB2.x,y1,y0);vec2 e=(q-vec2(uB2.x,y0+uB3.y))/vec2(uB1.x*.70,max(uB3.w,.002));float dl=1.-length(e);c=mix(c,mix(vec3(.74,.165,.170),vec3(.93,.300,.285),smoothstep(-.4,.9,e.y))*(1.-.16*exp(-e.x*e.x/.012)*smoothstep(.9,.2,e.y)),smoothstep(-aa*30.,aa*30.,dl));
-      q=p-k*.003;labios(q.x,yu,yl);float nt=(q.x-uB2.x)/(uB1.x*.82),h=uB3.x*pow(clamp(1.-pow(abs(nt),5.),0.,1.),.5);c=mix(c,vec3(1.,.965,.92),smoothstep(-aa,aa,h-(yu-q.y))*step(1e-4,h));
+      q=p-k*.003;labios(q.x,yu,yl);float nt=(q.x-uB2.x)/(uB1.x*.82),h=uB3.x*pow(clamp(1.-pow(abs(nt),5.),0.,1.),.5);c=mix(c,vec3(1.,.965,.92),smoothstep(-aa,aa,h-(yu-q.y))*step(1e-4,h));${hueco?`c=mix(c,vec3(.235,.030,.040),(1.-smoothstep(${n4(hueco)}-aa,${n4(hueco)}+aa,abs(q.x-uB2.x)))*smoothstep(-aa,aa,h-(yu-q.y))*step(1e-4,h));`:''}
       c*=mix(.62,1.,som)*mix(.80,1.,smoothstep(0.,.006,dB));diffuseColor.rgb=mix(diffuseColor.rgb,c,mB);}}`;
 export const PECAS=[[.1130,-.0475],[.1300,-.0540],[.1460,-.0455]];
-export function pielTierna({cara=false,pecas=null,rp=.0023,forma,felpa=0,extraU={},extraP='',extraV=''}={}){
+export function pielTierna({cara=false,pecas=null,rp=.0023,hueco=0,mancha='',forma,felpa=0,extraU={},extraP='',extraV=''}={}){
   const u=cara?{uB1:{value:new THREE.Vector4(.03,.001,.001,0)},uB2:{value:new THREE.Vector4(0,-.085,0,.0014)},uB3:{value:new THREE.Vector4(0,0,.42,0)},uRu:{value:new THREE.Vector4()},uRuC:{value:new THREE.Color()},uRuK:{value:.6},uQj:{value:0},uInf:{value:0},uCac:{value:0},uOm:{value:0}}:{...extraU};
   const m=new THREE.MeshPhysicalMaterial({color:0xffffff,vertexColors:true,roughness:0.62,metalness:0,sheen:0.35+felpa*0.55,sheenRoughness:0.55-felpa*0.15,sheenColor:new THREE.Color(1.0,0.80,0.70),specularIntensity:0.42});
-  return base(m,{uniforms:u,envoltura:[0.50,0.34,0.27],aoDir:0.40,varV:cara?VD:extraP,cuerpoV:cara?VC(forma):extraV,varF:cara?FB:'',color:cara?CB(pecas,rp):'',
+  return base(m,{uniforms:u,envoltura:[0.50,0.34,0.27],aoDir:0.40,varV:cara?VD:extraP,cuerpoV:cara?VC(forma):extraV,varF:cara?FB:'',color:cara?CB(pecas,rp,hueco,mancha):'',
     rugo:cara?'roughnessFactor=mix(roughnessFactor,.95,mB);':'',normal:cara?'{float h=.0020*exp(-cua(min(dB,0.)/.0055))*(1.-mB);normal=bultos(-vViewPosition,normal,h);}':'',
     brillo:`{float fr=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.);reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.60,.30,.22)*fr*.55*vAO;${cara?'reflectedLight.directSpecular*=1.-mB;reflectedLight.indirectSpecular*=1.-mB;':''}}`});}
 /* mueve la boca y los cachetes de cualquier cara con piel tierna. B: {W ancho, y altura, rubor intensidad, esc tamaño, barba} */
@@ -66,9 +66,9 @@ export function ponBoca(u,B,e={}){const b=cl(e.boca||0,0,1.1),s=cl(e.sonrisa||0,
   u.uQj.value=cl(0.25*ss(0,0.6,b)+0.75*yw);u.uInf.value=e.inflar||0;u.uCac.value=cl(0.75*sp+(e.cachetes||0));u.uRuK.value=B.rubor*(0.80+0.25*cl(sp+(e.cachetes||0)));return sp;}
 
 /* pelo de plastilina: brillo suave y ancho */
-export function peloTierno({rugoso=0.48,luz=[0.5,0.32,0.22],fuerza=0.35}={}){
+export function peloTierno({rugoso=0.48,luz=[0.5,0.32,0.22],fuerza=0.35,aoDir=0.5}={}){
   const m=new THREE.MeshPhysicalMaterial({color:0xffffff,vertexColors:true,roughness:rugoso,metalness:0,sheen:0.45,sheenRoughness:0.5,sheenColor:new THREE.Color(...luz),specularIntensity:0.5});
-  return base(m,{envoltura:[0.30,0.26,0.24],aoDir:0.5,brillo:`{float fr=pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.6);reflectedLight.indirectDiffuse+=(diffuseColor.rgb*.6+.05)*vec3(${luz.map(v=>v.toFixed(3)).join(',')})*fr*${fuerza.toFixed(2)}*vAO;}`});}
+  return base(m,{envoltura:[0.30,0.26,0.24],aoDir,brillo:`{float fr=pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.6);reflectedLight.indirectDiffuse+=(diffuseColor.rgb*.6+.05)*vec3(${luz.map(v=>v.toFixed(3)).join(',')})*fr*${fuerza.toFixed(2)}*vAO;}`});}
 
 /* ---------- ojos: gotas negras brillantes; se cierran en "‿" y se ríen en "∩" ---------- */
 function matOjo(glow){const u={uVivo:{value:1}};const m=new THREE.MeshPhysicalMaterial({color:0x120a08,roughness:0.22,metalness:0,clearcoat:0.8,clearcoatRoughness:0.16,envMapIntensity:0.22,specularIntensity:0.5});m.userData.u=u;const G=glow.map(v=>v.toFixed(4)).join(',');
@@ -105,8 +105,8 @@ export function cadena(P,n=9){const c=new THREE.CatmullRomCurve3(P.map(p=>V3(p[0
 export const linea=(pts)=>(x,z)=>{const a=Math.atan2(Math.abs(x),z);for(let i=1;i<pts.length;i++)if(a<=pts[i][0]){const u=(a-pts[i-1][0])/(pts[i][0]-pts[i-1][0]);return lerp(pts[i-1][1],pts[i][1],u*u*(3-2*u));}return pts[pts.length-1][1];};
 /* mechón acostado sobre la cabeza, como un gajo de plastilina. camino: [[giro, altura] en grados, …] desde donde nace hasta la punta */
 const CE=[0,0.018,-0.004];
-function sobre(cr,az,el,h=0){const a=az*Math.PI/180,e=el*Math.PI/180,d=[Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e)],t=rayo(cr,CE[0]+d[0]*0.36,CE[1]+d[1]*0.36,CE[2]+d[2]*0.36,-d[0],-d[1],-d[2],0.36),R=0.36-(t<0?0.17:t)+h;return V3(CE[0]+d[0]*R,CE[1]+d[1]*R,CE[2]+d[2]*R);}
-function mechon(cr,camino,{pts=null,w=0.045,gr=0.015,h=0.014,hp=0.004,mat,osc,cla,brillo=0.5,raiz=0.45,punta=0.52,nv=26,nu=26}){const c=new THREE.CatmullRomCurve3((pts||camino).map(p=>V3(p[0],p[1],pts?p[2]:0)),false,'centripetal'),q=V3(),C=[];for(let i=0;i<nv;i++){const v=i/(nv-1);c.getPoint(v,q);C.push(pts?q.clone():sobre(cr,q.x,q.y,lerp(h,hp,ss(0.35,1,v))));}
+export function sobre(cr,az,el,h=0){const a=az*Math.PI/180,e=el*Math.PI/180,d=[Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e)],t=rayo(cr,CE[0]+d[0]*0.36,CE[1]+d[1]*0.36,CE[2]+d[2]*0.36,-d[0],-d[1],-d[2],0.36),R=0.36-(t<0?0.17:t)+h;return V3(CE[0]+d[0]*R,CE[1]+d[1]*R,CE[2]+d[2]*R);}
+export function mechon(cr,camino,{pts=null,w=0.045,gr=0.015,h=0.014,hp=0.004,mat,osc,cla,brillo=0.5,raiz=0.45,punta=0.52,nv=26,nu=26}){const c=new THREE.CatmullRomCurve3((pts||camino).map(p=>V3(p[0],p[1],pts?p[2]:0)),false,'centripetal'),q=V3(),C=[];for(let i=0;i<nv;i++){const v=i/(nv-1);c.getPoint(v,q);C.push(pts?q.clone():sobre(cr,q.x,q.y,lerp(h,hp,ss(0.35,1,v))));}
   const M=C.map((p,i)=>{const t=V3().subVectors(C[Math.min(i+1,nv-1)],C[Math.max(i-1,0)]).normalize(),n=V3().copy(p).sub(V3(...CE)).normalize();n.addScaledVector(t,-n.dot(t)).normalize();return [p,V3().crossVectors(t,n),n];});
   const an=(v)=>lerp(raiz,1,ss(0,0.42,v))*Math.pow(Math.max(1-Math.pow(ss(0.38,1,v),1.7),0),punta);const H=new Hoja({nu,nv,cierra:true,inv:true,mat,rest:(u,v,o)=>{o[0]=u*0.2;o[1]=v*0.2;o[2]=0;},ao:(u,v)=>lerp(0.50,1,ss(-0.75,0.35,Math.sin(u*TAU)))*lerp(0.72,1,ss(0,0.3,v)),color:(u,v)=>{const k=cl(brillo*(0.25+0.75*ss(-0.2,1,Math.sin(u*TAU)))*lerp(0.75,1,ss(0,0.45,v)));return [0,1,2].map(i=>lerp(osc[i],cla[i],k));}});
   H.poner((u,v,o)=>{const [p,b,n]=M[Math.round(v*(nv-1))],f=u*TAU,k=Math.max(an(v),0.012),co=Math.cos(f),si=Math.sin(f);o.copy(p).addScaledVector(b,Math.sign(co)*Math.pow(Math.abs(co),0.86)*w*k).addScaledVector(n,(si>0?si*gr:si*gr*1.3)*Math.sqrt(k)-gr*0.35*co*co*k);});return H.m;}
@@ -159,17 +159,19 @@ function cejas(D,mat){const c=D.ceja,g=new THREE.Group(),B=[1,-1].map(s=>{const 
   return {g,aplicar(e){for(const {me,s} of B){const h=(e.cejas||0)+(s>0?(e.cejaL||0):(e.cejaR||0)),dy=0.0165*cl(h,-0.8,1.5)-0.010*Math.max(e.enojo||0,0),y=c.y+dy;me.position.set(s*(c.x-0.003*(e.enojo||0)),y,D.zc(c.x,Math.min(y,D.topeCeja)));me.rotation.z=s*(0.10*Math.max(h,0)*-1+0.42*(e.enojo||0)-0.30*(e.pena||0));me.rotation.x=-0.35*Math.max(dy,0)/0.02;}}};}
 
 /* ---------- la cabeza completa ---------- */
+/* personajes que viven en su propio archivo (tavo.js): {D: ficha de la cara, pelo(D,cr), piel: extras de pielTierna, luz: brillo de las cejas, ropa, zapato, cuello} */
+export const OTROS={};
 export function crearCara(quien){
-  const ch=quien==='chepe',D=ch?CHEPE:LUPE,g=new THREE.Group(),cr=D.craneo,O=D.oreja,P=D.piel;D.zc=alturas(cr,-0.17,0.17,-0.13,0.19);D.topeCeja=0.125;D.ojo.z=D.zc(D.ojo.x,D.ojo.y);
+  const X=OTROS[quien],ch=quien==='chepe',D=X?X.D:ch?CHEPE:LUPE,g=new THREE.Group(),cr=D.craneo,O=D.oreja,P=D.piel;D.zc=alturas(cr,-0.17,0.17,-0.13,0.19);D.topeCeja=0.125;D.ojo.z=D.zc(D.ojo.x,D.ojo.y);
   const f=(x,y,z)=>{const a=Math.abs(x);let d=cr(x,y,z);if(z>0.12)d=smin(d,D.nariz(a,y,z),D.kn);if(a>0.13)d=smin(d,oreja(a,y,z,...O),0.010);return d;};
-  let pe,go=null,bi=null,techo;if(ch){pe=peloChepe(D,cr);go=gorra();const S=1.075,dy=-0.002;go.g.scale.setScalar(S);go.g.position.set(0,dy,0);const cg=go.f;techo=(x,y,z)=>Math.min(pe.todo(x,y,z),cg(x/S,(y-dy)/S,z/S)*S);bi=bigote(D,cr);g.add(pe.g,go.g,bi.m);}else{pe=peloLupe(D,cr);techo=pe.todo;g.add(pe.g);}
+  let pe,go=null,bi=null,techo;if(ch){pe=peloChepe(D,cr);go=gorra();const S=1.075,dy=-0.002;go.g.scale.setScalar(S);go.g.position.set(0,dy,0);const cg=go.f;techo=(x,y,z)=>Math.min(pe.todo(x,y,z),cg(x/S,(y-dy)/S,z/S)*S);bi=bigote(D,cr);g.add(pe.g,go.g,bi.m);}else{pe=(X?X.pelo:peloLupe)(D,cr);techo=pe.todo;g.add(pe.g);}
   const junto=(x,y,z)=>{let d=Math.min(f(x,y,z),techo(x,y,z));if(bi&&z>0.1&&y<0)d=Math.min(d,bi.f(x,y,z));return d;};
-  const mp=pielTierna({cara:true,pecas:ch?null:PECAS}),mo=pielTierna(),u=mp.userData.u;const nk=D.nk;
+  const mp=pielTierna(X?{cara:true,...X.piel}:{cara:true,pecas:ch?null:PECAS}),mo=pielTierna(),u=mp.userData.u;const nk=D.nk;
   const m=pinta(f,[-0.264,-0.208,-0.206],[0.264,0.210,0.250],0.0050,mp,(c,x,y,z,q)=>{const a=Math.abs(x);c[0]=P.piel[0];c[1]=P.piel[1];c[2]=P.piel[2];mz(c,P.nariz,nk[4]*gauss(x*x+(y-nk[1])**2+(z-nk[2])**2,nk[3]));mz(c,P.claro,0.30*gauss(x*x+(y-0.09)**2+(z-0.15)**2,0.08));if(a>0.17)mz(c,P.rojo,0.42*ss(0.186,0.205,a)*ss(0.06,0.03,Math.abs(y-O[1])));if(pe.casco(x,y,z)<-0.010)mz(c,ch&&y<0.135?PELO_GRIS:pe.tono,1);},{junto,alc:0.060,fz:0.95,relaja:1});g.add(m,relleno(cr,[-0.236,-0.208,-0.206],[0.236,0.210,0.206],mo,P.piel));
   u.uRu.value.set(...D.rubor.slice(0,4));u.uRuC.value.setRGB(...P.rojo);
-  const pest=ch?[]:[{n:0.62,a:0.60,c:2.50,l:0.0120,m:0.50},{n:0.88,a:1.05,c:2.06,l:0.0140,m:0.84}],oI=crearOjo(D.zc,{...D.ojo,pest},1),oD=crearOjo(D.zc,{...D.ojo,pest},-1);g.add(oI.g,oD.g);
-  const cj=cejas(D,peloTierno(ch?{luz:[0.80,0.78,0.76],rugoso:0.62,fuerza:0.45}:{luz:[0.62,0.36,0.24]}));g.add(cj.g);
-  if(!ch){const or=new THREE.MeshPhysicalMaterial({color:0xffc84a,metalness:1,roughness:0.22});for(const l of [1,-1]){const a=new THREE.Mesh(new THREE.SphereGeometry(0.0078,24,16),or);a.position.set(l*0.200,-0.0480,0.004);a.castShadow=true;g.add(a);}}
+  const pest=ch||X?[]:[{n:0.62,a:0.60,c:2.50,l:0.0120,m:0.50},{n:0.88,a:1.05,c:2.06,l:0.0140,m:0.84}],oI=crearOjo(D.zc,{...D.ojo,pest},1),oD=crearOjo(D.zc,{...D.ojo,pest},-1);g.add(oI.g,oD.g);
+  const cj=cejas(D,peloTierno(X?X.luz:ch?{luz:[0.80,0.78,0.76],rugoso:0.62,fuerza:0.45}:{luz:[0.62,0.36,0.24]}));g.add(cj.g);
+  if(!ch&&!X){const or=new THREE.MeshPhysicalMaterial({color:0xffc84a,metalness:1,roughness:0.22});for(const l of [1,-1]){const a=new THREE.Mesh(new THREE.SphereGeometry(0.0078,24,16),or);a.position.set(l*0.200,-0.0480,0.004);a.castShadow=true;g.add(a);}}
   const B={W:D.boca.W,y:D.boca.y,rubor:D.rubor[4],barba:ch?0.002:0};
   /* e: {boca, sonrisa, ancho, trompa, lado, lengua, cachetes, inflar, nariz, cejas, cejaL, cejaR, enojo, pena, meneo, cola, ojos:{cierra,cierraI,cierraD,abre,sonrie,sueno}, mira:[x,y]} */
   function aplicar(e={}){const o=e.ojos||{},mi=e.mira||[0,0],sp=ponBoca(u,B,e);

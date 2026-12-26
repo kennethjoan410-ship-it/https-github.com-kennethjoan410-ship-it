@@ -1,7 +1,8 @@
 /* Personaje completo: une cabeza, tronco, ropa, brazos, manos, piernas y zapatos, y lo mueve con aplicar({...}).
    Coordenadas del personaje: +z hacia donde mira, +x su izquierda, +y arriba. Las manos se escriben "hacia afuera" (x positivo = lejos del cuerpo) y la derecha es el espejo. */
 import * as THREE from 'three';
-import {crearCara} from './tierno.js';
+import {crearCara,OTROS} from './tierno.js';
+import './tavo.js';
 import {FICHA,crearTronco,curvaMiembro,ik,Hoja} from './cuerpo.js';
 import {ropaChepe,ropaLupe,botaChepe,tenisLupe} from './ropa.js';
 import {crearMano,MANOS,mezclaMano} from './manos.js';
@@ -11,10 +12,10 @@ const V3=(...a)=>new THREE.Vector3(...a),Q=()=>new THREE.Quaternion(),E=(x,y,z)=
 
 /* op.cara: otra cabeza en vez de la suya (por ejemplo, la del maniquí sin cara) */
 export function crearPersonaje(quien,{cara:hazCara=crearCara}={}){
-  const ch=quien==='chepe',F=FICHA[quien],root=new THREE.Group(),cara=hazCara(quien),T=crearTronco(F);if(hazCara===crearCara)cara.D.piel.id=quien;
-  const ropa=(ch?ropaChepe:ropaLupe)(T,F,cara.pielLisa);root.add(...ropa.L);root.add(cara.g);
+  const ch=quien==='chepe',OT=OTROS[quien],F=FICHA[quien],root=new THREE.Group(),cara=hazCara(quien),T=crearTronco(F);if(hazCara===crearCara)cara.D.piel.id=quien;
+  const ropa=(OT?OT.ropa:ch?ropaChepe:ropaLupe)(T,F,cara.pielLisa);root.add(...ropa.L);root.add(cara.g);
   const mano={I:crearMano(cara.D.piel,cara.pielLisa,F.mano),D:crearMano(cara.D.piel,cara.pielLisa,F.mano)};for(const l of ['I','D']){mano[l].g.matrixAutoUpdate=false;root.add(mano[l].g);}
-  const pie={I:(ch?botaChepe:tenisLupe)(1),D:(ch?botaChepe:tenisLupe)(-1)};root.add(pie.I,pie.D);
+  const zap=OT?OT.zapato:ch?botaChepe:tenisLupe,pie={I:zap(1),D:zap(-1)};root.add(pie.I,pie.D);
   const cv={brI:curvaMiembro(),brD:curvaMiembro(),piI:curvaMiembro(),piD:curvaMiembro()};
   /* cuello */
   const P=cara.D.piel,n0=V3(),n1=V3(),qn0=Q(),qn1=Q(),tq=Q(),tp=V3();const cu=new Hoja({nu:40,nv:14,cierra:true,mat:cara.pielLisa,rest:(u,v,o)=>{o[0]=Math.sin(u*6.2832)*0.07+0.2;o[1]=v*0.1+0.4;o[2]=Math.cos(u*6.2832)*0.07;},color:(u,v)=>[0,1,2].map(i=>lerp(P.piel[i],P.osc[i],0.35+0.25*ss(0.4,1,v))),ao:(u,v)=>0.42+0.45*Math.sin(Math.min(v*1.15,1)*3.1416)});root.add(cu.m);
