@@ -1,5 +1,6 @@
 import React from 'react';
 import {Composition, registerRoot, staticFile} from 'remotion';
+import {Caso4Cartel} from '../cine/Caso4Cartel';
 import {ALTO, ANCHO, FPS} from '../util';
 import {Caso1} from './Caso1';
 import {Caso2} from './caso2/Caso2';
@@ -41,6 +42,8 @@ const Raiz: React.FC = () => (
 		<Composition id="Caso1Portada" component={Portada} width={ANCHO} height={ALTO} fps={FPS} durationInFrames={30} />
 		<Composition id="Caso2Portada" component={Portada2} width={ANCHO} height={ALTO} fps={FPS} durationInFrames={30} />
 		<Composition id="Caso3Portada" component={Portada3} width={ANCHO} height={ALTO} fps={FPS} durationInFrames={30} />
+		<Composition id="Caso4Cartel" component={Caso4Cartel} width={ANCHO} height={ALTO} fps={FPS} durationInFrames={30} defaultProps={{quieto: true}} />
+		<Composition id="Caso4Prueba" component={Caso4Cartel} width={ANCHO} height={ALTO} fps={FPS} durationInFrames={7 * FPS} defaultProps={{quieto: false}} />
 		<Composition id="CasosFichas" component={Fichas as unknown as React.FC<Record<string, unknown>>} width={ANCHO} height={ALTO} fps={FPS} durationInFrames={30} defaultProps={{modo: 'ficha'}} />
 		<Composition id="Caso2Fichas" component={Fichas2 as unknown as React.FC<Record<string, unknown>>} width={ANCHO} height={ALTO} fps={FPS} durationInFrames={30} defaultProps={{modo: 'ficha'}} />
 		<Composition id="Caso3Fichas" component={Fichas3 as unknown as React.FC<Record<string, unknown>>} width={ANCHO} height={ALTO} fps={FPS} durationInFrames={30} defaultProps={{modo: 'ficha'}} />

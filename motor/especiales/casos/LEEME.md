@@ -95,6 +95,17 @@ Para un caso nuevo (los casos 2 y 3 son los mejores ejemplos): una carpeta `caso
 su renglón en `CASOS` y su `CasoNPortada` en `entrada.tsx`; su nombre en `CASOS` de `4_video.mjs`; sus tiempos en `ver_eventos.mjs`;
 y su `guion.json`, `2_musica.py` y `3_mezcla.py`. A `4_video.mjs` se le dice cuál con `--caso casoN`.
 
+## Estilo cine (propuesta para el Caso 4)
+
+Menos infantil: noche, lluvia, luz de linterna y personajes con cuerpo de adulto, sin borde negro grueso. Siguen simpáticos, nunca dan miedo. Está en `motor/src/cine/` y se pinta en un canvas, sin 3D:
+
+- `pincel.ts`: curvas, sombras duras, luces, orillas de luz y siluetas. `calle.ts`: la calle, la lluvia y la neblina.
+- `memo.ts`, `niebla.ts`, `pickles.ts`, `manos.ts`: los personajes, en centímetros y con el piso en 0. Cada uno recibe su pose.
+- `cartel.ts`: junta todo con la luz (`Momento` dice si la linterna está prendida, si la sombra ya sacó la copa y qué hace cada quien). `titulo.ts`: título dorado con balón.
+- `Caso4Cartel.tsx`: composiciones `Caso4Cartel` (quieta) y `Caso4Prueba` (7 segundos en movimiento).
+- Para dibujar rápido: `node especiales/casos/mesa.mjs <entrada.ts> <salida.png> [ancho] [x,y,w,h] [segundo]`.
+- Cada cuadro tarda cerca de 1 segundo; con 4 a la vez, 7 segundos de video salen en 1 minuto.
+
 ## Datos y fuentes
 
 ### Caso 1. Las joyas de la princesa (Bruselas, 1829)
