@@ -1,4 +1,4 @@
-/* Un motor V8 por dentro, con Don Chepe y Tavo. Todo se calcula para cualquier instante t (window.renderAt).
+/* Un motor V8 por dentro, con Don Chepe y Tavo. Todo se calcula para cualquier instante t (window.renderAt). giro.js = cuánto lleva girando el motor.
    tiempos.json = voz grabada · actuaciones.js = qué hace cada quien · graficos.js = letras y contador · motor8.js y gas.js = el motor de verdad */
 import * as THREE from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
@@ -13,6 +13,7 @@ import {estudio} from './estudio.js';
 import {crearTaller,YM} from './taller.js';
 import {crearGraficos} from './graficos.js';
 import {A} from './actuaciones.js';
+import {C,fi,curva} from './giro.js';
 const Q=new URLSearchParams(location.search),CAP=Q.has('cap'),ESC=CAP?+(Q.get('esc')||1):.5,W=1080,H=1920;
 const cv=document.getElementById('c');cv.width=W*ESC;cv.height=H*ESC;const x=cv.getContext('2d'),V3=(...a)=>new THREE.Vector3(...a);
 const TI=await (await fetch('tiempos.json')).json(),DUR=TI.dur;await Promise.all(['900 40px Marca','800 40px Marca','700 40px Marca'].map(f=>document.fonts.load(f).catch(()=>{})));
@@ -31,12 +32,6 @@ const llave=(()=>{const g=new THREE.Group(),w=.034,L=.150,R=.040,h=L/2,P=Math.PI
 
 /* ---------- voces ---------- */
 const PAL=TI.lineas.flatMap(l=>l.w.map(([p,a,b])=>[p,a,b,l.q,l.id])),deBoca=(q)=>hablar(PAL.filter(p=>p[3]===q).map(p=>p.slice(0,3)));const habla={chepe:deBoca('chepe'),tavo:deBoca('tavo')};
-/* ---------- cuánto lleva girando el cigüeñal: [segundo, grado]; entre punto y punto va suave ---------- */
-export function curva(P){const n=P.length,m=P.map((p,i)=>{const a=i?(p[1]-P[i-1][1])/(p[0]-P[i-1][0]):null,b=i<n-1?(P[i+1][1]-p[1])/(P[i+1][0]-p[0]):null;return a===null?b:b===null?a:a*b<=0?0:2*a*b/(a+b);});return (t)=>{if(t<=P[0][0])return P[0][1]+(t-P[0][0])*m[0];if(t>=P[n-1][0])return P[n-1][1]+(t-P[n-1][0])*m[n-1];let i=0;while(t>P[i+1][0])i++;const h=P[i+1][0]-P[i][0],u=(t-P[i][0])/h,u2=u*u,u3=u2*u;return (2*u3-3*u2+1)*P[i][1]+(u3-2*u2+u)*h*m[i]+(-2*u3+3*u2)*P[i+1][1]+(u3-u2)*h*m[i+1];};}
-const C={b:2.45,c:3.92,d:8.74,e:10.36,f:12.82};/* cambios de toma */
-const fA=curva([[0,-2880],[1.3,-1620],[2.0,-1130],[2.6,-930],[3.3,-800],[3.92,-690]]),fC=curva([[C.c,-64],[4.55,-32],[4.90,-25],[5.30,-17],[5.95,-11],[6.30,-6],[6.42,8],[6.75,30],[7.25,46],[7.90,92],[8.50,150],[8.74,170]]),fD=curva([[C.d,-40],[9.5,150],[C.e,560]]),fE=curva([[C.e,0],[11.0,420],[11.7,1190],[12.82,2560]]);
-const fi=(t)=>t<C.c?fA(t)+7200:t<C.d?fC(t)+720:t<C.e?fD(t)+720:t<C.f?fE(t)+720:(t-C.f)*1000;
-
 /* ---------- vida: respirar, mecerse, parpadear, y lo que cuelga va atrás ---------- */
 const giroCab=(a,t)=>[a.valor('pecho.incl',t)*.55+a.valor('cab.incl',t),a.valor('yaw',t)+a.valor('cad.giro',t)*.4+a.valor('pecho.giro',t)*.55+a.valor('cab.giro',t),a.valor('pecho.lado',t)*.55+a.valor('cab.lado',t)];
 function vive(P,q,a,t,{mira=null,wm=1,extra=[],toque=null}={}){const p=a.en(t),sm=q==='chepe'?4:9,re=Math.sin(t*2.05+sm),v=(k,f=1)=>vaiven(t,sm+k,f);
@@ -54,10 +49,12 @@ const mix3=(a,b,k)=>a.map((q,i)=>lerp(q,b[i],k)),mm=(X,Y,Z)=>V3(X/1000,Y/1000+YM
 const camino=(P)=>{const f=[0,1,2,3,4,5,6].map(i=>curva(P.map(([t,p,l,v])=>[t,[...p,...l,v][i]])));return (t)=>{const v=f.map(g=>g(t));return [v.slice(0,3),v.slice(3,6),v[6]];};};
 const vA=camino([[-.4,[.06,1.06,4.95],[0,.800,0],30],[1.0,[.02,1.04,4.72],[0,.785,0],30],[1.6,[-.06,.99,3.86],[0,.70,0],30.5],[2.35,[-.36,.86,1.95],[.01,.57,.03],32],[3.0,[-.60,.82,1.42],[.01,.545,.02],33],[4.2,[-.78,.80,1.22],[.01,.535,.0],33]]);
 const vC=camino([[C.c-.1,[.220,.575,1.150],[.112,.462,.17],29],[6.2,[.205,.565,1.080],[.114,.464,.17],28.5],[6.7,[.190,.555,1.035],[.114,.460,.17],28.5],[C.d+.1,[.160,.530,1.060],[.106,.450,.17],29]]);
-const vD=camino([[C.d-.1,[.86,.50,.86],[.0,.440,.0],33],[C.e+.1,[.44,.56,1.18],[.0,.440,.0],33]]),vE=camino([[C.e-.1,[-.60,.90,1.28],[0,.555,.0],33],[C.f+.1,[-1.02,.98,1.62],[0,.56,-.01],33]]),vF=camino([[C.f-.1,[.06,1.02,3.72],[.0,.80,0],28],[DUR+.2,[.0,1.04,4.20],[.0,.80,0],28]]);
+const vD=camino([[C.d-.1,[.86,.50,.86],[.0,.440,.0],33],[C.e+.1,[.44,.56,1.18],[.0,.440,.0],33]]),vE=camino([[C.e-.1,[-.60,.90,1.28],[0,.555,.0],33],[C.f+.1,[-1.02,.98,1.62],[0,.56,-.01],33]]),vF=camino([[C.f-.1,[.06,1.04,4.78],[.0,.79,0],29],[DUR+.2,[.0,1.05,5.16],[.0,.79,0],29]]);
 /* ---------- tomas ---------- */
 const anclas={};
-function toma(t){for(const k in anclas)delete anclas[k];const ph=fi(t);mo.poner(ph);gas.est.particulas=t>=C.d&&t<C.e?0:1;gas.poner(ph);mo.sinFrente(false);mo.ver(true,...mo.CADENA,...mo.VALVULAS,'bomba','bancadas','pernos_bancada','cojinetes_bancada','tapones');mo.VI.visible=false;mo.P.A.visible=true;taller.deco.visible=true;taller.car.visible=true;llave.visible=false;velo.material.uniforms.k.value=0;velo.visible=false;chepe.root.visible=tavo.root.visible=true;mini.scale.setScalar(1);mini.position.set(0,0,0);mini.rotation.set(0,0,0);gas.grupo.visible=true;ap=14;ao=.6;rAO=.09;M.cortar([]);
+/* el cigüeñal se pinta de naranja cuando lo nombran */
+const cig=mo.mt.ciguenal,CG0=cig.color.clone(),CG1=new THREE.Color(0xff8a1f);function pintaCig(k){cig.color.copy(CG0).lerp(CG1,k);cig.emissive.setRGB(.20*k,.055*k,.0*k);cig.userData.u.uMaq.value.setHex(0xc6cad0).lerp(CG1,k);}
+function toma(t){for(const k in anclas)delete anclas[k];const ph=fi(t);mo.poner(ph);gas.est.particulas=t>=C.c&&t<C.e?0:1;gas.poner(ph);mo.sinFrente(false);mo.ver(true,...mo.CADENA,...mo.VALVULAS,'bomba','bancadas','pernos_bancada','cojinetes_bancada','tapones');mo.VI.visible=false;mo.P.A.visible=true;taller.deco.visible=true;taller.car.visible=true;llave.visible=false;pintaCig(0);velo.material.uniforms.k.value=0;velo.visible=false;chepe.root.visible=tavo.root.visible=true;mini.scale.setScalar(1);mini.position.set(0,0,0);mini.rotation.set(0,0,0);gas.grupo.visible=true;ap=14;ao=.6;rAO=.09;M.cortar([]);
   if(t<C.c){/* taller y adentro de un jalón */
     const k=ss(1.30,2.75,t);mo.cristal(k);velo.visible=k>0;velo.material.uniforms.k.value=.955*ss(1.35,2.45,t);const [p,l,f]=vA(t);camara(p,l,f,t,{mano:1,rol:.05*ss(1.5,2.2,t)*(1-ss(2.4,3.4,t))});const te=V3(0,.62,.12),vis=t<2.30;chepe.root.visible=tavo.root.visible=vis;if(vis){vive(chepe,'chepe',A.chepe1,t,{mira:t<.75?V3(.44,.95,.2):te,wm:.85});vive(tavo,'tavo',A.tavo1,t,{mira:t<.75?V3(-.44,.98,.2):te,wm:.9});}ap=lerp(14,7,k);gas.grupo.visible=k>.02;
     if(t<1.3){const te=.0009*(Math.sin(t*58)+.6*Math.sin(t*91+1));mo.g.position.x=te;mo.g.rotation.z=te*.9;}else{mo.g.position.x=0;mo.g.rotation.z=0;}return;}
@@ -69,12 +66,12 @@ function toma(t){for(const k in anclas)delete anclas[k];const ph=fi(t);mo.poner(
     anclas.bujia=punto(M4bujia);anclas.piston=punto(mm(...piston1(ph)));foco*=.86;ap=3.2;ao=.75;rAO=.05;return;}
   chepe.root.visible=tavo.root.visible=false;
   if(t<C.e){/* solo lo que se mueve: pistones, bielas, cigüeñal y válvulas */
-    velo.visible=true;velo.material.uniforms.k.value=1;taller.deco.visible=false;mo.cristal(1);mo.VI.visible=false;mo.P.A.visible=false;mo.ver(false,...mo.CADENA,...mo.VALVULAS,'bomba','bancadas','pernos_bancada','cojinetes_bancada','tapones');const [p,l,f]=vD(t);camara(p,l,f,t,{sem:2,mano:.4});anclas.ciguenal=punto(mm(18,-30,205));ap=8;ao=.75;rAO=.05;return;}
+    velo.visible=true;velo.material.uniforms.k.value=1;taller.deco.visible=false;mo.cristal(1);mo.VI.visible=false;mo.P.A.visible=false;mo.ver(false,...mo.CADENA,...mo.VALVULAS,'bomba','bancadas','pernos_bancada','cojinetes_bancada','tapones');const [p,l,f]=vD(t);camara(p,l,f,t,{sem:2,mano:.4});anclas.ciguenal=punto(mm(18,-30,205));pintaCig(ss(9.12,9.42,t)*(1-ss(C.e-.02,C.e,t)));ap=8;ao=.75;rAO=.05;return;}
   if(t<C.f){velo.visible=true;velo.material.uniforms.k.value=1;taller.deco.visible=false;mo.cristal(1);const [p,l,f]=vE(t);const g=.0016*ss(10.9,11.8,t);camara([p[0]+g*Math.sin(t*83),p[1]+g*Math.cos(t*71),p[2]],l,f,t,{sem:3,mano:.6});ap=8;ao=.7;rAO=.05;return;}
   /* de regreso al taller */
   mo.cristal(0);gas.grupo.visible=false;const [p,l,f]=vF(t);camara(p,l,f,t,{sem:4,mano:.9});chepe.root.visible=tavo.root.visible=true;vive(chepe,'chepe',A.chepe3,t,{mira:V3(.44,1.0,.2),wm:.7});vive(tavo,'tavo',A.tavo3,t,{mira:V3(.1,1.05,3),wm:.75});}
 /* puntos de las piezas del cilindro 1 */
-const M4bujia=(()=>{const {b,j}=M.cil(1),i=b>0?j:3-j,zl=M.CIL[i]-(i%2?-1:1)*7.5,v=V3(62,40,zl).applyMatrix4(mo.MBs[b]);return mm(v.x,v.y,v.z);})();const piston1=(ph)=>{const q=M.piston(1,ph),R=Math.SQRT1_2,s=q.s-4;return [s*R,s*R,178.8];};
+const M4bujia=(()=>{const {b,j}=M.cil(1),i=b>0?j:3-j,zl=M.CIL[i]-(i%2?-1:1)*7.5,v=V3(62,40,zl).applyMatrix4(mo.MBs[b]);return mm(v.x,v.y,v.z);})();const piston1=(ph)=>{const q=M.piston(1,ph),R=Math.SQRT1_2,s=q.s+16,l=30;return [(s-l)*R,(s+l)*R,178.8];};
 
 const gr=crearGraficos(x,{palabras:PAL,cortes:[C.c,C.d,C.e,C.f],dur:DUR});
 const rpm=(t)=>t<1.6?780+20*Math.sin(t*5):t<C.e?800:t<12.0?lerp(800,3000,ss(C.e,11.75,t)):t<C.f?3000+16*Math.sin(t*21):lerp(3000,1500,ss(C.f,DUR+.4,t));
