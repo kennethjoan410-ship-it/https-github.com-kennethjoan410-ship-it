@@ -11,6 +11,7 @@ import {Caso3} from './caso3/Caso3';
 import {Fichas3} from './caso3/Fichas3';
 import {Portada3} from './caso3/Portada3';
 import {Sets3} from './caso3/Sets3';
+import {Caso4, Portada4} from './caso4/Caso4';
 import {Fichas} from './Fichas';
 import {Portada} from './Portada';
 import {Sets} from './Sets';
@@ -20,6 +21,7 @@ const CASOS = [
 	['Caso1', 'caso1', Caso1, 1767],
 	['Caso2', 'caso2', Caso2, 1603],
 	['Caso3', 'caso3', Caso3, 1601],
+	['Caso4', 'caso4', Caso4, 1706],
 ] as const;
 const Raiz: React.FC = () => (
 	<>
@@ -42,6 +44,7 @@ const Raiz: React.FC = () => (
 		<Composition id="Caso1Portada" component={Portada} width={ANCHO} height={ALTO} fps={FPS} durationInFrames={30} />
 		<Composition id="Caso2Portada" component={Portada2} width={ANCHO} height={ALTO} fps={FPS} durationInFrames={30} />
 		<Composition id="Caso3Portada" component={Portada3} width={ANCHO} height={ALTO} fps={FPS} durationInFrames={30} />
+		<Composition id="Caso4Portada" component={Portada4} width={ANCHO} height={ALTO} fps={FPS} durationInFrames={30} />
 		<Composition id="Caso4Cartel" component={Caso4Cartel} width={ANCHO} height={ALTO} fps={FPS} durationInFrames={30} defaultProps={{quieto: true}} />
 		<Composition id="Caso4Prueba" component={Caso4Cartel} width={ANCHO} height={ALTO} fps={FPS} durationInFrames={7 * FPS} defaultProps={{quieto: false}} />
 		<Composition id="CasosFichas" component={Fichas as unknown as React.FC<Record<string, unknown>>} width={ANCHO} height={ALTO} fps={FPS} durationInFrames={30} defaultProps={{modo: 'ficha'}} />

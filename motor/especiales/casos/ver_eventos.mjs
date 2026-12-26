@@ -8,7 +8,7 @@ import {fileURLToPath} from 'node:url';
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const caso = process.argv[2] ?? 'caso1';
 const T = JSON.parse(fs.readFileSync(path.join(AQUI, `../../public/reel/casos/${caso}/tiempos.json`), 'utf8'));
-const FUENTE = {caso1: '../../src/casos/eventos.ts', caso2: '../../src/casos/caso2/eventos.ts', caso3: '../../src/casos/caso3/eventos.ts'}[caso];
+const FUENTE = {caso1: '../../src/casos/eventos.ts', caso2: '../../src/casos/caso2/eventos.ts', caso3: '../../src/casos/caso3/eventos.ts', caso4: '../../src/casos/caso4/momentos.ts'}[caso];
 if (!FUENTE) throw new Error(`falta decir de dónde salen los tiempos de ${caso}`);
 const r = await build({entryPoints: [path.join(AQUI, FUENTE)], bundle: true, write: false, format: 'esm', platform: 'node'});
 const M = await import('data:text/javascript;base64,' + Buffer.from(r.outputFiles[0].text).toString('base64'));
@@ -148,4 +148,5 @@ if (caso === 'caso3') {
 		heladero: pisadas(E.huye + 0.5, E.c21 + 0.1, [-5.86, -0.25], [-4.3, 0.4]).filter((t) => t < E.c21),
 	};
 }
+if (caso === 'caso4') Object.assign(E, M.momentos(E));
 console.log(JSON.stringify(E, (k, v) => (typeof v === 'number' ? r3(v) : v), 1));

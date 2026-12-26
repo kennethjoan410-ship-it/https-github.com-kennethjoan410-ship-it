@@ -188,6 +188,12 @@ export function codo(a: [number, number], c: [number, number], L1: number, L2: n
 	const uy = dy / (Math.hypot(dx, dy) || 1);
 	return [a[0] + ux * x - uy * h, a[1] + uy * x + ux * h];
 }
+/** el codo donde lo pondría una persona: hacia afuera y hacia abajo, nunca cruzado sobre el pecho. l es el lado del brazo (-1 izquierda, 1 derecha) */
+export function codoNatural(a: [number, number], c: [number, number], L1: number, L2: number, l: number): [number, number] {
+	const [p, q] = [codo(a, c, L1, L2, 1), codo(a, c, L1, L2, -1)];
+	const v = (e: [number, number]) => l * e[0] * 0.55 + e[1] * 0.45;
+	return v(p) >= v(q) ? p : q;
+}
 
 // ------------------------------------------------------------------ hojas (capas)
 export class Hoja {

@@ -1,4 +1,5 @@
-import {apoya, codo, con, elipse, franja, lerp, lineal, mezcla, pieza, poli, radial, ruta, sombreado, trazo, tubo, type X} from './pincel';
+import {apoya, codoNatural, con, elipse, franja, lerp, lineal, mezcla, pieza, poli, radial, ruta, sombreado, trazo, tubo, type X} from './pincel';
+import {boca, pestana} from './cara';
 import {type Forma, mano} from './manos';
 
 /* Memo en versión película: gorro morado, antifaz, suéter a rayas, barba de tres días y cara de «yo no fui». */
@@ -18,9 +19,14 @@ export type PoseMemo = {
 	giroD?: number;
 	/** 0 ojos cerrados, 1 abiertos */
 	ojos?: number;
-	boca?: 'dientes' | 'sonrisa' | 'o' | 'cerrada';
+	boca?: 'dientes' | 'sonrisa' | 'o' | 'cerrada' | 'habla';
+	/** con boca 'habla': qué tan abierta (0 a 1) y el ánimo (-1 triste, 1 feliz) */
+	abre?: number;
+	animo?: number;
 	/** los brazos salen de atrás del suéter (manos arriba) */
 	brazosAtras?: boolean;
+	/** solo el brazo derecho de la pantalla va atrás (esconde algo) */
+	atrasD?: boolean;
 	/** cada pie: x, y, giro; y sus rodillas */
 	pieI?: [number, number, number];
 	pieD?: [number, number, number];
@@ -33,6 +39,11 @@ export type PoseMemo = {
 	kCabeza?: number;
 	/** lo que lleva en la mano derecha de la pantalla */
 	enD?: (x: X) => void;
+	enI?: (x: X) => void;
+	/** algo encima de la cabeza (un disfraz), medido desde el cuello */
+	enCabeza?: (x: X) => void;
+	/** cejas: cuánto suben (cm) */
+	cejas?: number;
 	viento?: number;
 };
 
@@ -100,8 +111,8 @@ function rayasBrazo(x: X, h: [number, number], e: [number, number], w: [number, 
 	mitad(e, w, 7, 5.6, [[0.12, 0.34], [0.58, 0.82]]);
 }
 
-function brazo(x: X, h: [number, number], w: [number, number], lado: 1 | -1, f: Forma, giro: number, lleva?: (x: X) => void) {
-	const e = codo(h, w, 27, 25, lado);
+export function brazo(x: X, h: [number, number], w: [number, number], lado: 1 | -1, f: Forma, giro: number, lleva?: (x: X) => void) {
+	const e = codoNatural(h, w, 27, 25, lado);
 	const a = tubo(h, e, w, [7.4, 6.2, 4.7], 0.42);
 	apoya(x, a, 0.5, 26, 6, 8);
 	pieza(x, a, CREMA);
@@ -194,15 +205,19 @@ function cabeza(x: X, q: PoseMemo) {
 		});
 		// párpado y ojera
 		x.fillStyle = '#0c0a12';
-		x.fill(trazo([[ox - rx - 0.3, oy - ry * 0.35], [ox, oy - ry - 0.2], [ox + rx + 0.3, oy - ry * 0.35]], 0.9, 0.3, 0.3));
+		x.fill(pestana(ox, oy, rx, ry, 0.9));
 	}
 	// cejas preocupadas
+	x.save();
+	x.translate(0, -(q.cejas ?? 0));
 	x.fillStyle = '#4a2f22';
 	x.fill(ruta([[-12.6 + g, -26.4, 0.8], [-9 + g, -29.2], [-3 + g, -31.4, 0.8], [-2.7 + g, -29, 0.8], [-8 + g, -26.9], [-11.9 + g, -24.6, 0.8]]));
 	x.fill(ruta([[12.4 + g, -26.2, 0.8], [9 + g, -29], [3.2 + g, -31.4, 0.8], [3 + g, -29, 0.8], [8 + g, -26.7], [11.8 + g, -24.4, 0.8]]));
+	x.restore();
 	// boca
 	const by = -6.6;
-	if ((q.boca ?? 'dientes') === 'dientes') {
+	if (q.boca === 'habla') boca(x, g, by + 0.2, 13.4, q, '#6b2a34', 7.4);
+	else if ((q.boca ?? 'dientes') === 'dientes') {
 		const b = ruta([[-8 + g, by - 2.9, 0.25], [-4 + g, by - 1.9], [0 + g, by - 1.6], [4 + g, by - 1.9], [8 + g, by - 3.1, 0.25], [7.6 + g, by + 1.2], [4 + g, by + 2.5], [0 + g, by + 2.8], [-4 + g, by + 2.5], [-7.6 + g, by + 1.3]]);
 		x.fillStyle = '#3a1420';
 		x.fill(b);
@@ -286,11 +301,10 @@ export function memo(x: X, q: PoseMemo = {}) {
 	x.translate(cx, -70 + cy);
 	x.rotate(q.tronco ?? 0);
 	x.translate(0, 70);
-	const brazos = () => {
-		brazo(x, [14.6, -113.4 - enc], q.manoD ?? [31, -112], 1, q.formaD ?? 'abierta', q.giroD ?? 0, q.enD);
-		brazo(x, [-14.6, -113.4 - enc], q.manoI ?? [-31, -112], -1, q.formaI ?? 'abierta', q.giroI ?? 0);
-	};
-	if (q.brazosAtras) brazos();
+	const brazoD = () => brazo(x, [14.6, -113.4 - enc], q.manoD ?? [31, -112], 1, q.formaD ?? 'abierta', q.giroD ?? 0, q.enD);
+	const brazoI = () => brazo(x, [-14.6, -113.4 - enc], q.manoI ?? [-31, -112], -1, q.formaI ?? 'abierta', q.giroI ?? 0, q.enI);
+	if (q.brazosAtras || q.atrasD) brazoD();
+	if (q.brazosAtras) brazoI();
 	// cuello
 	const cu = ruta([[-6.6, -128], [-7.4, -118], [7.4, -118], [6.6, -128]]);
 	pieza(x, cu, mezcla(PIEL, '#a85a4c', 0.45));
@@ -326,8 +340,10 @@ export function memo(x: X, q: PoseMemo = {}) {
 	const k = q.kCabeza ?? 0.86;
 	x.scale(k, k);
 	cabeza(x, q);
+	q.enCabeza?.(x);
 	x.restore();
-	if (!q.brazosAtras) brazos();
+	if (!q.brazosAtras && !q.atrasD) brazoD();
+	if (!q.brazosAtras) brazoI();
 	x.restore();
 }
 void poli;

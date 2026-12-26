@@ -237,11 +237,14 @@ export function copa(x: X) {
 	x.stroke(elipse(0, -33, 9.8, 2.4));
 }
 
-/** el paquete: periódico arrugado, amarrado con pita, roto de arriba y con la copa asomada */
-export function paquete(x: X) {
+/** el paquete: periódico arrugado, amarrado con pita y roto de arriba. asoma: cuánto se ve la copa, de 0 (escondida) a 1 */
+export function paquete(x: X, asoma = 1) {
 	// copa adentro, un poquito ladeada
 	x.save();
-	x.translate(1.2, -9);
+	x.beginPath();
+	x.rect(-60, -140, 120, 117);
+	x.clip();
+	x.translate(1.2, -9 + 40 * (1 - asoma));
 	x.rotate(0.12);
 	x.scale(1.12, 1.16);
 	copa(x);
@@ -300,3 +303,151 @@ export function paquete(x: X) {
 	x.fill(elipse(10, -7.9, 1.1, 0.95));
 }
 void con;
+
+export type PosePaseo = {
+	/** en qué va el paso (una vuelta = 1) y qué tan largo es, 0 parado */
+	paso?: number;
+	largo?: number;
+	/** 0 cabeza arriba, 1 oliendo el piso */
+	huele?: number;
+	cola?: number;
+	ojos?: number;
+	mira?: [number, number];
+	lengua?: number;
+	orejas?: number;
+	/** correa: a dónde llega la mano (cm, desde los pies del perrito) */
+	correa?: [number, number];
+};
+/** Pickles caminando de lado, hacia la derecha. En centímetros, con las patas en y = 0 */
+export function paseo(x: X, q: PosePaseo = {}) {
+	const f = (q.paso ?? 0) * Math.PI * 2;
+	const L = q.largo ?? 1;
+	const h = q.huele ?? 0;
+	const co = q.cola ?? 0;
+	const sube = Math.abs(Math.sin(f)) * 1.5 * L;
+	x.save();
+	x.translate(0, -sube);
+	const pata = (px: number, py: number, fase: number, delante: boolean, atras: boolean) => {
+		const s = Math.sin(f + fase);
+		const c = Math.cos(f + fase);
+		const pie: [number, number] = [px + s * 9 * L, sube - Math.max(0, c) * 5.4 * L];
+		const rod: [number, number] = delante ? [px + s * 4 * L + 1.6, py + 13] : [px + s * 3.4 * L - 4.4, py + 13.4];
+		const a = tubo([px, py], rod, [pie[0], pie[1] - 3], delante ? [5.2, 3.7, 3] : [7, 4, 3], 0.4);
+		const base = atras ? '#c9c2c4' : BLANCO;
+		pieza(x, a, delante ? base : atras ? '#221f30' : NEGRO, (k) => {
+			if (!delante) {
+				k.fillStyle = base;
+				k.fill(ruta([[pie[0] - 12, pie[1] - 12, 1], [pie[0] + 12, pie[1] - 14, 1], [pie[0] + 12, pie[1] + 4, 1], [pie[0] - 12, pie[1] + 4, 1]]));
+			}
+			sombreado(k, a, -1.6, -0.6, SOMBRA);
+		});
+		const z = ruta([[pie[0] - 3.4, pie[1] - 5, 0.5], [pie[0] + 2, pie[1] - 5.4], [pie[0] + 7, pie[1] - 3.6], [pie[0] + 7.6, pie[1] - 1, 0.5], [pie[0] + 6.4, pie[1], 0.6], [pie[0] - 3.4, pie[1], 0.6]]);
+		pieza(x, z, base, (k) => {
+			sombreado(k, z, -0.6, -1.6, SOMBRA);
+			k.fillStyle = 'rgba(38,34,84,.6)';
+			k.fill(trazo([[pie[0] + 3.6, pie[1] - 3.4], [pie[0] + 4.4, pie[1] - 1.8], [pie[0] + 4, pie[1] - 0.4]], 0.5));
+		});
+	};
+	// patas del otro lado
+	pata(17, -21, Math.PI, true, true);
+	pata(-17, -20, 0, false, true);
+	// cola
+	const cola = ruta([[-24, -33, 0.6], [-30, -40], [-34 - co * 3, -50], [-33 - co * 6, -61], [-28 - co * 8, -68, 1], [-26 - co * 6, -58], [-25 - co * 3, -48], [-19, -36, 0.6]]);
+	pieza(x, cola, NEGRO, (c) => {
+		sombreado(c, cola, -2, 0.4, 'rgba(8,6,24,.6)');
+		c.fillStyle = BLANCO;
+		c.fill(poli([[-50, -56], [-32 - co * 5, -54.6], [-29.6 - co * 5, -58], [-27.4 - co * 5, -54.4], [-10, -57], [-10, -80], [-50, -80]]));
+	});
+	// cuerpo
+	const cu = ruta([[-26, -30], [-22, -38.6], [-10, -41], [6, -40.6], [18, -42], [25, -36], [25.6, -26], [19, -17.6], [6, -15.6], [-8, -17.6], [-20, -17], [-26, -22]]);
+	pieza(x, cu, NEGRO, (c) => {
+		// panza y pecho blancos
+		c.fillStyle = BLANCO;
+		c.fill(ruta(peludo([[30, -46], [17, -39], [15, -29], [10, -22], [-6, -20.4], [-14, -14], [30, -10]], 1.6, 0.4)));
+		c.fillStyle = 'rgba(120,120,164,.26)';
+		c.fill(ruta([[-22, -35], [-10, -39.4], [6, -39], [10, -36], [-6, -35.4], [-18, -32]]));
+		sombreado(c, cu, -1.6, -5, 'rgba(18,14,54,.45)');
+	});
+	// patas de este lado
+	pata(20, -22, 0, true, false);
+	pata(-19, -22, Math.PI, false, false);
+	// cuello y cabeza: baja a oler
+	const cx = 26 + 7 * h;
+	const cy = -52 + 31 * h;
+	const ne = tubo([18, -33], [22 + 3 * h, -40 + 9 * h], [cx - 2, cy + 6 - 3 * h], [9, 8.2, 7.4], 0.4);
+	pieza(x, ne, BLANCO, (c) => {
+		c.fillStyle = NEGRO;
+		c.fill(ruta([[6, -60, 1], [cx - 4, cy - 14, 1], [cx - 3, cy + 1], [19, -34 + 4 * h], [8, -28, 1]]));
+		sombreado(c, ne, -2, -2, SOMBRA);
+	});
+	const ck = tubo([15.4, -41 + 4 * h], [20.6, -36.6 + 5 * h], [27.6, -36 + 5 * h], [2.2, 2.3, 2.1], 0.4);
+	apoya(x, ck, 0.4, 5, 0, 2);
+	pieza(x, ck, '#b53a50', (c) => sombreado(c, ck, -0.8, -0.8, 'rgba(50,6,40,.5)'));
+	x.fillStyle = '#f0b944';
+	x.fill(elipse(24.4, -32.6 + 5 * h, 2.2, 2.3));
+	if (q.correa) {
+		const [mx, my] = q.correa;
+		x.strokeStyle = '#8c2f42';
+		x.lineWidth = 1.3;
+		x.beginPath();
+		x.moveTo(16, -41.6 + 4 * h);
+		x.quadraticCurveTo((16 + mx) / 2, (my - 40) / 2 + 8, mx, my + sube);
+		x.stroke();
+	}
+	x.save();
+	x.translate(cx, cy);
+	x.rotate(0.5 * h);
+	x.scale(1.06, 1.06);
+	perfil(x, q);
+	x.restore();
+	x.restore();
+}
+/** cabeza de lado, viendo a la derecha; el (0,0) es el centro de la cara */
+function perfil(x: X, q: PosePaseo) {
+	const o = q.orejas ?? 1;
+	const [mx, my] = q.mira ?? [0.4, 0];
+	// oreja de atrás
+	pieza(x, ruta([[-1, -9, 0.6], [1.4, -17 - o * 2.4], [5.4, -19.6 - o * 1.6, 0.6], [7, -13], [4.6, -7.4]]), '#1f1c2c');
+	const ca = ruta([[-10.4, 1], [-10.6, -7], [-5, -12.6], [3, -13], [8.4, -9.4], [11.6, -4], [19, -2.2], [22.4, 0.6], [21.8, 4.6], [16, 7.4], [7, 8.6], [-1, 9.4], [-7.6, 7]]);
+	pieza(x, ca, NEGRO, (c) => {
+		const bl = ruta([[2.6, -15, 0.6], [7, -13], [9, -6], [8.4, -1], [3, 2.4], [-2, 6], [-4, 12, 1], [26, 12, 1], [26, -6, 1], [12, -6]]);
+		pieza(c, bl, BLANCO, (d) => sombreado(d, bl, -0.6, -3.6, 'rgba(60,50,110,.3)'));
+		sombreado(c, ca, -1.4, -2.2, 'rgba(18,14,54,.34)');
+	});
+	// boca y lengua
+	if (q.lengua) {
+		const l = ruta([[11.4, 5, 0.6], [16.4, 4.6, 0.6], [17.4, 9 + q.lengua * 3], [14.6, 11.4 + q.lengua * 3], [11.6, 8.4 + q.lengua * 2]]);
+		pieza(x, l, '#e2747c', (c) => sombreado(c, l, -0.8, -0.8, 'rgba(140,30,60,.4)'));
+	}
+	x.fillStyle = '#2a1c26';
+	x.fill(trazo([[20.6, 3], [17, 5.4], [11, 5.4], [7.4, 2.8]], 0.85, 0.5, 0.2));
+	// nariz
+	const nz = ruta([[17.6, -2.6], [21, -3.2], [23.4, -1], [22.8, 1.6], [20, 2], [17.8, 0.4]]);
+	pieza(x, nz, '#1c1722', (c) => {
+		c.fillStyle = 'rgba(210,214,240,.75)';
+		c.fill(elipse(20, -1.8, 1.1, 0.55, -0.1));
+	});
+	// ojo
+	const ab = q.ojos ?? 1;
+	x.fillStyle = '#120e18';
+	x.fill(elipse(5.6, -4, 2.8, 3 * ab + 0.4));
+	pieza(x, elipse(5.7, -4, 2.3, 2.5 * ab + 0.15), '#fbf5e8', (c) => {
+		c.fillStyle = '#5b3018';
+		c.fill(elipse(6 + mx, -3.9 + my, 1.95, 2.1));
+		c.fillStyle = '#140c10';
+		c.fill(elipse(6.1 + mx, -3.9 + my, 1.2, 1.3));
+		c.fillStyle = '#fff';
+		c.fill(elipse(6.7 + mx, -4.8 + my, 0.7, 0.75));
+	});
+	x.fillStyle = '#c98f55';
+	x.fill(elipse(5, -9, 1.9, 1, -0.2));
+	// oreja de adelante, con la punta doblada
+	const a = ruta([[-8.6, -6, 0.6], [-9.4, -14 - o * 2], [-6, -21 - o * 2.6, 0.6], [-1, -15 - o * 2], [0.6, -8]]);
+	pieza(x, a, NEGRO, (c) => {
+		c.fillStyle = 'rgba(214,142,140,.5)';
+		c.fill(ruta([[-6.6, -8], [-7, -14 - o], [-5, -17 - o * 2], [-1.8, -9]]));
+	});
+	const d = ruta([[-8.4, -16 - o * 2.4, 0.7], [-6, -21.6 - o * 2.6, 0.6], [2, -15.4 - o], [3.4, -9.6, 0.8], [-2, -12.6]]);
+	apoya(x, d, 0.4, 5, 0, 3);
+	pieza(x, d, mezcla(NEGRO, '#5b5878', 0.28), (c) => sombreado(c, d, -0.8, -1.2, 'rgba(8,6,24,.6)'));
+}

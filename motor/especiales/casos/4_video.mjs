@@ -22,6 +22,7 @@ const CASOS = {
 	caso1: {comp: 'Caso1', nombre: 'fue-memo-caso-1-las-joyas-de-la-princesa'},
 	caso2: {comp: 'Caso2', nombre: 'fue-memo-caso-2-la-mona-lisa'},
 	caso3: {comp: 'Caso3', nombre: 'fue-memo-caso-3-el-peor-falsificador'},
+	caso4: {comp: 'Caso4', nombre: 'fue-memo-caso-4-la-copa-del-mundo'},
 };
 const caso = arg('caso', 'caso1');
 const {comp, nombre} = CASOS[caso];

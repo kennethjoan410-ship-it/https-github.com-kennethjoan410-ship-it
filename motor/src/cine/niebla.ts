@@ -1,5 +1,6 @@
-import {apoya, codo, con, elipse, franja, lineal, mezcla, pieza, poli, radial, ruta, sombreado, trazo, tubo, type X} from './pincel';
-import {mano} from './manos';
+import {apoya, codo, codoNatural, con, elipse, franja, lineal, mezcla, pieza, poli, radial, ruta, sombreado, trazo, tubo, type X} from './pincel';
+import {pestana} from './cara';
+import {type Forma, mano} from './manos';
 
 /* Inspector Niebla en versión película: gabardina larga azul, sombrero con cinta vino, monóculo y el mismo bigotón.
    Va de tres cuartos, viendo hacia la derecha. */
@@ -17,6 +18,20 @@ export type PoseNiebla = {
 	/** cómo se mueve la gabardina con el viento */
 	viento?: number;
 	kCabeza?: number;
+	/** hacia dónde ve, de -1 a 1 (0 es a la cámara) */
+	mira?: [number, number];
+	/** qué tan abierta está la boca, 0 a 1: sale de la voz */
+	abre?: number;
+	/** la linterna apunta a la cámara */
+	lente?: boolean;
+	/** sin linterna en la mano */
+	sinLinterna?: boolean;
+	/** caminando hacia la cámara: en qué va el paso (una vuelta = dos pasos) */
+	camina?: number;
+	/** la otra mano, fuera de la bolsa */
+	manoI?: [number, number];
+	formaI?: Forma;
+	giroI?: number;
 };
 
 const AZUL = '#33507c';
@@ -65,6 +80,9 @@ function cabeza(x: X, q: PoseNiebla) {
 	// (0,0) es la barbilla; la cara ve hacia la derecha
 	const ab = q.ojos ?? 1;
 	const ce = q.ceja ?? 1;
+	const [mx, my] = q.mira ?? [0.42, 0];
+	const hab = q.abre ?? 0;
+	const ja = 2.6 * hab; // la quijada baja cuando habla
 	// nuca y pelo
 	const pelo = ruta([[-12.6, -30], [-14.8, -20], [-13.6, -9.4], [-9.4, -6], [-5, -9], [-3, -22], [-4, -33]]);
 	pieza(x, pelo, COBRE, (c) => {
@@ -72,7 +90,7 @@ function cabeza(x: X, q: PoseNiebla) {
 		c.fillStyle = 'rgba(70,24,30,.5)';
 		for (const k of [0, 1, 2]) c.fill(trazo([[-12 + k * 2.6, -29], [-13.4 + k * 2.6, -19], [-11 + k * 2.2, -8.6]], 0.7));
 	});
-	const cara = ruta([[-8, -33, 1], [-8.4, -18], [-7.2, -8], [-2.4, -1], [4, 1], [9.6, -1.4], [12.4, -8], [13, -17], [12.6, -25], [12.6, -33, 1]]);
+	const cara = ruta([[-8, -33, 1], [-8.4, -18], [-7.2, -8 + ja * 0.2], [-2.4, -1 + ja], [4, 1 + ja], [9.6, -1.4 + ja], [12.4, -8 + ja * 0.2], [13, -17], [12.6, -25], [12.6, -33, 1]]);
 	pieza(x, cara, lineal(x, -9, 0, 14, 0, [0, '#cf8f6c'], [0.45, PIEL], [1, '#fad0a2']), (c) => {
 		sombreado(c, cara, 4.2, 0.4, SOMBRA_PIEL);
 		// sombra del ala
@@ -97,12 +115,12 @@ function cabeza(x: X, q: PoseNiebla) {
 			c.fillStyle = 'rgba(70,40,90,.35)';
 			c.fillRect(ox - 6, oy - 6, 12, 4);
 			c.fillStyle = '#17101a';
-			c.fill(elipse(ox + rx * 0.42, oy + 0.4, 1.55, 1.9));
+			c.fill(elipse(ox + rx * mx, oy + 0.4 + my, 1.55, 1.9));
 			c.fillStyle = '#fff';
-			c.fill(elipse(ox + rx * 0.42 + 0.5, oy - 0.4, 0.5, 0.6));
+			c.fill(elipse(ox + rx * mx + 0.5, oy - 0.4 + my, 0.5, 0.6));
 		});
 		x.fillStyle = '#43201c';
-		x.fill(trazo([[ox - rx - 0.5, oy - ry * 0.2], [ox, oy - ry - 0.1], [ox + rx + 0.5, oy - ry * 0.35]], 0.95, 0.4, 0.4));
+		x.fill(pestana(ox, oy, rx, ry * ab + 0.2, 0.95));
 		x.fillStyle = 'rgba(120,44,56,.5)';
 		x.fill(trazo([[ox - rx, oy + ry + 0.6], [ox, oy + ry + 1.3], [ox + rx, oy + ry + 0.4]], 0.6));
 	};
@@ -145,7 +163,17 @@ function cabeza(x: X, q: PoseNiebla) {
 	});
 	// boca apretada debajo del bigote
 	x.fillStyle = '#7a3036';
-	x.fill(trazo([[1.4, -3.6], [5, -3], [8.4, -4]], 0.9));
+	if (hab < 0.07) x.fill(trazo([[1.4, -3.6], [5, -3], [8.4, -4]], 0.9));
+	else {
+		const h = 1.6 + 4.6 * hab;
+		const bo = ruta([[0.6, -5, 0.4], [9, -5.2, 0.4], [8.6, -4.4 + h * 0.6], [5, -4.4 + h], [1.4, -4.4 + h * 0.6]]);
+		pieza(x, bo, '#3a1220', (c) => {
+			c.fillStyle = '#d2606a';
+			c.fill(elipse(5, -4 + h, 3, h * 0.36));
+		});
+	}
+	x.save();
+	x.translate(0, -0.9 * hab);
 	// bigotón: dos mitades con puntas para arriba
 	const bi = ruta([[6.6, -9.6], [2, -10], [-3.4, -7.6], [-8.4, -7], [-12.8, -9.6], [-13.4, -13.4, 0.7], [-15.8, -9.4], [-13.4, -4.2], [-7.6, -2.2], [-1.4, -3], [3.6, -4.4], [6.8, -6]]);
 	const bd = ruta([[6.2, -9.6], [10, -10], [14, -8], [17.4, -8], [20.4, -10.6], [20.6, -14, 0.7], [23, -10.4], [21.4, -5.2], [17, -2.8], [12.4, -3.4], [8.6, -4.6], [6.2, -6]]);
@@ -166,6 +194,7 @@ function cabeza(x: X, q: PoseNiebla) {
 			else c.fill(trazo([[8.6, -9.4], [13.6, -7.6], [17.6, -7.4]], 0.8));
 		});
 	}
+	x.restore();
 	// sombrero: copa hundida, cinta vino y ala que baja por delante
 	const copa = ruta([[-12, -31, 1], [-12.6, -39], [-10.6, -46.4], [-5, -49.4], [1.4, -47.4], [7.6, -49], [12.4, -45.4], [14, -38], [14, -30.6, 1]]);
 	pieza(x, copa, mezcla(AZUL, '#1c2746', 0.35), (c) => {
@@ -201,9 +230,10 @@ export function niebla(x: X, q: PoseNiebla = {}) {
 	const v = q.viento ?? 0;
 	// pantalón y zapatos
 	for (const [px, at] of [[9, true], [-7, false]] as [number, boolean][]) {
-		const a = tubo([px * 0.9, -62], [px, -32], [px, -6], [7.6, 6.8, 6.2], 0.4);
+		const sube = q.camina === undefined ? 0 : Math.max(0, Math.sin((q.camina + (at ? 0.5 : 0)) * Math.PI * 2)) * 13;
+		const a = tubo([px * 0.9, -62], [px * 1.06, -34 - sube * 0.5], [px, -6 - sube], [7.6, 6.8, 6.2], 0.4);
 		pieza(x, a, at ? '#26243a' : '#302d47', (c) => sombreado(c, a, 4.4, 0, 'rgba(6,8,30,.55)'));
-		zapato(x, px, at ? -1.6 : 0);
+		zapato(x, px, (at ? -1.6 : 0) - sube);
 	}
 	x.save();
 	x.translate(0, -96);
@@ -232,7 +262,7 @@ export function niebla(x: X, q: PoseNiebla = {}) {
 		c.fill(trazo([[15, -102], [17.6, -70], [21, -34]], 1.6, 0.2, 0.7));
 		sombreado(c, fal, 7, 0, 'rgba(10,12,44,.4)');
 	});
-	pieza(x, bI, mezcla(AZUL, '#121a38', 0.2), (c) => {
+	if (!q.manoI) pieza(x, bI, mezcla(AZUL, '#121a38', 0.2), (c) => {
 		sombreado(c, bI, 5, -1, SOMBRA);
 		c.fillStyle = 'rgba(8,10,40,.45)';
 		c.fill(trazo([[eI[0] - 7, eI[1] - 4], [eI[0], eI[1] - 1.4], [eI[0] + 6, eI[1] - 4]], 1.3));
@@ -333,12 +363,49 @@ export function niebla(x: X, q: PoseNiebla = {}) {
 	x.save();
 	x.translate(mD[0] + Math.cos(an) * 6, mD[1] + Math.sin(an) * 6);
 	x.rotate(q.apunta ?? -0.1);
-	linterna(x);
+	if (!q.lente && !q.sinLinterna) linterna(x);
 	x.rotate(0.12);
 	x.translate(-0.4, 6.4);
 	x.scale(1.12, 1.12);
 	mano(x, 'agarra', '#f1ece4', 'rgba(60,50,90,.6)', [0.4, -0.9], 'rgba(60,60,120,.42)');
 	x.restore();
+	if (q.lente) lente(x, mD[0] + Math.cos(an) * 6 + 1.6, mD[1] + Math.sin(an) * 6 - 3.4);
+	// --- la otra mano, cuando sale de la bolsa
+	if (q.manoI) {
+		const m = q.manoI;
+		const e = codoNatural(hI, m, 28, 26, -1);
+		const b = tubo(hI, e, m, [9, 7.6, 6.4], 0.4);
+		apoya(x, b, 0.5, 18, 2, 8);
+		pieza(x, b, AZUL, (c) => {
+			sombreado(c, b, 3, -1.4, SOMBRA);
+			c.fillStyle = 'rgba(8,10,40,.42)';
+			c.fill(trazo([[e[0] - 6, e[1] - 3], [e[0], e[1] - 1.4], [e[0] + 6, e[1] - 4]], 1.3));
+		});
+		x.save();
+		x.translate(m[0], m[1]);
+		x.rotate(Math.atan2(m[1] - e[1], m[0] - e[0]) + Math.PI / 2 + (q.giroI ?? 0));
+		x.save();
+		x.scale(1.14, 1.14);
+		mano(x, q.formaI ?? 'senala', '#f1ece4', 'rgba(60,50,90,.6)', [0.6, -0.6], 'rgba(60,60,120,.42)');
+		x.restore();
+		const p = ruta([[-7.2, -0.4, 0.8], [7.2, -0.4, 0.8], [7.6, 5.4, 0.8], [-7.6, 5.4, 0.8]]);
+		pieza(x, p, mezcla(AZUL, '#7f9fd0', 0.16), (c) => sombreado(c, p, 2.4, 0, SOMBRA));
+		x.restore();
+	}
+	x.restore();
+}
+/** la linterna vista de frente */
+function lente(x: X, px: number, py: number) {
+	x.save();
+	x.translate(px, py);
+	x.fillStyle = '#1d2230';
+	x.fill(elipse(0, 0, 8.4, 8.4));
+	x.fillStyle = lineal(x, -8, -8, 8, 8, [0, '#dfe5ee'], [0.5, '#7c879b'], [1, '#2a3042']);
+	x.fill(elipse(0, 0, 7.6, 7.6));
+	x.fillStyle = '#f7dc98';
+	x.fill(elipse(0, 0, 6.2, 6.2));
+	x.fillStyle = radial(x, 0, 0, 6, [0, '#ffffff'], [0.5, '#fffbe6'], [1, '#ffe9ae']);
+	x.fill(elipse(0, 0, 5.8, 5.8));
 	x.restore();
 }
 void radial;

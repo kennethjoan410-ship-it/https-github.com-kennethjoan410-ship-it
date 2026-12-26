@@ -85,7 +85,7 @@ export function balon(x: X, cx: number, cy: number, r: number, giro = 0) {
 
 /** qué tanto ha entrado cada parte del título, de 0 a 1 */
 export type Entrada = {arriba?: number; quien?: number; copa?: number; mundo?: number; /** segundos desde que cae el balón */ bola?: number; pie?: number};
-type Renglon = {texto: string; y: number; tam: number; dorado: boolean; aire?: number; ancho?: number; entra?: number; bola?: number};
+export type Renglon = {texto: string; y: number; tam: number; dorado: boolean; aire?: number; ancho?: number; entra?: number; bola?: number};
 /** el balón cae, rebota dos veces y se queda: altura sobre su lugar */
 const caida = (t: number, h: number) => {
 	const g = (2 * h) / (0.42 * 0.42);
@@ -99,7 +99,7 @@ const caida = (t: number, h: number) => {
 };
 export const CAE = 0.42;
 /** escribe un renglón centrado; si lleva ancho, se ajusta a esa medida */
-function renglon(x: X, cx: number, r: Renglon) {
+export function renglon(x: X, cx: number, r: Renglon) {
 	const ent = r.entra ?? 1;
 	if (ent <= 0) return;
 	x.save();
