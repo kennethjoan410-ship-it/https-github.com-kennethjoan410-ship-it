@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Un motor V8 por dentro · Don Chepe y Tavo</title>
+<style>
+@font-face{font-family:Marca;src:url(../../personajes/v2/fuentes/InterDisplay-Black.otf) format('opentype');font-weight:900}
+@font-face{font-family:Marca;src:url(../../personajes/v2/fuentes/InterDisplay-ExtraBold.otf) format('opentype');font-weight:800}
+@font-face{font-family:Marca;src:url(../../personajes/v2/fuentes/InterDisplay-Bold.otf) format('opentype');font-weight:700}
+html,body{margin:0;background:#000;height:100%;display:flex;align-items:center;justify-content:center;font-family:Marca,sans-serif}
+#c{height:100vh;max-width:100vw;aspect-ratio:9/16;background:#000;display:block}
+#play{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);font:800 16px Marca,sans-serif;padding:12px 20px;border-radius:999px;border:0;background:#ff4a3d;color:#fff;cursor:pointer}
+</style>
+<script type="importmap">{"imports":{"three":"../../personajes/v2/three/build/three.module.js","three/addons/":"../../personajes/v2/three/jsm/"}}</script>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<button id="play">▶ Reproducir</button>
+<audio id="aud" src="assets/audio.m4a" preload="auto"></audio>
+<script type="module" src="./js/principal.js"></script>
+</body>
+</html>
