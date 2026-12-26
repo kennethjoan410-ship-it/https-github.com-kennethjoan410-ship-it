@@ -72,12 +72,14 @@ def bujia():                                                       # a lo largo 
     for k in range(n): pr+=[(7.0,2.9+k*1.05),(6.25,3.42+k*1.05)]
     pr+=[(6.4,18.8),(9.2,19.0),(9.2,21.6),(8.4,21.6),(8.4,24)]
     m=revY(pr+[(4.9,24)]).union(WP('XZ',origin=(0,33,0)).polygon(6,23.2).extrude(9.4)).union(revY([(4.9,33),(9.4,33),(8.6,36),(4.9,36)]))
-    gancho=caja(-1.3,1.3,-1.9,-.5,-1.6,6.4).union(caja(-1.3,1.3,-1.9,3.2,4.9,6.4)); return m.cut(cil(4.9,40,(0,8,0),(0,1,0))).union(gancho)
+    # electrodo de tierra: tirita doblada (2.6 x 1.4 mm); el espacio para la chispa es de 1.1 mm
+    gancho=WP('YZ').moveTo(3.2,4.9).lineTo(3.2,6.4).lineTo(.1,6.4).threePointArc((-1.314,5.814),(-1.9,4.4)).lineTo(-1.9,-1.6).lineTo(-.5,-1.6).lineTo(-.5,4.3).threePointArc((-.324,4.724),(.1,4.9)).close().extrude(1.3,both=True).faces('|X').edges().fillet(.22)
+    centro=revY([(0,.6),(1.0,.6),(1.25,.85),(1.25,3.6),(0,3.6)]); return m.cut(cil(4.9,40,(0,8,0),(0,1,0))).union(gancho).union(centro)
 def bujia_blanca():
-    pr=[(0,3.4),(2.4,3.4),(4.85,12),(4.85,36),(6.1,37)]
+    pr=[(1.25,1.75),(1.8,1.6),(2.2,1.75),(2.45,2.1),(2.75,3.6),(3.6,7.5),(4.85,13),(4.85,36),(6.1,37)]
     for k in range(4): pr+=[(6.3,41+k*4.2),(5.7,42.6+k*4.2)]
-    return revY(pr+[(5.2,60),(4.4,62),(0,62)])
-def bujia_punta(): return revY([(0,.6),(1.25,.6),(1.25,3.6),(0,3.6)]).union(revY([(0,61.8),(3.1,61.8),(3.1,64),(2.4,65),(3.3,67),(3.3,71),(0,71)]))
+    return revY(pr+[(5.2,60),(4.4,62),(1.25,62)])
+def bujia_punta(): return revY([(0,61.8),(3.1,61.8),(3.1,64),(2.4,65),(3.3,67),(3.3,71),(0,71)])
 if __name__=='__main__':
     def mc(f):
         g=f.geomType()

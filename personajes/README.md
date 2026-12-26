@@ -1,6 +1,6 @@
 # Personajes de la serie «Así funciona por dentro»
 
-Don Chepe y Lupe salen en cada video nuevo, y a veces llega alguien más: Soledad (invitada) o Canelo, el perro de Don Chepe. En cada episodio se ven un poco mejor que en el anterior.
+Don Chepe sale en cada video nuevo, casi siempre con Lupe, y a veces llega alguien más: Tavo (su aprendiz), Soledad (invitada) o Canelo, el perro de Don Chepe. En cada episodio se ven un poco mejor que en el anterior.
 
 ![Lupe, Don Chepe y Canelo](ficha_ep4.jpg)
 
@@ -45,6 +45,20 @@ Mejorar a los personajes es hacerlos más tiernos y mejor acabados. Se probó un
 - **Personalidad:** no habla. Ladea la cabeza, mueve la cola y siempre reacciona a lo que pasa.
 - **Sonido:** solo gemiditos y jadeos de perro de verdad.
 
+## Tavo, el aprendiz (desde el episodio 5)
+
+- **Aspecto:** niño de cachetes redondos, pelo rizado café con un resorte parado, lentes de taller (goggles) en la frente, lápiz en la oreja, dos rayitas de grasa en el cachete, playera de rayas blancas y turquesa, overol amarillo con su nombre y tenis rojos.
+- **Color de su nombre en pantalla:** naranja `#ff9f1c`.
+- **Personalidad:** está aprendiendo el oficio con Don Chepe. Se emociona, promete cosas exageradas (que resultan ser verdad) y entiende las cosas en voz alta.
+- **Lo que hace reír:** cuando algo truena, el pelo se le esponja y le queda la cara con hollín; luego se sacude como perrito y vuelve a quedar peinado.
+- **Voz:** «Francisco» (vidIQ), voiceId `EK54is7sa3aPFLD9BwCC`.
+- **Frases típicas:**
+  - «¡Ah, ya entendí!» (y repite la idea con sus palabras).
+  - «¿Y si…?» (la imagina en una nube, siempre sale mal).
+- **Código:** `v2/tavo.js`. `tavo.cara.pelo.esponja(0 a 1)` le esponja el pelo; `tavo.cara.piel.userData.u.uHo.value` (0 a 1) le pone hollín.
+
+**Trompo, el elefante:** `v2/elefante.js`. Elefantito de peluche que aparece cuando hay que enseñar cuánto pesa o empuja algo. No habla: trompetea.
+
 ## Soledad, la gótica (invitada)
 
 ![Soledad y Don Chepe gótico](ficha_goticos.jpg)
@@ -60,9 +74,11 @@ Mejorar a los personajes es hacerlos más tiernos y mejor acabados. Se probó un
 
 **Don Chepe gótico:** en `personajes.js` también está `chepeGotico`, el mismo Don Chepe con ropa negra y bigote de murciélago, del final del episodio 3.
 
-## Dos formatos que ya funcionan (1 minuto o menos)
+## Formatos que ya funcionan (1 minuto o menos)
 
 **Reto (episodio 4):** Lupe reta al público, una barra arriba muestra quién va perdiendo, hay niveles con un dato real en cada uno y al final se manda el video a la familia. Sirve para temas del cuerpo y de la vida diaria.
+
+**Promesa con contador (episodio 5):** Tavo promete algo que parece mentira («va a explotar once mil veces antes de que termine este video»), arriba corre un contador de verdad y la cámara se mete en la máquina, con los dos parados en una llave de tuercas flotante. El contador llega a la meta casi al final. Cuando el tiempo se frena se dice en pantalla («cámara lenta»), porque el contador no se frena.
 
 **Desarmar una máquina (episodios 1 y 2):**
 

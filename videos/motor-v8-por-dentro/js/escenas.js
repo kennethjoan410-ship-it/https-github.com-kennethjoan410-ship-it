@@ -7,6 +7,7 @@ import {S,P,W,WE,FIN,B,RPM,DUR,LINEAS,META,TMETA,cuenta,escena} from './guion.js
 import {fi,curva,ritmo} from './giro.js';
 import {A} from './actuaciones.js';
 import {YM} from './taller.js';
+import {crearArco} from './arco.js';
 const R2=Math.SQRT1_2,rad=Math.PI/180,V3=(...a)=>new THREE.Vector3(...a),AN=1080,AL=1920;
 const atras=(x,s=1.70158)=>{x=cl(x)-1;return x*x*((s+1)*x+s)+1;},golpe=(t,a,f=7)=>t>a?Math.exp(-(t-a)*f):0;
 export function crearEscenas({s,cam,mo,gas,taller,chepe,tavo,mini,llave,velo,ele,agua,oleo,gr}){
@@ -46,7 +47,7 @@ const E={},C={};
 const g1=P('gancho',3.5),g2=P('gancho',6),D0=S.dentro;
 const A0=[[.12,.94,3.74],[.045,.80,0],29.5];/* así empieza y así termina el video */
 C.g1=camino([[-.3,...A0],[g1+.1,[.235,.945,2.98],[.145,.83,0],29]]);C.g2=camino([[g1-.1,[.33,.99,2.02],[.415,.850,0],26.5],[g2+.1,[.30,.98,1.84],[.418,.855,0],26]]);
-C.g3=camino([[g2-.2,[.07,1.06,5.02],[0,.800,0],30],[D0+.15,[.02,1.04,4.66],[0,.785,0],30],[D0+.55,[-.06,.99,3.80],[0,.70,0],30.5],[D0+1.05,[-.36,.86,1.95],[.01,.57,.03],32],[D0+1.5,[-.60,.82,1.42],[.01,.545,.02],33],[D0+2.4,[-.76,.80,1.24],[.01,.535,0],33]]);
+C.g3=camino([[g2-.15,[.86,1.13,5.02],[.02,.800,0],30],[D0+.10,[.10,1.05,4.62],[0,.785,0],30],[D0+.55,[-.06,.99,3.80],[0,.70,0],30.5],[D0+1.05,[-.36,.86,1.95],[.01,.57,.03],32],[D0+1.5,[-.60,.82,1.42],[.01,.545,.02],33],[D0+2.4,[-.76,.80,1.24],[.01,.535,0],33]]);
 const tiembla=(t,k=1)=>{const q=.0010*k*(Math.sin(t*58)+.6*Math.sin(t*91+1));mo.g.position.x=q;mo.g.rotation.z=q*.9;};
 E.gancho=(t)=>{const [p,l,f]=(t<g1?C.g1:t<g2?C.g2:C.g3)(t);camara(p,l,f,t,{mano:.8});if(t>=g1&&t<g2)vis.ap=22;const motor=V3(0,.66,.14),lente=V3(p[0],p[1],p[2]);tiembla(t);
   vive('chepe',A.taller1.c,t,{mira:t<g2?V3(.44,.95,.25):lerp3(V3(.44,.95,.25),motor,ss(D0-.3,D0,t)),wm:.8});vive('tavo',A.taller1.t,t,{mira:t<g1-.1?motor:lente,wm:t<g1-.1?.75:.95});};
@@ -63,7 +64,15 @@ E.uve=(t)=>{DENTRO();mo.sinFrente(true);mo.ver(false,...mo.CADENA);M.cortar([[[0
 /* ---------- 5. la chispa: un cilindro partido a la mitad ---------- */
 const tEx=W('D2',7);C.chispa=camino([[S.chispa-.1,[.220,.575,1.150],[.112,.462,.17],29],[tEx-.16,[.205,.565,1.080],[.114,.464,.17],28.5],[tEx+.34,[.190,.555,1.035],[.114,.460,.17],28.5],[FIN('chispa')+.1,[.160,.530,1.060],[.106,.450,.17],29]]);
 const mCh={O:V3(.091,.409,.44+.5),X:V3(1,0,0),Y:V3(0,1,0),Z:V3(0,0,1),h:.060/(400/AL*2/1.20)/.5};
-E.chispa=(t,ph)=>{DENTRO();gas.est.particulas=0;mo.sinFrente(true);mo.ver(false,...mo.CADENA);M.cortar([[[0,0,1,178.8]]]);const g=golpe(t,tEx),[p,l,f]=C.chispa(t);camara(agita(p,.006*g,t),l,f,t,{sem:1,mano:.32});flota(t,mCh,{d:.5,u:0,v:0,px:400,yaw:.16,pitch:.03,g});
+/* de cerquita: las dos puntas de la bujía del cilindro 1, con su espacio de verdad (1.1 mm). Dura tres pulsos y regresa antes de que explote */
+const mB1=(()=>{const {b,j}=M.cil(1),i=b>0?j:3-j,zl=M.CIL[i]-(i%2?-1:1)*7.5;return new THREE.Matrix4().copy(mo.MBs[b]).multiply(new THREE.Matrix4().makeTranslation(29,15.5,zl)).multiply(new THREE.Matrix4().makeRotationZ(-53*rad));})(),bj=(x,y,z)=>V3(x,y,z).applyMatrix4(mB1),bjm=(...a)=>{const v=bj(...a);return mm(v.x,v.y,v.z);};
+const arco=crearArco();mo.g.add(arco.o,arco.halo);const pinta0=mo.mt.culata.color.clone();const eB=bj(0,1,0).sub(bj(0,0,0)).normalize(),lB=bj(1,0,0).sub(bj(0,0,0)).normalize(),zB=bj(0,0,1).sub(bj(0,0,0)).normalize(),bG=bjm(0,.05,0),ma0=P('chispa',2),ma1=P('chispa',Math.floor((tEx-.20-S.chispa)/B)),tCh=W('D2',4)-.02;
+C.mac=(t)=>{const k=ss(ma0-.1,ma1+.1,t),d=.36,q=V3().copy(bG).addScaledVector(eB,lerp(.0010,.0004,k)).addScaledVector(lB,.0004),o=V3().copy(q).addScaledVector(zB,d).addScaledVector(lB,lerp(-.050,-.022,k)).addScaledVector(eB,-.020);return [[o.x,o.y,o.z],[q.x,q.y,q.z],lerp(4.7,3.7,k)];};
+const cerca=(t)=>t>=ma0&&t<ma1;
+E.chispa=(t,ph)=>{DENTRO();gas.est.particulas=0;mo.sinFrente(true);mo.ver(false,...mo.CADENA);M.cortar([[[0,0,1,178.8]]]);
+  if(cerca(t)){const [p,l,f]=C.mac(t),on=t>=tCh?1:0,pa=on*(.72+.28*Math.sin(t*173)*Math.sin(t*61+1));camara(p,l,f,t,{mano:0,up:[eB.x,eB.y,eB.z]});gas.uCh.uEsc.value=.0001;gas.est.gas=0;mo.mt.culata.color.setHex(0x2a2f37);mo.mt.culata.userData.u.uBul.value=.07;gas.est.azul={p:bj(-1.2,.2,4.2),i:.012*pa};
+    arco.poner(bj(0,.6,.2),bj(0,-.5,.2),zB.clone().multiplyScalar(.35).addScaledVector(lB,-.94),zB,V3().copy(cam.position).sub(V3(0,YM,0)).multiplyScalar(1000),cam.quaternion,t,on*(.7+.3*pa),.80,13);vis.ap=60;vis.ao=.5;vis.rAO=.004;return;}
+  const g=golpe(t,tEx),[p,l,f]=C.chispa(t);camara(agita(p,.006*g,t),l,f,t,{sem:1,mano:.32});flota(t,mCh,{d:.5,u:0,v:0,px:400,yaw:.16,pitch:.03,g});
   const ob=mm(150,190-50*ss(W('D2',9),W('D2',9)+1,t),178);duo('chispa',t,{mc:ob,tt:p=>{p.pecho.incl-=.30*g;p.cad.z-=.02*g;}});vis.foco*=.86;vis.ap=3.2;vis.ao=.75;vis.rAO=.05;};
 /* ---------- 6. el cigüeñal ---------- */
 const tMas=W('D3',4);C.cig=camino([[S.ciguenal-.1,[.86,.56,.92],[.0,.350,.03],32],[FIN('ciguenal')+.1,[.46,.60,1.20],[.0,.350,.03],31]]);const mCig=marco(C.cig((S.ciguenal+FIN('ciguenal'))/2));
@@ -122,7 +131,7 @@ E.remate=E.armar=(t)=>{const c=t<uy?C.re1(t):C.re2(t);camara(...c,t,{sem:t<uy?13
   vive('tavo',A.taller2.t,t,{sacude:sc,mira:t<W('T9',2)-.1?V3(lente.x,lente.y,lente.z):t<toca-.4?V3(-.44,.98,.2):t<toca?mano:t<sa[0]-.1?V3(0,1.05,.15):V3(0,.66,.14),wm:.85,toque:p=>{if(sc>0){p.cab.giro+=.42*sc*Math.sin(t*41);p.cab.lado+=.16*sc*Math.sin(t*41+1.2);p.pecho.giro+=.08*sc*Math.sin(t*41+.8);}}});};
 /* ---------- poner todo como si nada antes de cada escena ---------- */
 const TODAS=[...mo.CADENA,...mo.VALVULAS,'bomba','bancadas','pernos_bancada','cojinetes_bancada','tapones','bujia','bujia_blanca','bujia_punta','ciguenal','multiple','carburador','filtro_tapa','filtro_base','filtro_papel','filtro_aro','mariposa_tuerca','distribuidor','dg','distribuidor_tapa','tapon_aceite','pernos_carter',...CUERPO,...ESC1];
-function toma(t,ph=fi(t)){const k=escena(t);mo.ver(true,'biela','cojinete','pernos_biela','volante','corona');P_.CB.visible=k==='aceite';mo.g.scale.setScalar(.001);mo.g.position.set(0,YM,0);mo.g.rotation.set(0,0,0);taller.car.position.y=0;mo.abre(null);mo.poner(ph);gas.est.particulas=1;gas.est.solo=0;gas.est.corto=1e9;gas.U.uFue.value=1;gas.U.uHum.value=1;mo.sinFrente(false);mo.ver(true,...TODAS);mo.cristal(0);M.cortar([]);P_.A.visible=true;gas.grupo.visible=false;agua.g.visible=false;oleo.m.visible=false;elG.visible=false;
+function toma(t,ph=fi(t)){const k=escena(t);mo.ver(true,'biela','cojinete','pernos_biela','volante','corona');P_.CB.visible=k==='aceite';mo.g.scale.setScalar(.001);mo.g.position.set(0,YM,0);mo.g.rotation.set(0,0,0);taller.car.position.y=0;mo.abre(null);mo.poner(ph);gas.est.particulas=1;gas.est.solo=0;gas.est.corto=1e9;gas.U.uFue.value=1;gas.U.uHum.value=1;mo.sinFrente(false);mo.ver(true,...TODAS);mo.cristal(0);M.cortar([]);P_.A.visible=true;gas.grupo.visible=false;agua.g.visible=false;oleo.m.visible=false;elG.visible=false;arco.o.visible=arco.halo.visible=false;gas.uCh.uEsc.value=gas.uCh.uRa.value=1;gas.est.gas=1;gas.est.azul=null;mo.mt.culata.color.copy(pinta0);mo.mt.culata.userData.u.uBul.value=1;
   taller.deco.visible=taller.car.visible=true;velo.visible=false;velo.material.uniforms.k.value=0;llave.visible=false;chepe.root.visible=tavo.root.visible=false;mini.visible=true;mini.scale.setScalar(1);mini.position.set(0,0,0);mini.quaternion.identity();mini.updateMatrixWorld(true);pintaCig(0);tavo.cara.pelo.esponja(0);tavo.cara.piel.userData.u.uHo.value=0;Object.assign(vis,{ap:14,ao:.6,rAO:.09,esc:1,salto:0});
   E[k](t,ph);if(gas.grupo.visible)gas.poner(ph);return vis;}
 /* cuántas fotos se promedian en un cuadro: solo cuando se ve por dentro a velocidad de verdad */
@@ -140,7 +149,7 @@ function rotulos(t){const k=escena(t),ph=fi(t),lanz=DUR-.42;const nu=k==='juntos
   gr.titulo(t,{a:D0+.02,b:D0+1.42,y:455,L:[['UN MOTOR V8',122,'#ffffff'],['POR DENTRO',122,'#ffb02e']]});
   if(k==='ocho'){const a0=W('T2',0)+.05,c1=W('T2',2),c2=W('T2',4);for(let n=8;n>=1;n--){const q=punto(corona(n,ph)),par=n%2===0,c=par?c1:c2,l=golpe(t,c,5);gr.bolita(t,{a:a0+(n-1)*.095,n,X:q[0],Y:q[1],color:t<c?'#5b6078':colN(n),r:50,luz:.0});if(t>c&&t<c+.35)gr.golpe(t,c,q[0],q[1],74);}gr.pastilla(t,{a:c2+.10,b:FIN(k)-.02,txt:'4 + 4 = 8',y:500,tam:84,color:'#2b3150'});}
   if(k==='uve'){const v=W('T2',5),b=W('T2',11)-.02,o=punto(mm(0,0,178.8)),i=punto(mm(-214,214,178.8)),d=punto(mm(214,214,178.8));gr.trazoV(t,{a:v-.02,b:b+.12,v:o,i,d});gr.sello(t,{a:b,b:FIN(k)-.02,txt:'V8',X:540,Y:760,tam:360,rot:-.05});}
-  if(k==='chispa'){gr.senala(t,{a:W('D2',1)-.02,b:W('D2',5)-.05,txt:'BUJÍA',p:punto(BUJ),q:[790,470],color:'#2f8fe0'});gr.pum(t,{a:tEx,b:tEx+.72,txt:'¡PUM!',X:330,Y:660,tam:150});gr.nota(t,{a:tEx+.42,b:FIN(k)-.05,txt:'«Explota» = la gasolina\nse quema rapidísimo',X:330,Y:490,tam:40});gr.senala(t,{a:W('D2',11)-.10,b:FIN(k)-.02,txt:'PISTÓN',p:punto(pis1(ph)),q:[290,690],color:'#e8402f'});}
+  if(k==='chispa'){if(cerca(t)){gr.senala(t,{a:ma0-1,b:ma1+1,txt:'BUJÍA',p:punto(bjm(-6.1,4.6,2.0)),q:[200,1010],color:'#2f8fe0'});gr.pastilla(t,{a:tCh+.02,b:ma1+.3,txt:'+12,000 VOLTIOS',sub:'para saltar 1 milímetro',y:524,tam:84});}else gr.senala(t,{a:W('D2',1)-.02,b:ma0+.001,txt:'BUJÍA',p:punto(BUJ),q:[790,470],color:'#2f8fe0'});gr.pum(t,{a:tEx,b:tEx+.72,txt:'¡PUM!',X:330,Y:660,tam:150});gr.nota(t,{a:tEx+.42,b:FIN(k)-.05,txt:'«Explota» = la gasolina\nse quema rapidísimo',X:330,Y:490,tam:40});gr.senala(t,{a:W('D2',11)-.10,b:FIN(k)-.02,txt:'PISTÓN',p:punto(pis1(ph)),q:[290,690],color:'#e8402f'});}
   if(k==='ciguenal'){gr.senala(t,{a:W('D3',3)-.05,b:tMas+.10,txt:'CIGÜEÑAL',p:punto(mm(18,-30,205)),q:[250,1235],color:'#ff7a1a'});gr.pastilla(t,{a:W('D3',5),b:FIN(k)-.02,txt:mil(RPM)+' VUELTAS',sub:'por minuto',y:500,tam:92});}
   if(k==='pasos'){const c1=P(k,6),i=t<c1?-1:Math.min(Math.floor((t-c1)/(2*B)+1e-6),3);gr.pasos(t,{a:W('T3',4)-.10,b:FIN(k)-.05,activo:i,av:i<0?0:(t-c1)/(2*B)-i,y:440});const va=(tp)=>{const v=M.VAL.find(v=>v.n===3&&v.t===tp),q=V3(tp==='A'?4:2,tp==='A'?22:24,v.zl).applyMatrix4(mo.MBs[1]);return punto(mm(q.x,q.y,q.z));};
     gr.senala(t,{a:c1+.12,b:c1+2*B-.02,txt:'entra aire y gasolina',p:va('A'),q:[700,610],color:'#2f9bff',tam:44});gr.senala(t,{a:c1+6*B+.10,b:FIN(k)-.02,txt:'sale el humo',p:va('E'),q:[340,610],color:'#7d756f',tam:46});gr.pum(t,{a:c1+4*B+.01,b:c1+6*B-.04,txt:'¡PUM!',X:255,Y:790,tam:118});}

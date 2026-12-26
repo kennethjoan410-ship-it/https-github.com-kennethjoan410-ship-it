@@ -1,9 +1,9 @@
 # Guion: «Este motor va a explotar 11,000 veces» (55 segundos)
 
-Estado: propuesto, falta el sí para grabar la voz de Tavo. La imagen de presentación es `presentacion.jpg`.
+Estado: aprobado. Las escenas, la música y los efectos ya están; falta grabar la voz de Tavo y sacar el video final. La imagen de presentación es `presentacion.jpg`.
 
 - **DC** = Don Chepe (sus frases ya están grabadas) · **T** = Tavo, el aprendiz nuevo · **L** = Lupe (ya grabada, opcional).
-- Un contador va subiendo de 0 a 11,000 durante todo el video: el motor va a 3,000 vueltas por minuto y el video dura 55 segundos.
+- Un contador va subiendo de 0 a 11,000: el motor va SIEMPRE a 3,320 vueltas por minuto y llega a 11,000 en el segundo 49.7, justo cuando Tavo dice «¡Once mil!». Ahí lo apagan. Cuando se ve en cámara lenta, el contador no se frena: cuenta explosiones de verdad.
 
 | Parte | Quién | Qué dice | Qué se ve |
 |---|---|---|---|
@@ -14,16 +14,17 @@ Estado: propuesto, falta el sí para grabar la voz de Tavo. La imagen de present
 | Los cuatro pasos | T | Y el pistón repite cuatro pasos: chupa, aprieta, ¡pum! y saca el humo. | El mismo cilindro en sus cuatro tiempos, con las válvulas de verdad |
 | El problema | T / DC | ¿Y si explotaran los ocho juntos? / ¡No, no! | Todo tiembla en la imaginación de Tavo |
 | Se turnan | T | ¡Ah, se turnan! Uno, ocho, cuatro, tres, seis, cinco, siete, dos. | Cada cilindro se prende con su número y suena como batería |
-| La cuenta | T | Cuatro en cada vuelta… ¡doscientas explosiones por segundo! | Las piezas aceleran |
+| La cuenta | T | Cuatro en cada vuelta… ¡más de doscientas explosiones por segundo! | Las piezas aceleran |
 | Por qué aguanta | T / DC | ¿Y por qué no se rompe? El aceite casi no deja que los metales se toquen, y el agua se lleva el calor. / …para que nada reviente. | Aceite dorado y agua celeste corriendo por sus conductos |
 | La fuerza | T | Y a fondo, cada explosión empuja como… ¡un elefante! | Un elefante tierno parado sobre el pistón |
-| Remate | T / DC | ¡Once mil! ¡Y ni se despeinó! / ¡Uy…! | El motor intacto y Tavo con el pelo parado |
-| Se repite | DC | ¡Y a armarla otra vez! | El vidrio vuelve a ser metal, igual que al principio |
+| Remate | T / DC | ¡Once mil! ¡Y la máquina ni se despeinó! / ¡Uy…! | Papelitos, el motor intacto y Tavo con el pelo parado; le da una palmadita… y se desarma todito |
+| Se repite | DC | ¡Y a armarla otra vez! | Cada pieza regresa a su lugar, el motor arranca y el video empieza de nuevo |
 
 ## Datos verificados
 
 - Ocho explosiones necesitan dos vueltas del cigüeñal (720° = 8 × 90°), o sea cuatro por vuelta: [EngineLabs](https://www.enginelabs.com/engine-tech/engine/firing-order-swaps-whats-best-for-your-engine/), [Wikipedia](https://en.wikipedia.org/wiki/Crossplane).
-- 3,000 vueltas por minuto = 50 por segundo → 200 explosiones por segundo → 11,000 en 55 segundos (cuenta propia).
+- 3,320 vueltas por minuto = 55.3 por segundo → 221 explosiones por segundo → 11,000 en 49.7 segundos (cuenta propia).
+- 221 golpes por segundo es casi exacto la nota LA (220 Hz): el rugido va afinado con la música del video (cuenta propia).
 - Orden de encendido 1-8-4-3-6-5-7-2: [Speedway Motors](https://www.speedwaymotors.com/the-toolbox/engine-firing-order-1-8-4-3-6-5-7-2-gm-ford-mopar-and-more/145781).
 - Medidas del motor modelado (diámetro 101.6 mm, carrera 88.4 mm, biela 144.8 mm, 111.76 mm entre cilindros): [Wikipedia](https://en.wikipedia.com/wiki/GM_LT_engine), [JEGS](https://www.jegs.com/i/eagle-356-sir5700bb-1-small-block-chevy-5-700-in-connecting-rod-large-2-100-in-crank-journal). Otras medidas (válvulas, altura del árbol de levas) son aproximadas.
 - Presión máxima en el cilindro a toda potencia: hasta 1,000 psi ([Performance Trends](https://performancetrends.com/Definitions/Cylinder-Pressure.htm)). Sobre un pistón de 4 pulgadas son unas 5.7 toneladas (cuenta propia). Un elefante macho de sabana pesa 6 toneladas en promedio ([San Diego Zoo](https://ielc.libguides.com/sdzg/factsheets/african_elephant/characteristics)), y la mayoría de los machos anda entre 5.2 y 6.9 ([Wikipedia](https://en.wikipedia.com/wiki/Savannah_elephant)). Por eso se dice «a fondo».

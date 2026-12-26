@@ -65,7 +65,7 @@ for h,k in enumerate(KS):
 RA=media(RA,96);viva=ss(.10,.42,RA);dentro=np.zeros(N)
 for k in('dentro','ciguenal','vuelta'): dentro[int(S[k]*SR):int(FIN(k)*SR)]=1
 MO=MO*viva[:,None];i=int(.4*SR);MO/=np.sqrt((oido(MO[i:int(3.6*SR)].mean(1))**2).mean())
-niv=np.full(N,-5.5);niv[int(S['dentro']*SR):int(S['ocho']*SR)]=-5.0;niv[int(S['ciguenal']*SR):int(S['pasos']*SR)]=-3.5;niv[int(S['vuelta']*SR):int(S['porque']*SR)]=-3.0;niv[int(S['remate']*SR):]=-5.0
+niv=np.full(N,-5.5);niv[:int(S["dentro"]*SR)]=-3.0;niv[int(S['dentro']*SR):int(S['ocho']*SR)]=-5.0;niv[int(S['ciguenal']*SR):int(S['pasos']*SR)]=-3.5;niv[int(S['vuelta']*SR):int(S['porque']*SR)]=-3.0;niv[int(S['remate']*SR):]=-5.0
 MO=MO*(db(VOZ+media(niv,960)))[:,None];MO=MO+filt(MO,None,260)*(dentro*.6)[:,None]
 # en cámara lenta cada explosión se oye una por una
 NB={'dentro':(-4.5,.75),'uve':(-13,.6),'ciguenal':(-7.5,.45),'pasos':(-15,.5),'turnos':(-5.0,.50),'vuelta':(-6.0,.46),'porque':(-15,.5),'agua':(-15,.4),'remate':(-7,.4)}
@@ -95,9 +95,10 @@ ev(W('T2',4)+.12,pop(700),-14,0,'4 + 4 = 8')
 # 4. en V
 cambio(S['uve'],0,-15);v=W('T2',5);ev(v-.03,aire(.24,700,3400,.7),-11,[0,-.7],'raya de la V');ev(v+.12,aire(.26,900,4200,.7),-11,[0,.7],'raya de la V');v=W('T2',11)-.02;ev(v,bum(1,.9,(210,56),.9,4),-1.0,.1,'letrero V8 + explota el 1',.001,.3);ev(v+.01,metal(520,1.2,.34,8),-15,0,'letrero de metal')
 # 5. la chispa
-cambio(S['chispa'],0,-14);ev(W('D2',1)-.01,pop(620),-13,.35,'letrero bujía');tE=W('D2',7);q=np.interp(T,np.arange(len(FI))/1000,FI)%720;q=np.where(q>360,q-720,q);en=(T>=S['chispa'])&(T<FIN('chispa'));sp=ss(-28,-24,q)*(1-ss(-9,-5,q))*en
+cambio(S['chispa'],0,-14);ev(W('D2',1)-.01,pop(620),-13,.35,'letrero bujía');tE=W('D2',7);ma0,ma1=P('chispa',2),P('chispa',int((tE-.20-S['chispa'])//B));cambio(ma0,.2,-14);cambio(ma1,-.1,-15);ev(W('D2',4)+.02,sello(),-11,0,'letrero voltios');q=np.interp(T,np.arange(len(FI))/1000,FI)%720;q=np.where(q>360,q-720,q);en=(T>=S['chispa'])&(T<FIN('chispa'));sp=ss(-28,-24,q)*(1-ss(-9,-5,q))*en
 z=rng.standard_normal(N);arco=filt(z,1800,8200)*(.30+.70*(media((rng.random(N)<.0012).astype(float),260)*260>0))*(1+.6*np.sign(np.sin(2*np.pi*117*T)));arco+=.5*filt(np.sign(np.sin(2*np.pi*117*T)),1200,6000);i0,i1=np.nonzero(sp>.02)[0][[0,-1]]
-ev(i0/SR,(arco*sp)[i0:i1],-15,.42,'chispa de la bujía',.02,.05);ev(i0/SR,filt(rng.standard_normal(int(.03*SR)),2500,11000)*np.exp(-t_(.03)/.005),-9,.42,'¡tzk!')
+cerca=1+1.6*((T>=ma0)&(T<ma1));ev(i0/SR,(arco*sp*media(cerca,480))[i0:i1],-12,.15,'chispa de la bujía',.004,.05)
+x=filt(rng.standard_normal(int(.10*SR)),2200,12000)*np.exp(-t_(.10)/.012);ev(i0/SR,pega(x,barrido(2600,700,.06,.02,.01),.5),-5,.1,'¡tzk!',.0005)
 g=tE-W('D2',4);x=desliza(110,330,g);u=np.linspace(0,1,len(x))**2;ev(W('D2',4),(x+.3*filt(rng.standard_normal(len(x)),300,1600))*u,-19,.1,'aprieta y aprieta',.1,.02)
 grande(tE,1,1.0,.12);ev(tE+.05,metal(640,1.0,.30,7),-21,-.3,'la llave tiembla');ev(tE+.44,pop(520),-18,-.3,'aclaración');ev(W('D2',11)-.08,pop(560),-13,-.35,'letrero pistón')
 v=np.gradient(FI,.001);vv=np.interp(T,np.arange(len(v))/1000,v)*(T>tE+.10)*en;vv=media(np.clip(vv/70,0,1),4800);i0,i1=int((tE+.10)*SR),int(FIN('chispa')*SR);ev(tE+.10,(filt(z,240,1150)*vv)[i0:i1],-19,[.3,-.1],'el pistón baja',.1,.05)

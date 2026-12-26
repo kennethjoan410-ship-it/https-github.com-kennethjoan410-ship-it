@@ -31,8 +31,8 @@ export function crearGas(mo){
   const me=new THREE.InstancedMesh(ge,mt,8);me.frustumCulled=false;me.renderOrder=5;grupo.add(me);const zb=[];
   for(let n=1;n<=8;n++){const {b,j}=cil(n),i=b>0?j:3-j,s=i%2?-1:1;me.setMatrixAt(n-1,new THREE.Matrix4().copy(MBs[b]).multiply(new THREE.Matrix4().makeTranslation(0,0,CIL[i])));zb.push(-s*7.5);aB.setX(n-1,-s*7.5);}
   /* chispa en la punta de la bujía */
-  const pq=new THREE.PlaneGeometry(1,1),aS=n8();pq.setAttribute('aS',aS);const mc=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexShader:'attribute float aS;varying vec2 u;varying float s;void main(){u=uv*2.-1.;s=aS;vec4 p=modelViewMatrix*instanceMatrix*vec4(0.,0.,0.,1.);p.xy+=position.xy*.072*step(.001,aS);p.z+=.004;gl_Position=projectionMatrix*p;}',
-    fragmentShader:`varying vec2 u;varying float s;${NOI}void main(){float r=length(u),a=atan(u.y,u.x);float ra=pow(max(0.,rr(vec3(cos(a)*3.+s*40.,sin(a)*3.,s*17.))),3.)*exp(-r*3.2)*3.;float n=exp(-r*r*70.)*5.+exp(-r*r*12.)*.8+ra;n*=smoothstep(1.,.6,r)*smoothstep(0.,.25,s);gl_FragColor=vec4(vec3(.62,.80,1.)*n+vec3(1.)*exp(-r*r*120.)*4.*s,1.);}`});
+  const pq=new THREE.PlaneGeometry(1,1),aS=n8();pq.setAttribute('aS',aS);const uCh={uEsc:{value:1},uRa:{value:1}},mc=new THREE.ShaderMaterial({uniforms:uCh,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexShader:'attribute float aS;varying vec2 u;varying float s;uniform float uEsc;void main(){u=uv*2.-1.;s=aS;vec4 p=modelViewMatrix*instanceMatrix*vec4(0.,0.,0.,1.);p.xy+=position.xy*.072*uEsc*step(.001,aS);p.z+=.004*uEsc;gl_Position=projectionMatrix*p;}',
+    fragmentShader:`varying vec2 u;varying float s;uniform float uRa;${NOI}void main(){float r=length(u),a=atan(u.y,u.x);float ra=pow(max(0.,rr(vec3(cos(a)*3.+s*40.,sin(a)*3.,s*17.))),3.)*exp(-r*3.2)*3.;float n=exp(-r*r*70.)*5.+exp(-r*r*12.)*.8+ra*uRa;n*=smoothstep(1.,.6,r)*smoothstep(0.,.25,s);gl_FragColor=vec4(vec3(.62,.80,1.)*n+vec3(1.)*exp(-r*r*120.)*4.*s,1.);}`});
   const ch=new THREE.InstancedMesh(pq,mc,8);ch.frustumCulled=false;ch.renderOrder=7;grupo.add(ch);const tip=[];for(let n=1;n<=8;n++){const {b,j}=cil(n),i=b>0?j:3-j,s=i%2?-1:1,p=V3(28.2,14.6,CIL[i]-s*7.5).applyMatrix4(MBs[b]);tip.push(p);ch.setMatrixAt(n-1,new THREE.Matrix4().makeTranslation(p.x,p.y,p.z));}
   /* luz de la explosión */
   const L=[0,1].map(()=>{const l=new THREE.PointLight(0xff9a3c,0,.55,1.6);grupo.add(l);return l;});
@@ -46,7 +46,7 @@ export function crearGas(mo){
   const pA=new THREE.InstancedMesh(pg,mk(0x8fd4ff,1.5),8*NP),pG=new THREE.InstancedMesh(pg,mk(0xffc247,1.6),8*NP),pE=new THREE.InstancedMesh(pg,mk(0xffffff,1),8*NP);for(const q of [pA,pG,pE]){q.frustumCulled=false;q.renderOrder=4;grupo.add(q);}
   pE.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(8*NP*3),3);const o=new THREE.Object3D(),tmp=V3(),cc=new THREE.Color(),NOVA=new THREE.Matrix4().makeScale(0,0,0);
   const VA={},VE={};for(const v of VAL)(v.t==='A'?VA:VE)[v.n]=v;
-  const est={particulas:1,luz:1,gas:1,solo:0,corto:1e9};/* solo: partículas de un solo cilindro · corto: hasta dónde llega el humo (mm) */
+  const est={particulas:1,luz:1,gas:1,solo:0,corto:1e9,azul:null};/* solo: partículas de un solo cilindro · corto: hasta dónde llega el humo (mm) */
   function poner(phi){
     const F=[];for(let n=1;n<=8;n++){const c=ciclo(n,phi),q=piston(n,phi);aY.setX(n-1,q.y);aC.setX(n-1,c);aS.setX(n-1,chispa(c)*(.75+.25*Math.sin(phi*7.3)));const f=llama(c);if(f>.02)F.push([f,n,q.y]);
       const {b,j}=cil(n),i=b>0?j:3-j,M=MBs[b];
@@ -60,5 +60,6 @@ export function crearGas(mo){
     }
     for(const a of [aY,aC,aS])a.needsUpdate=true;for(const q of [pA,pG,pE])q.instanceMatrix.needsUpdate=true;pE.instanceColor.needsUpdate=true;
     F.sort((a,b)=>b[0]-a[0]);L.forEach((l,i)=>{const f=F[i];if(!f){l.intensity=0;return;}const {b,j}=cil(f[1]),k=b>0?j:3-j;l.position.set(8,Math.max(f[2]*.45,-34)+6,CIL[k]).applyMatrix4(MBs[b]);l.intensity=f[0]*.62*est.luz;});
+    /* de cerquita: la luz azul de la chispa */if(est.azul){const l=L[1];l.color.setHex(0x9dbcff);l.position.copy(est.azul.p);l.intensity=est.azul.i;}else L[1].color.setHex(0xff9a3c);
     me.visible=est.gas>0;}
-  return {grupo,poner,est,U,L,VA,VE,me,ch,pA,pG,pE};}
+  return {grupo,poner,est,U,uCh,L,VA,VE,me,ch,pA,pG,pE};}
