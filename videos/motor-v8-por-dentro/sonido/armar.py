@@ -18,7 +18,7 @@ CH={'D1':('ep4/voz/orig/L05.wav',0,1.862,[('¡Vamos',0,.40),('a',.42,.56),('verl
  'D6':('ep4/voz/orig/L02.wav',0,.655,[('¡Uy…!',0,.60)]),
  'D7':('planta/voz/L08.wav',0,1.645,[('¡Y',0,.22),('a',.24,.33),('armarla',.34,.80),('otra',.82,.97),('vez!',.98,1.40)])}
 # ---------- cómo se escriben las palabras de Tavo en los subtítulos (el número = cuántas palabras dichas junta) ----------
-TX={'T1':'¡Este motor va a explotar once mil veces… antes de que termine este video!','T2':'Ocho cilindros… cuatro y cuatro… ¡en V! ¡Por eso se llama V8!|2','T3':'Y el pistón repite cuatro pasos: chupa, aprieta, ¡pum! y saca el humo.','T4':'¿Y si explotaran los ocho juntos?','T5':'¡Ah, se turnan! Uno, ocho, cuatro, tres, seis, cinco, siete, dos.','T6':'Cuatro en cada vuelta… ¡más de doscientas explosiones por segundo!','T7':'¿Y por qué no se rompe? El aceite casi no deja que los metales se toquen, y el agua se lleva el calor.','T8':'Y a fondo, cada explosión empuja como… ¡un elefante!','T9':'¡Once mil! ¡Y la máquina ni se despeinó!'}
+from frases import TX
 PA=json.load(open(TV+'/palabras.json'));TA={}
 for k,s in TX.items():
     L=[];i=0
@@ -33,21 +33,22 @@ PON=[('T1',0,99,'gancho',.30),('D1',0,99,'dentro',.0),('T2',0,1,'ocho',.35),('T2
 def ff(f,at=1.0):
     a=['ffmpeg','-nostdin','-v','error','-i',f]+(['-af',f'atempo={at}'] if abs(at-1)>1e-3 else [])+['-f','f32le','-ac','1','-ar',str(SR),'-'];return np.frombuffer(subprocess.run(a,capture_output=True,check=True).stdout,np.float32).astype(float)
 N=int(round(TOTAL*SR));PI={'chepe':np.zeros(N),'tavo':np.zeros(N)};LI=[];cache={}
-for f,i0,i1,esc,p,*cabe in PON:
+for z,(f,i0,i1,esc,p,*cabe) in enumerate(PON):
+    sig_=PON[z+1] if z+1<len(PON) else None;cupo=(S[sig_[3]]+sig_[4]*B if sig_ else TOTAL)-(S[esc]+p*B)-(.05 if not cabe else 0);cupo=min(cupo,cabe[0]*B) if cabe else cupo   # segundos libres antes de la frase que sigue
     q='chepe' if f[0]=='D' else 'tavo'
     if q=='chepe': src,a0,a1,ws=CH[f];at=1.0;src=E+'/'+src;ws=ws[i0:i1+1]
     else:
         at=VEL;src=f'{TV}/{f}.wav';todas=[(w,a/at,b/at) for w,a,b in TA[f]];ws=todas[i0:i1+1];ini=todas[i0-1][2] if i0 else -9;sig=todas[i1+1][1] if i1+1<len(todas) else 1e9
         a0=max(ws[0][1]-min(.07,max(0,(ws[0][1]-ini)/2)),0);a1=ws[-1][2]+min(.16,max(.01,(sig-ws[-1][2])/2))
     if (src,at) not in cache: cache[src,at]=ff(src,at)
-    x=cache[src,at][int(a0*SR):int(a1*SR)].copy();ap=max(1.0,(ws[-1][2]-ws[0][1])/(cabe[0]*B)) if cabe else 1.0
-    if ap>1: # si la palabra no cabe en su pulso, se dice un poquito más rápido (sin cambiar el tono)
-        assert ap<1.35,(f,ws,ap);r=subprocess.run(['ffmpeg','-nostdin','-v','error','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-af',f'atempo={ap}','-f','f32le','-'],input=x.astype(np.float32).tobytes(),capture_output=True,check=True).stdout;x=np.frombuffer(r,np.float32).astype(float).copy();ws=[(w,a0+(a-a0)/ap,a0+(b-a0)/ap) for w,a,b in ws]
+    x=cache[src,at][int(a0*SR):int(a1*SR)].copy();ap=max(1.0,(ws[-1][2]-ws[0][1])/cupo) if q=='tavo' else 1.0
+    if ap>1: # si no cabe antes de la frase que sigue, se dice un poquito más rápido (sin cambiar el tono)
+        assert ap<(1.35 if cabe else 1.2),(f,ws,ap);print(f'un poco más rápido ×{ap:.2f}:',f,ws[0][0],'…',ws[-1][0]);r=subprocess.run(['ffmpeg','-nostdin','-v','error','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-af',f'atempo={ap}','-f','f32le','-'],input=x.astype(np.float32).tobytes(),capture_output=True,check=True).stdout;x=np.frombuffer(r,np.float32).astype(float).copy();ws=[(w,a0+(a-a0)/ap,a0+(b-a0)/ap) for w,a,b in ws]
     m=int(.006*SR);x[:m]*=np.linspace(0,1,m);m=int(.018*SR);x[-m:]*=np.linspace(1,0,m)
     t0=S[esc]+p*B-(ws[0][1]-a0);t0=max(t0,0);i=int(round(t0*SR));fin=t0+len(x)/SR
     if fin>TOTAL: x=x[:N-i]
     PI[q][i:i+len(x)]+=x;W_=[[w,round(t0+a-a0,3),round(t0+b-a0,3)] for w,a,b in ws]
-    if LI and W_[0][1]<LI[-1]['w'][-1][2]+.02: print('¡ojo! se enciman',LI[-1]['id'],LI[-1]['w'][-1],'con',f,W_[0])
+    if LI and W_[0][1]<LI[-1]['w'][-1][2]: print('¡ojo! se enciman',LI[-1]['id'],LI[-1]['w'][-1],'con',f,W_[0])
     LI.append({'id':f,'n':i0,'q':q,'esc':esc,'w':W_})
 for q,x in PI.items(): subprocess.run(['ffmpeg','-nostdin','-y','-v','error','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-c:a','pcm_s24le',f'{W}/voz_{q}.wav'],input=x.astype(np.float32).tobytes(),check=True)
 # las 11,000 explosiones caen justo cuando Tavo dice «¡Once mil!»: de ahí salen las vueltas por minuto del motor

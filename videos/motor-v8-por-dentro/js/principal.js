@@ -37,7 +37,7 @@ const llave=(()=>{const g=new THREE.Group(),w=.034,L=.150,R=.040,h=L/2,P=Math.PI
 const gr=crearGraficos(x,{palabras:LINEAS.flatMap(l=>l.w.map(([p,a,b])=>[p,a,b,l.q,l.id])),cortes:Object.values(S).slice(1),dur:DUR}),esc=crearEscenas({s,cam,mo,gas,taller,chepe,tavo,mini,llave,velo,ele,agua,oleo,gr,x});
 const VER=Q.has('ver')?Q.get('ver').split(',').map(Number):null;/* para revisar desde otro lado: ?ver=x,y,z,ax,ay,az,fov */
 let marcas=null,suma=null;
-function dibuja(t,ph){const v=esc.toma(t,ph);window.EXTRA?.(window.K,t);if(VER){cam.position.set(VER[0],VER[1],VER[2]);cam.up.set(0,1,0);cam.lookAt(VER[3],VER[4],VER[5]);cam.fov=VER[6]||30;cam.updateProjectionMatrix();cam.updateMatrixWorld(true);v.foco=Math.hypot(VER[0]-VER[3],VER[1]-VER[4],VER[2]-VER[5]);}
+function dibuja(t,ph){const v=esc.toma(t,ph);if(Q.has('portada'))esc.portada(t);window.EXTRA?.(window.K,t);if(VER){cam.position.set(VER[0],VER[1],VER[2]);cam.up.set(0,1,0);cam.lookAt(VER[3],VER[4],VER[5]);cam.fov=VER[6]||30;cam.updateProjectionMatrix();cam.updateMatrixWorld(true);v.foco=Math.hypot(VER[0]-VER[3],VER[1]-VER[4],VER[2]-VER[5]);}
   const chi=v.esc<.9?2:0;ESCALA.value=v.esc;orden(chepe.root,chi);orden(tavo.root,chi);orden(mini,chi);LG.t.value=t;mo.antes(cam,r,w,h);lente.dibujar(s,cam,{foco:v.foco,apertura:v.ap,ao:v.ao,radioAO:v.rAO,umbral:1.3});}
 async function renderAt(t){t=cl(t,0,DUR-.001);const w0=performance.now(),N=Q.has('rapido')?1:esc.muestras(t);x.setTransform(1,0,0,1,0,0);
   if(N===1){dibuja(t,fi(t));x.drawImage(gl,0,0,w,h);}

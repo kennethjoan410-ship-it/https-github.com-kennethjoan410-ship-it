@@ -11,6 +11,7 @@ Don Chepe y Tavo se meten al motor para ver la chispa, los pistones y el cigüe�
 
 📊 Datos reales del video
 • El motor va a 3,320 vueltas por minuto. En un V8 explotan cuatro cilindros en cada vuelta: son 221 explosiones por segundo.
+• La chispa de la bujía necesita más de 12,000 voltios para saltar un espacio de apenas 1 milímetro.
 • Los ocho se turnan en este orden: 1, 8, 4, 3, 6, 5, 7, 2 (el de muchos V8 clásicos).
 • «Explota» es como decimos normalmente: en un motor sano la gasolina se quema rapidísimo, no truena de golpe.
 • A toda potencia, la presión puede llegar a unas mil libras por pulgada cuadrada. Sobre un pistón de este tamaño son más de 5 toneladas: lo que pesa un elefante macho de sabana.
@@ -20,6 +21,7 @@ Don Chepe y Tavo se meten al motor para ver la chispa, los pistones y el cigüe�
 Fuentes
 • Orden de encendido: https://www.speedwaymotors.com/the-toolbox/engine-firing-order-1-8-4-3-6-5-7-2-gm-ford-mopar-and-more/145781
 • Cuatro explosiones por vuelta: https://www.enginelabs.com/engine-tech/engine/firing-order-swaps-whats-best-for-your-engine/
+• Voltaje y espacio de la bujía: https://en.wikipedia.org/wiki/Spark_plug
 • Qué pasa de verdad cuando «explota»: https://en.wikipedia.org/wiki/Engine_knocking
 • Presión dentro del cilindro: https://performancetrends.com/Definitions/Cylinder-Pressure.htm
 • Cuánto pesa un elefante: https://ielc.libguides.com/sdzg/factsheets/african_elephant/characteristics

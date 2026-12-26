@@ -16,9 +16,12 @@ Un V8 clásico modelado pieza por pieza, con medidas reales (diámetro 101.6 mm,
 
 ## Hacer el video completo
 
-1. Voces: `VOCES_CHEPE=<carpeta de las grabaciones> python3 -B sonido/armar.py <carpeta de Tavo> <trabajo> 55` (T1…T9.wav y `palabras.json` con el tiempo de cada palabra). Acomoda las frases en los pulsos de la música y escribe `js/tiempos.js`.
-2. Sonido: `python3 -B sonido/mezcla.py <trabajo> <efectos sueltos>` → `assets/audio.m4a`.
-3. Fotos sueltas para revisar: `node personajes/estudio/fotos.mjs videos/motor-v8-por-dentro hoja.jpg 4 0.02,13.5,48.6 .5`.
-4. Video: `node personajes/estudio/exportar.js videos/motor-v8-por-dentro 55 motor_v8_por_dentro.mp4 4`. Borrador rápido: agregar `"esc=0.5&rapido"`.
+1. Cortar la voz de Tavo (una sola toma): `python3 -B sonido/cortar.py <toma.mp3> <carpeta de Tavo> [guías…]` → T1…T9.wav y `palabras.json` con el tiempo de cada palabra. Revisar `cortes.jpg`; si una palabra quedó mal, se corrige en `arreglos.json` y se corre de nuevo. Lo que dice Tavo está en `sonido/frases.py`.
+2. Acomodar las voces: `VOCES_CHEPE=<carpeta de las grabaciones> python3 -B sonido/armar.py <carpeta de Tavo> <trabajo> 55`. Pone las frases en los pulsos de la música y escribe `js/tiempos.js`.
+3. Sonido: `python3 -B sonido/mezcla.py <trabajo> <efectos sueltos>` → `assets/audio.m4a`.
+4. Fotos sueltas para revisar: `node personajes/estudio/fotos.mjs videos/motor-v8-por-dentro hoja.jpg 4 0.02,13.5,48.6 .5`.
+5. Video: `node personajes/estudio/exportar.js videos/motor-v8-por-dentro 55 motor_v8_por_dentro.mp4 4`. Borrador rápido: agregar `"esc=0.5&rapido"`.
+
+6. Portada: foto de la página con `?portada&nohud` y luego `python3 -B personajes/estudio/portada.py <foto.png> videos/motor-v8-por-dentro/miniatura.jpg "V8 POR DENTRO" "¡EXPLOTA" "11,000 VECES!" "#ffb02e" 34 "880,752,300"`.
 
 Orden de explosión: 1-8-4-3-6-5-7-2, una cada 90° (cuatro por vuelta).
