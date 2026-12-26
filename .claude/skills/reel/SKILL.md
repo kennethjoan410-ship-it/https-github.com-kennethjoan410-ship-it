@@ -11,7 +11,7 @@ Tema pedido: **$ARGUMENTS**
 ## 0. ¿Qué tipo de reel es?
 
 - **Nombra a Don Chepe, Lupe o Soledad, o pide un "episodio":** ve a [Episodio de Don Chepe y Lupe](#episodio-de-don-chepe-y-lupe).
-- **Nombra a Memo, o pide un "caso" o un robo de verdad:** es la serie «¿Fue Memo?». Parte de `motor/especiales/casos/` (su guía es `LEEME.md`: forma de cada caso, voces y pasos).
+- **Nombra a Memo, o pide un "caso" o un robo de verdad:** es la serie «¿Fue Memo?». Parte de `motor/especiales/casos/` (su guía es `LEEME.md`: forma de cada caso, voces y pasos). Desde el Caso 4 el dibujo es el «estilo cine» de esa guía, para público general: con humor también para adultos, sin dar miedo.
 - **Pide uno "como el del coco", o un tema de cómo nace o cómo funciona algo que merece su propio mundo 3D:** parte de `motor/especiales/coco/` (su guía es `LEEME.md`) y de `motor/src/coco/`.
 - **Cualquier otro tema:** reel con Chispa (pasos 2 a 5). El motor vive en `motor/`; su guía es `motor/LEEME.md`.
 

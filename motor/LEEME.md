@@ -53,7 +53,7 @@ Para todo el video también puedes elegir:
 | `public/fuentes/` | La letra Inter (licencia libre OFL). |
 | `mcp/ffmpeg-mcp.mjs` | Un servidor MCP con herramientas de ffmpeg. Está registrado en `.mcp.json` de la raíz. |
 | `guiones/` | Los guiones y sus imágenes. |
-| `especiales/` | Reels con su propio mundo 3D, hechos por pasos: `coco/` ("Así nace un coco"), `banco/` (el robo imposible, con muñecos de palitos), `carcel/` (Memo y el escape imposible) y `casos/` (la serie «¿Fue Memo?», robos de verdad). Cada uno tiene su guía en `LEEME.md`. |
+| `especiales/` | Reels con su propio mundo 3D, hechos por pasos: `coco/` ("Así nace un coco"), `banco/` (el robo imposible, con muñecos de palitos), `carcel/` (Memo y el escape imposible) y `casos/` (la serie «¿Fue Memo?», robos de verdad; desde el Caso 4 en estilo cine, pintado en canvas con las piezas de `src/cine/`). Cada uno tiene su guía en `LEEME.md`. |
 
 Herramientas del servidor ffmpeg:
 

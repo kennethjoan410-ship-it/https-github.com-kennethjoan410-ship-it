@@ -501,10 +501,10 @@ export function toma18b(x: X, t: number, k: Kit) {
 	pon(x, cam, f, 0.6, 1, 6);
 	noche(x, '#8a90c0');
 	halo(x, 540, 900, 900, 900, '#ffcf86', 0.75, 0.3);
-	// Memo atrás, de la boca para abajo: se le ve la sonrisa nerviosa
+	// Memo atrás: una mano suelta y el otro brazo sale del cuadro, porque esa mano es la que sostiene la taza
 	const saca = resorte(u + 0.04, 1.8, 7);
 	k.actor(k.B, cam, [-300, -700, 1700, 2700], (c) =>
-		en(c, 560, 3080, 21, (p) => memo(p, {boca: 'dientes', mira: [-0.4, 0], manoI: [-27, -92], manoD: [27, -92], formaI: 'relajada', formaD: 'relajada', encoge: 2.4 + 0.5 * tiembla(t, 13, 4), cabeza: 0.02 * tiembla(t, 12, 5)})), {...LINTERNA, noche: '#b0a8c8', focos: [{x: 540, y: 700, r: 1000, color: '#fff3dc', lleno: 0.5}]});
+		en(c, 560, 3080, 21, (p) => memo(p, {boca: 'dientes', mira: [-0.4, 0], manoI: [-27, -92], manoD: [64, -80], formaI: 'relajada', formaD: 'relajada', encoge: 2.4 + 0.5 * tiembla(t, 13, 4), cabeza: 0.02 * tiembla(t, 12, 5)})), {...LINTERNA, noche: '#b0a8c8', focos: [{x: 540, y: 700, r: 1000, color: '#fff3dc', lleno: 0.5}]});
 	k.B.pega(x, 1, 2.2);
 	// la taza de oro, con su asa pegada con cinta
 	const tx = lerp(760, 520, saca);

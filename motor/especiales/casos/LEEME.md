@@ -121,4 +121,5 @@ node 4_video.mjs --caso caso4 --portada --crf 22  # final
 - Para dibujar una sola cosa: `node especiales/casos/mesa.mjs <entrada.ts> <salida.png> [ancho] [x,y,w,h] [segundo]`.
 - Cada cuadro tarda de 0.1 a 0.6 segundos. En tres procesos a la vez (0-599, 600-1199 y 1200-1705, con `--sin-unir --hilos 1`), el video completo sale en unos minutos.
 - La máquina de escribir, el papel que se rompe, el olfateo y el SLUUURP se hacen con números en `3_mezcla.py`; no usan sonidos de la biblioteca.
+- En los acercamientos, si una mano grande sostiene algo adelante, el personaje de atrás enseña solo la otra; si no, parece que tiene tres manos.
 - Para que no canse la vista: nada grande y claro debe prenderse y apagarse más de 3 veces por segundo. La comida cae por lo oscuro y se ilumina al llegar al piso, y las hojas del calendario se hacen chiquitas al volar.

@@ -36,7 +36,7 @@ export function pintaPortada(x: X) {
 	S.sombra(x, 0, 0, '#3a1c38', 0.88, 4);
 	// Memo, con cara de «yo no fui»
 	A.abre(cam, null, (c) =>
-		en(c, 330, 2672, 11.6, (p) =>
+		en(c, 330, 2716, 11.6, (p) =>
 			memo(p, {boca: 'dientes', animo: -0.1, ojos: 1.08, cejas: 2, mira: [0.75, -0.35], encoge: 3.4, manoI: [-27, -118], manoD: [27, -118], brazosAtras: true, cabeza: -0.05, kCabeza: 1.06}),
 		));
 	A.luz('multiply', 1, alumbra('#b2b4d4', [{x: 330, y: 1100, r: 1000, color: '#fffdf4', lleno: 0.65}]));
