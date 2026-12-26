@@ -132,7 +132,7 @@ E.remate=E.armar=(t)=>{const c=t<uy?C.re1(t):C.re2(t);camara(...c,t,{sem:t<uy?13
 /* ---------- poner todo como si nada antes de cada escena ---------- */
 const TODAS=[...mo.CADENA,...mo.VALVULAS,'bomba','bancadas','pernos_bancada','cojinetes_bancada','tapones','bujia','bujia_blanca','bujia_punta','ciguenal','multiple','carburador','filtro_tapa','filtro_base','filtro_papel','filtro_aro','mariposa_tuerca','distribuidor','dg','distribuidor_tapa','tapon_aceite','pernos_carter',...CUERPO,...ESC1];
 /* probaditas del gancho: tres pedacitos de lo que viene, uno por pulso, mientras Tavo dice «antes de que termine este video». Salen sin los personajes: nadie mueve la boca si no se oye */
-const PRO=[P('pasos',10)+.05,tV+1.25,tL+.30],avance=(t)=>{const i=Math.floor((t-g2)/B+1e-6);return i>=0&&i<3?PRO[i]+t-g2-i*B:null;};
+const PRO=[P('pasos',10)+.05,tV+1.25,tL+.46],avance=(t)=>{const i=Math.floor((t-g2)/B+1e-6);return i>=0&&i<3?PRO[i]+t-g2-i*B:null;};
 /* la cámara cierra un poquito el ojo cuando explota: el fuego se ve más fuerte y lo demás se oscurece */
 const ojo=(t,e,k=.34,dur=.9)=>1-k*ss(e-.05,e+.07,t)*(1-ss(e+.40,e+.40+dur,t));
 const real=(t)=>avance(t)??t;/* qué instante se dibuja de verdad */
