@@ -144,7 +144,7 @@ export function crearMotor(G,{pintura=0x1f6fb2,corteBloque=0xd9432f,corteCulata=
   P.A=A;
   /* biela 1, su cojinete y el cigüeñal otra vez, pero de los que se pueden partir: solo salen en la toma del aceite */
   const CB=new THREE.Group(),cg2=new THREE.Group();CB.visible=false;CB.add(cg2);K.add(CB);P.CB=CB;{const cu=(k,op,pa)=>{const o=som(new THREE.Mesh(G[k],metal({corta:true,met:1,rugM:.2,...op})),true);o.name=k+'_corte';pa.add(o);return o;};
-    P.cigC=cu('ciguenal',{color:0x8b9097,rug:.38,maq:0xc6cad0,colorCorte:0x9db7d3,sucio:.4},cg2);P.bieC=cu('biela',{color:0x8f959d,rug:.42,maq:0xcfd3d7,colorCorte:0x5b6f8c,sucio:.4},CB);P.cojC=cu('cojinete',{color:0xd0793c,rug:.3,maq:0xd88a4a,colorCorte:0xd9763a},CB);for(const o of [P.bieC,P.cojC])o.matrixAutoUpdate=false;}
+    P.cigC=cu('ciguenal',{color:0x3f4656,rug:.45,maq:0x596274,colorCorte:0xc9d8ea,sucio:.4},cg2);P.bieC=cu('biela',{color:0x6d74c8,rug:.42,maq:0x8f96e0,colorCorte:0x6a74d8,sucio:.2},CB);P.cojC=cu('cojinete',{color:0xd0793c,rug:.3,maq:0xd88a4a,colorCorte:0xe0702c},CB);for(const o of [P.bieC,P.cojC])o.matrixAutoUpdate=false;}
   /* fijas del tren de válvulas y bujías */
   VAL.forEach((v,i)=>{const b=M4().copy(MBs[v.b]).multiply(T(C0[0],C0[1],v.zl)).multiply(RZ(TI));v.m=b;P.birlo?.setMatrixAt(i,M4().copy(b).multiply(T(TUR[0],0,0)));P.bola?.setMatrixAt(i,M4().copy(b).multiply(T(TUR[0],TUR[1]+4,0)));});
   for(let n=1;n<=8;n++){const {b,j}=cil(n),i=b>0?j:3-j,zl=CIL[i]-(i%2?-1:1)*7.5,m=M4().copy(MBs[b]).multiply(T(29,15.5,zl)).multiply(RZ(-53*rad));for(const k of ['bujia','bujia_blanca','bujia_punta'])P[k]?.setMatrixAt(n-1,m);}
@@ -183,7 +183,7 @@ export function crearMotor(G,{pintura=0x1f6fb2,corteBloque=0xd9432f,corteCulata=
   const lado=(b,h,x=0,y=0,z=0)=>[b*R2*h+x,R2*h+y,z],DES=[['cg',[0,-168,0],0],['cojinetes_bancada',[0,-215,0],.05],['bancadas',[0,-262,0],.08],['pernos_bancada',[0,-306,0],.12],['bomba',[-60,-300,-60],.16],['aceite',[0,-372,0],.22],['carter',[0,-372,0],.22],['pernos_carter',[0,-420,0],.28],['tapones',[0,0,0],0],
     ...[1,-1].flatMap(b=>[['culata'+b,lado(b,150),.30],['agua_culata'+b,lado(b,150),.30],['tapa_valvulas'+b,lado(b,262,0,40),.56],['brida_escape'+b,[b*70,-30,20],.60],['escapes'+b,[b*96,-70,40],.62]]),['tapon_aceite',lado(1,300,0,60),.62],
     ['eslabon',[0,20,120],.34],['tapa_distribucion',[0,40,170],.46],['bomba_agua',[0,75,215],.52],['polea_agua',[0,75,290],.66],['alternador',[60,75,190],.58],['polea_alternador',[60,75,290],.68],['faja',[0,40,400],.80],
-    ['multiple',[0,130,0],.50],['carburador',[0,232,0],.64],['filtro_base',[0,300,0],.72],['filtro_aro',[0,338,0],.76],['filtro_papel',[0,364,0],.78],['filtro_tapa',[0,428,0],.86],['mariposa_tuerca',[0,500,0],1],
+    ['multiple',[0,150,0],.50],['carburador',[0,272,0],.64],['filtro_base',[0,352,0],.72],['filtro_aro',[0,394,0],.76],['filtro_papel',[0,424,0],.78],['filtro_tapa',[0,496,0],.86],['mariposa_tuerca',[0,570,0],1],
     ['distribuidor',[-30,235,-60],.54],['dg',[-30,275,-60],.60],['distribuidor_tapa',[-30,318,-60],.70],['cables',[-30,372,-90],.82],['botas',[-30,372,-90],.82]];
   /* las que van pegadas al cigüeñal o a la leva: se separan hacia el frente o hacia atrás */
   const DEJ=[['damper',[0,0,190],.40],['damper_hule',[0,0,190],.40],['polea_ciguenal',[0,0,262],.60],['volante',[0,0,-120],.30],['corona',[0,0,-120],.30],['pinon_ciguenal',[0,0,70],.20],['pinon_leva',[0,20,95],.30]];

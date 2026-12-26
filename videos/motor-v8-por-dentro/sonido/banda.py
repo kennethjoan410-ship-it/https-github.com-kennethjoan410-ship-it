@@ -2,9 +2,11 @@
 import mido,random,subprocess,os,numpy as np
 SR=48000;TPS=1920
 BAJO,LIMPIA,MUTE,ROCK,ORG,PAD,CAMP,CUER,TROMB,DR=0,1,2,3,4,5,6,7,8,9
+MAR,PIZ,TUBA,VIB,EP,ARPA=10,11,12,13,14,15   # marimba, cuerdas con el dedo, tuba, vibráfono, piano eléctrico, arpa
 #      programa, volumen, eco, lado
-I={BAJO:(34,116,8,64),LIMPIA:(27,96,34,44),MUTE:(28,104,22,84),ROCK:(29,84,30,76),ORG:(18,78,36,50),PAD:(89,84,70,64),CAMP:(9,84,70,80),CUER:(48,84,60,56),TROMB:(61,92,30,72),DR:(16,112,20,64)}
-GRUPO={'ritmo':(DR,BAJO),'armonia':(LIMPIA,MUTE,ROCK,ORG,PAD,CUER),'melodia':(CAMP,TROMB)}
+I={BAJO:(34,116,8,64),LIMPIA:(27,96,34,44),MUTE:(28,104,22,84),ROCK:(29,84,30,76),ORG:(18,78,36,50),PAD:(89,84,70,64),CAMP:(9,84,70,80),CUER:(48,84,60,56),TROMB:(61,92,30,72),DR:(16,112,20,64),
+   MAR:(12,92,40,78),PIZ:(45,96,36,54),TUBA:(58,104,22,60),VIB:(11,86,60,46),EP:(4,88,44,58),ARPA:(46,92,70,70)}
+GRUPO={'ritmo':(DR,BAJO,TUBA),'armonia':(LIMPIA,MUTE,ROCK,ORG,PAD,CUER,EP),'melodia':(CAMP,TROMB,MAR,PIZ,VIB,ARPA)}
 class Banda:
     def __init__(s,dur,semilla=5): s.D=dur;s.E=[];s.az=random.Random(semilla)
     def n(s,t,d,ch,k,v,h=True):

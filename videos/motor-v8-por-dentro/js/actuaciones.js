@@ -24,7 +24,7 @@ const CX=-.425,TX=.425,Y0=-.03;
 export const A={};
 /* ---------- 1 y 2. en el taller: Tavo suelta la promesa y Don Chepe invita a entrar ---------- */
 const INI_C={manoD:CINTURA,manoI:CINTURA,pecho:{incl:-.03,giro:.05},cab:{giro:.16,lado:.05,incl:0},cara:{sonrisa:.75,cejas:.45,ojos:{abre:.1,sonrie:.25,cierra:0}},cad:{x:0,y:0,z:0,incl:0},pos:[CX,Y0,0],yaw:.40,hombros:[0,0]};
-const INI_T={manoD:{...SENALA,p:[.26,-.10,.82],d:[-.05,-.10,1]},manoI:PUNO,pecho:{incl:.16,giro:.10,lado:0},cab:{giro:.18,incl:-.10,lado:-.06},cara:{sonrisa:1,cejas:1,ojos:{abre:.8,sonrie:0,cierra:0}},cad:{x:0,y:0,z:.02,incl:.04},pos:[TX,Y0,0],yaw:-.46,hombros:[.15,.15]};
+const INI_T={manoD:{...SENALA,p:[.46,.50,.42],d:[.62,-.52,.58],n:[.30,-.60,-.70],codo:[1,-.30,-.2]},manoI:{...PUNO,p:[.40,.12,.40]},pecho:{incl:.16,giro:.10,lado:0},cab:{giro:.18,incl:-.10,lado:-.06},cara:{sonrisa:1,cejas:1,ojos:{abre:.8,sonrie:0,cierra:0}},cad:{x:0,y:0,z:.02,incl:.04},pos:[TX,Y0,0],yaw:-.46,hombros:[.15,.15]};
 const once=W('T1',5),antes=W('T1',8),video=W('T1',12);
 A.taller1={c:new Actuacion([[-4,INI_C],
     [once+.05,{cab:{giro:.30,incl:-.06,lado:-.05},cara:{cejas:.95,ojos:{abre:.4}}}],
@@ -33,7 +33,7 @@ A.taller1={c:new Actuacion([[-4,INI_C],
     [S.dentro+.36,{manoI:{p:[.42,.06,.62],d:[.05,.35,.9]},cab:{incl:-.08,lado:-.05},cara:{cejas:.9}}],
     [W('D1',4)-.06,{manoI:SENALA,pecho:{incl:.14,giro:.20},cab:{incl:.10,giro:.02},cad:{x:.012}}]],{base:B({pos:[CX,Y0,0],yaw:.40})}),
   t:new Actuacion([[-4,INI_T],
-    [.40,{manoD:{p:[.30,.0,.80]},cab:{incl:-.04,lado:.05}}],[.78,{manoD:{p:[.26,-.14,.84]},cab:{incl:-.12,lado:-.05}}],
+    [.40,{manoD:{p:[.50,.60,.38]},cab:{incl:-.04,lado:.05}}],[.78,{manoD:{p:[.44,.44,.46]},cab:{incl:-.12,lado:-.05}}],
     /* «¡once mil veces!»: a la cámara, con los ojos bien abiertos */
     [once-.16,{yaw:-.12,manoD:{...ABIERTA,p:[.50,.16,.50],d:[.35,.80,.45]},manoI:{...ABIERTA,p:[.50,.16,.50],d:[.35,.80,.45]},pecho:{incl:-.02,giro:0},cab:{giro:.02,incl:-.06,lado:.08},cara:{ojos:{abre:1}},hombros:[.5,.5]}],
     [once+.42,{cab:{lado:-.08,incl:.02},manoD:{p:[.60,.28,.42]},manoI:{p:[.60,.28,.42]}}],
@@ -70,8 +70,8 @@ duo('ocho',[ini({manoD:CINTURA,manoI:CINTURA,cab:{incl:-.12,giro:.05},cara:{sonr
   [ini({manoI:SUELTA,manoD:{...SENALA,p:[.24,.22,.66],d:[-.1,.5,.9]},cab:{incl:-.14,giro:-.08},cara:{sonrisa:.6,cejas:.8,ojos:{abre:.4}}}),[W('T3',4)-.12,{manoD:MUESTRA(MANOS.cuatro),cab:{incl:-.02,lado:-.06}}],
    [c1-.10,{manoI:{...PECHO,p:[.30,-.16,.62],d:[-.2,.3,.9],dedos:MANOS.abierta},manoD:{...PECHO,p:[.30,-.16,.62],d:[-.2,.3,.9],dedos:MANOS.abierta}}],[c1+.10,{aire:1.5,pecho:{incl:-.16},cab:{incl:-.10,lado:0},manoI:PECHO,manoD:PECHO,hombros:[1,1],cad:{y:.02},cara:{trompa:.9,ancho:-.6,sonrisa:0,cejas:1,ojos:{abre:.7}}}],
    [c2-.05,{manoI:{p:[-.02,-.30,.44],codo:[1,-.2,0],d:[-1,.2,.2],n:[-.1,-1,0],dedos:MANOS.punio},manoD:{p:[-.02,-.30,.44],codo:[1,-.2,0],d:[-1,.2,.2],n:[-.1,-1,0],dedos:MANOS.punio},pecho:{incl:.22},cab:{incl:.12},cad:{y:-.03},aire:.9,cara:{trompa:.2,ancho:.2,inflar:1,cejas:-.3,ojos:{cierra:.95,abre:0}}}],
-   [c3-.03,{manoI:VUELA,manoD:VUELA,pecho:{incl:-.14},cab:{incl:-.12},cad:{y:.03},aire:.3,pos:[.34,.05,.10],hombros:[.9,.9],cara:{inflar:0,trompa:0,ancho:0,sonrisa:1,cejas:1,ojos:{cierra:0,abre:1}}},{w:1.8}],[c3+.24,{pos:[.34,.05,0]}],
-   [c4-.08,{manoI:SUELTA,manoD:{p:[.30,.18,.50],codo:[.9,-.6,-.2],d:[.1,.95,.2],n:[-.2,-.1,1],dedos:MANOS.abierta},hombros:[.1,.1],aire:0,pecho:{incl:.08},cab:{incl:.04,giro:.22},cara:{trompa:.85,ancho:-.5,sonrisa:.1,cejas:.4,ojos:{abre:.1}}}],[c4+.22,{manoD:{p:[.52,.20,.42]}}],[c4+.42,{manoD:{p:[.26,.20,.52]},cara:{sonrisa:.7,trompa:0,ancho:0}}],[c4+.62,{manoD:{p:[.52,.20,.42]}}]],.40,.18);}
+   [c3-.03,{manoI:VUELA,manoD:VUELA,pecho:{incl:-.14},cab:{incl:-.12},cad:{y:.03},aire:.3,pos:[1.02,.05,.10],hombros:[.9,.9],cara:{inflar:0,trompa:0,ancho:0,sonrisa:1,cejas:1,ojos:{cierra:0,abre:1}}},{w:1.8}],[c3+.24,{pos:[1.02,.05,0]}],
+   [c4-.08,{manoI:SUELTA,manoD:{p:[.30,.18,.50],codo:[.9,-.6,-.2],d:[.1,.95,.2],n:[-.2,-.1,1],dedos:MANOS.abierta},hombros:[.1,.1],aire:0,pecho:{incl:.08},cab:{incl:.04,giro:.22},cara:{trompa:.85,ancho:-.5,sonrisa:.1,cejas:.4,ojos:{abre:.1}}}],[c4+.22,{manoD:{p:[.52,.20,.42]}}],[c4+.42,{manoD:{p:[.26,.20,.52]},cara:{sonrisa:.7,trompa:0,ancho:0}}],[c4+.62,{manoD:{p:[.52,.20,.42]}}]],.34,-.26,{pos:[-1.06,.02,0]},{pos:[1.02,.05,0]});}
 /* 8. ¿y si explotaran los ocho juntos? (en el taller, en la cabeza de Tavo) */
 {const pu=P('juntos',5),no=W('D4',0),no2=W('D4',1);A.juntos={c:new Actuacion([ini({manoD:CINTURA,manoI:CINTURA,cab:{giro:.20,lado:-.05},cara:{sonrisa:.4,cejas:.4}}),[W('T4',2),{cab:{giro:.28,incl:-.04},cara:{cejas:.9,sonrisa:.1,ojos:{abre:.4}}}],
    [pu-.02,{pos:[CX-.05,Y0,.13],manoI:VUELA,manoD:VUELA,pecho:{incl:-.16},cab:{incl:-.14},cara:{boca:.5,sonrisa:-.1,cejas:1,ojos:{abre:1}},hombros:[1,1]},{w:1.8}],[pu+.30,{pos:[CX-.05,Y0,0]}],
@@ -97,7 +97,7 @@ duo('porque',[ini({manoD:CINTURA,manoI:CINTURA,cab:{giro:.50},cara:{sonrisa:.6,c
 /* 14. empuja como… ¡un elefante! */
 {const ex=W('T8',4),el=W('T8',7);duo('elefante',[ini({manoD:CINTURA,manoI:CINTURA,cab:{giro:.15,incl:-.10},cara:{sonrisa:.6,cejas:.5}}),[ex,{pecho:{incl:-.08},cara:{cejas:1,ojos:{abre:.5}}}],[el+.10,{manoI:{...ENCABEZA([.15,-.03,.13],[-.15,1,.1],[-1,0,.1])},cab:{incl:-.14,lado:.06},cara:{sonrisa:.9,cejas:1,ojos:{abre:.9}},hombros:[.4,0]}],[el+.75,{cab:{incl:.03,lado:-.05},cara:{ojos:{abre:0,sonrie:.8}}}]],
   [ini({manoI:PUNO,manoD:PUNO,pecho:{incl:.05},cab:{incl:-.12},cara:{sonrisa:.5,cejas:.7,ojos:{abre:.5}}}),[ex-.05,{manoI:EMPUJA,manoD:EMPUJA,cab:{incl:-.08},cara:{cejas:1,ojos:{abre:.8}}}],[W('T8',5),{manoI:{p:[.30,-.36,.66]},manoD:{p:[.30,-.36,.66]},pecho:{incl:.16},cad:{y:-.014}}],
-   [el-.10,{manoI:{...VUELA,p:[.72,.56,.08]},manoD:{...VUELA,p:[.72,.56,.08]},pecho:{incl:-.14},cad:{y:.02},cab:{incl:-.16},hombros:[.9,.9],cara:{sonrisa:1,cejas:1,ojos:{abre:1}}},{w:1.4}],[el+.16,{pos:[.34,.05,.08]}],[el+.36,{pos:[.34,.05,0]}],[el+.75,{cab:{lado:.10}}],[el+1.05,{cab:{lado:-.10}}]],.35,.15);}
+   [el-.10,{manoI:{...VUELA,p:[.72,.56,.08]},manoD:{...VUELA,p:[.72,.56,.08]},pecho:{incl:-.14},cad:{y:.02},cab:{incl:-.16},hombros:[.9,.9],cara:{sonrisa:1,cejas:1,ojos:{abre:1}}},{w:1.4}],[el+.16,{pos:[1.02,.05,.08]}],[el+.36,{pos:[1.02,.05,0]}],[el+.75,{cab:{lado:.10}}],[el+1.05,{cab:{lado:-.10}}]],.34,-.26,{pos:[-1.06,.02,0]},{pos:[1.02,.05,0]});}
 /* 15 y 16. once mil… y la máquina ni se despeinó. ¡Uy! ¡Y a armarla otra vez!; termina en la misma pose en que empieza el video */
 {const on=W('T9',0),ma=W('T9',2),de=W('T9',7),uy=W('D6',0),ar=W('D7',0),toca=S.remate+2.62,fin=DUR-.95;
 A.toca=toca;A.sacude=[ar+.42,ar+1.12];

@@ -14,7 +14,7 @@ G.gancho=(t)=>VR*t;
 /* el tiempo se va frenando mientras el metal se vuelve vidrio */
 G.dentro=suma(S.dentro,FIN('dentro'),0,t=>entre(VR,115,ss(S.dentro+.10,S.dentro+1.50,t)));
 G.ocho=(t)=>300+115*(t-S.ocho);
-G.uve=(t)=>545+115*(t-S.uve);
+G.uve=(t)=>720+115*(t-W('T2',11)+.02);/* el cilindro 1 explota justo cuando cae el letrero «V8» */
 /* cilindro 1: chispa en «chispa», explota en «explota» y baja con «empuja el pistón» */
 {const w=W('D2',0),c=curva([[S.chispa-.1,-64],[w+.55,-32],[W('D2',4)-.02,-26],[w+1.30,-17],[w+1.95,-11],[W('D2',7)-.05,-6],[W('D2',7)+.06,8],[w+2.75,30],[w+3.25,46],[W('D2',11),92],[w+4.45,150],[FIN('chispa')+.1,178]]);G.chispa=(t)=>c(t)+720;}
 /* «así gira el cigüeñal» en cámara lenta y «¡más de tres mil vueltas…!» a tiempo normal */
