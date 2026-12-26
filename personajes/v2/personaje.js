@@ -27,7 +27,7 @@ export function crearPersonaje(quien,{cara:hazCara=crearCara}={}){
     const c=e.cad||{},p=e.pecho||{},k=e.cab||{};qP.setFromEuler(E(c.incl||0,c.giro||0,c.lado||0));qC.setFromEuler(E(p.incl||0,p.giro||0,p.lado||0));
     T.postura({P:V3(c.x||0,F.y0+(c.y||0),c.z||0),qH:qP,qC,aire:e.aire||0,sienta:e.sienta||0});est.cordon=e.cordon||[0,0];est.quijada=e.cara?.boca||0;
     /* cabeza */
-    qK.setFromEuler(E(k.incl||0,k.giro||0,k.lado||0));qK.premultiply(tq.identity().slerp(qC,0.55));T.local(F.cuello,n1,1);n1.y+=(k.y||0)+0.052*Math.pow(e.cara?.boca||0,1.6);cara.g.position.set(...F.cabeza).applyQuaternion(qK).add(n1);cara.g.quaternion.copy(qK);
+    qK.setFromEuler(E(k.incl||0,k.giro||0,k.lado||0));qK.premultiply(tq.identity().slerp(qC,0.55));T.local(F.cuello,n1,1);n1.y+=(k.y||0)+0.052*Math.pow(Math.max(e.cara?.boca||0,0),1.6);cara.g.position.set(...F.cabeza).applyQuaternion(qK).add(n1);cara.g.quaternion.copy(qK);
     /* piernas */
     for(const l of ['I','D']){const s=sg[l],f=e['pie'+l]||{};T.local([s*F.cadera[0],F.cadera[1],F.cadera[2]],H);W.set(s*(F.pie+(f.x||0)),F.tobillo+(f.y||0),(f.z||0));const g=s*0.16+(f.giro||0)*s;po.set(Math.sin(g)*0.5,0,1);const w0=W.clone();ik(H,W,F.pierna[0],F.pierna[1],po,K);cv['pi'+l].poner(H,K,W,0.050,po);const q=pie[l];q.position.copy(w0);q.rotation.set((f.punta||0),g,0,'YXZ');}
     /* brazos */

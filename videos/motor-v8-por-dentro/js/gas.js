@@ -46,17 +46,17 @@ export function crearGas(mo){
   const pA=new THREE.InstancedMesh(pg,mk(0x8fd4ff,1.5),8*NP),pG=new THREE.InstancedMesh(pg,mk(0xffc247,1.6),8*NP),pE=new THREE.InstancedMesh(pg,mk(0xffffff,1),8*NP);for(const q of [pA,pG,pE]){q.frustumCulled=false;q.renderOrder=4;grupo.add(q);}
   pE.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(8*NP*3),3);const o=new THREE.Object3D(),tmp=V3(),cc=new THREE.Color(),NOVA=new THREE.Matrix4().makeScale(0,0,0);
   const VA={},VE={};for(const v of VAL)(v.t==='A'?VA:VE)[v.n]=v;
-  const est={particulas:1,luz:1,gas:1};
+  const est={particulas:1,luz:1,gas:1,solo:0,corto:1e9};/* solo: partículas de un solo cilindro · corto: hasta dónde llega el humo (mm) */
   function poner(phi){
     const F=[];for(let n=1;n<=8;n++){const c=ciclo(n,phi),q=piston(n,phi);aY.setX(n-1,q.y);aC.setX(n-1,c);aS.setX(n-1,chispa(c)*(.75+.25*Math.sin(phi*7.3)));const f=llama(c);if(f>.02)F.push([f,n,q.y]);
       const {b,j}=cil(n),i=b>0?j:3-j,M=MBs[b];
       /* admisión: 332° a 604° */
-      {const v=VA[n];for(let k=0;k<NP;k++){const id=(n-1)*NP+k,u=rn(k+n*50),c0=300+u*250,vel=2.6+1.1*rn(k*3.1+n);let s=(c-c0)*vel;const L1=v.larga;let vis=c>c0-30&&c<700&&s>0;if(c>=300&&c<c0&&false)vis=false;if(!vis||!est.particulas){pA.setMatrixAt(id,NOVA);pG.setMatrixAt(id,NOVA);continue;}
+      {const v=VA[n];for(let k=0;k<NP;k++){const id=(n-1)*NP+k,u=rn(k+n*50),c0=300+u*250,vel=2.6+1.1*rn(k*3.1+n);let s=(c-c0)*vel;const L1=v.larga;let vis=c>c0-30&&c<700&&s>0;if(c>=300&&c<c0&&false)vis=false;if(!vis||!est.particulas||(est.solo&&n!==est.solo)){pA.setMatrixAt(id,NOVA);pG.setMatrixAt(id,NOVA);continue;}
           const f1=rn(k*7.7+n*3)*6.283,ro=Math.sqrt(rn(k*5.3+n))*10;if(s<L1){v.via.getPointAt(s/L1,tmp);tmp.x+=ro*Math.cos(f1)*.8;tmp.y+=ro*Math.sin(f1)*.8;tmp.z+=ro*Math.cos(f1+1.7)*.8;}else{/* ya adentro: baja con el pistón y da vueltas */const e=Math.min((s-L1)/160,1),an=f1+(s-L1)*.012,rr=Math.sqrt(rn(k*9.1+n))*42*(.35+.65*e),yt=6-e*(6-(q.y+4)*(.12+.86*rn(k*2.3+n*7)));tmp.set(rr*Math.cos(an),Math.max(yt,q.y+3),CIL[i]+rr*Math.sin(an)).applyMatrix4(M);}
           const go=k%3===0,r=(go?1.5:1.25)*(1-ss(610,700,c))*ss(0,25,s);o.position.copy(tmp);o.scale.setScalar(Math.max(r,1e-4));o.updateMatrix();(go?pG:pA).setMatrixAt(id,o.matrix);(go?pA:pG).setMatrixAt(id,NOVA);}}
       /* escape: 112° a 384° */
-      {const v=VE[n];for(let k=0;k<NP;k++){const id=(n-1)*NP+k,u=rn(k+n*31),c0=120+Math.pow(u,1.5)*235,c1=c<100?c+720:c,s=(c1-c0)*(3.0+1.2*rn(k*3.7+n));if(!est.particulas||s<=0||s>v.larga){pE.setMatrixAt(id,NOVA);continue;}
-          v.via.getPointAt(s/v.larga,tmp);const f1=rn(k*7.7+n*5)*6.283,ro=Math.sqrt(rn(k*5.9+n))*11;tmp.x+=ro*Math.cos(f1);tmp.y+=ro*Math.sin(f1);tmp.z+=ro*Math.cos(f1+1.7);const r=2.1*ss(0,30,s)*(1-ss(.85,1,s/v.larga));o.position.copy(tmp);o.scale.setScalar(Math.max(r,1e-4));o.updateMatrix();pE.setMatrixAt(id,o.matrix);const ca=Math.exp(-s/330);cc.setRGB(.42+2.6*ca,.36+.72*ca,.33+.10*ca);pE.setColorAt(id,cc);}}
+      {const v=VE[n];for(let k=0;k<NP;k++){const id=(n-1)*NP+k,u=rn(k+n*31),c0=120+Math.pow(u,1.5)*235,c1=c<100?c+720:c,s=(c1-c0)*(3.0+1.2*rn(k*3.7+n));if(!est.particulas||(est.solo&&n!==est.solo)||s<=0||s>Math.min(v.larga,est.corto)){pE.setMatrixAt(id,NOVA);continue;}
+          v.via.getPointAt(s/v.larga,tmp);const f1=rn(k*7.7+n*5)*6.283,ro=Math.sqrt(rn(k*5.9+n))*11;tmp.x+=ro*Math.cos(f1);tmp.y+=ro*Math.sin(f1);tmp.z+=ro*Math.cos(f1+1.7);const r=2.1*ss(0,30,s)*(1-ss(.70,1,s/Math.min(v.larga,est.corto)));o.position.copy(tmp);o.scale.setScalar(Math.max(r,1e-4));o.updateMatrix();pE.setMatrixAt(id,o.matrix);const ca=Math.exp(-s/330);cc.setRGB(.42+2.6*ca,.36+.72*ca,.33+.10*ca);pE.setColorAt(id,cc);}}
     }
     for(const a of [aY,aC,aS])a.needsUpdate=true;for(const q of [pA,pG,pE])q.instanceMatrix.needsUpdate=true;pE.instanceColor.needsUpdate=true;
     F.sort((a,b)=>b[0]-a[0]);L.forEach((l,i)=>{const f=F[i];if(!f){l.intensity=0;return;}const {b,j}=cil(f[1]),k=b>0?j:3-j;l.position.set(8,Math.max(f[2]*.45,-34)+6,CIL[k]).applyMatrix4(MBs[b]);l.intensity=f[0]*.62*est.luz;});
