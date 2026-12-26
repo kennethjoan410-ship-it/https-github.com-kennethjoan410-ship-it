@@ -4,19 +4,20 @@
 # deja: js/tiempos.js (lo leen el dibujo y el sonido) y <carpeta de trabajo>/voz_chepe.wav, voz_tavo.wav
 import sys,json,subprocess,os,numpy as np
 SR=48000;TV,W=sys.argv[1:3];TOTAL=float(sys.argv[3]) if len(sys.argv)>3 else 55.0;VEL=float(sys.argv[4]) if len(sys.argv)>4 else 1.0
-V=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));E=os.environ.get('VOCES_CHEPE','');os.makedirs(W,exist_ok=True)
+V=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));os.makedirs(W,exist_ok=True)
 # ---------- escenas, en pulsos de la música ----------
 ESC=[('gancho',11),('dentro',5),('ocho',6),('uve',6),('chispa',12),('ciguenal',10),('pasos',14),('juntos',10),('turnos',12),('vuelta',10),('porque',4),('aceite',8),('agua',8),('elefante',10),('remate',9),('armar',5)]
 NP=sum(n for _,n in ESC);B=TOTAL/NP;S={};q=0
 for k,n in ESC: S[k]=q*B;q+=n
-# ---------- frases de Don Chepe que ya estaban grabadas: archivo, de dónde a dónde, y sus palabras ----------
-CH={'D1':('ep4/voz/orig/L05.wav',0,1.862,[('¡Vamos',0,.40),('a',.42,.56),('verlo',.58,.80),('por',.82,.96),('dentro!',.98,1.65)]),
- 'D2':('hidro/voz/L04.wav',0,4.72,[('La',0,.14),('bujía',.16,.54),('da',.56,.72),('una',.74,.88),('chispa,',.90,1.52),('la',1.80,1.90),('gasolina',1.92,2.32),('explota',2.34,2.88),('y',2.94,3.20),('empuja',3.30,3.74),('el',3.78,3.86),('pistón.',3.88,4.50)]),
- 'D3':('hidro/voz/L04.wav',4.80,8.815,[('Así',4.88,5.12),('gira',5.14,5.46),('el',5.48,5.54),('cigüeñal.',5.56,6.24),('¡Más',6.44,6.72),('de',6.76,6.94),('tres',6.96,7.18),('mil',7.22,7.54),('vueltas',7.58,7.98),('por',8.00,8.12),('minuto!',8.14,8.70)]),
- 'D4':('goticas/voz/orig/L04.wav',0,1.40,[('¡No!',0,.52),('¡No!',.76,1.24)]),
- 'D5':('hidro/voz/L09.wav',2.90,4.54,[('…para',2.94,3.28),('que',3.32,3.46),('nada',3.48,3.76),('reviente.',3.78,4.36)]),
- 'D6':('ep4/voz/orig/L02.wav',0,.655,[('¡Uy…!',0,.60)]),
- 'D7':('planta/voz/L08.wav',0,1.645,[('¡Y',0,.22),('a',.24,.33),('armarla',.34,.80),('otra',.82,.97),('vez!',.98,1.40)])}
+# ---------- frases de Don Chepe que ya estaban grabadas en otros episodios (sonido/voz/D1.flac…): cuánto duran y sus palabras ----------
+CH={
+ 'D1':(1.862,[('¡Vamos',0,0.4),('a',0.42,0.56),('verlo',0.58,0.8),('por',0.82,0.96),('dentro!',0.98,1.65)]),
+ 'D2':(4.72,[('La',0,0.14),('bujía',0.16,0.54),('da',0.56,0.72),('una',0.74,0.88),('chispa,',0.9,1.52),('la',1.8,1.9),('gasolina',1.92,2.32),('explota',2.34,2.88),('y',2.94,3.2),('empuja',3.3,3.74),('el',3.78,3.86),('pistón.',3.88,4.5)]),
+ 'D3':(4.015,[('Así',0.08,0.32),('gira',0.34,0.66),('el',0.68,0.74),('cigüeñal.',0.76,1.44),('¡Más',1.64,1.92),('de',1.96,2.14),('tres',2.16,2.38),('mil',2.42,2.74),('vueltas',2.78,3.18),('por',3.2,3.32),('minuto!',3.34,3.9)]),
+ 'D4':(1.4,[('¡No!',0,0.52),('¡No!',0.76,1.24)]),
+ 'D5':(1.64,[('…para',0.04,0.38),('que',0.42,0.56),('nada',0.58,0.86),('reviente.',0.88,1.46)]),
+ 'D6':(0.655,[('¡Uy…!',0,0.6)]),
+ 'D7':(1.645,[('¡Y',0,0.22),('a',0.24,0.33),('armarla',0.34,0.8),('otra',0.82,0.97),('vez!',0.98,1.4)])}
 # ---------- cómo se escriben las palabras de Tavo en los subtítulos (el número = cuántas palabras dichas junta) ----------
 from frases import TX
 PA=json.load(open(TV+'/palabras.json'));TA={}
@@ -36,7 +37,7 @@ N=int(round(TOTAL*SR));PI={'chepe':np.zeros(N),'tavo':np.zeros(N)};LI=[];cache={
 for z,(f,i0,i1,esc,p,*cabe) in enumerate(PON):
     sig_=PON[z+1] if z+1<len(PON) else None;cupo=(S[sig_[3]]+sig_[4]*B if sig_ else TOTAL)-(S[esc]+p*B)-(.05 if not cabe else 0);cupo=min(cupo,cabe[0]*B) if cabe else cupo   # segundos libres antes de la frase que sigue
     q='chepe' if f[0]=='D' else 'tavo'
-    if q=='chepe': src,a0,a1,ws=CH[f];at=1.0;src=E+'/'+src;ws=ws[i0:i1+1]
+    if q=='chepe': a1,ws=CH[f];a0=0;at=1.0;src=f'{V}/sonido/voz/{f}.flac';ws=ws[i0:i1+1]
     else:
         at=VEL;src=f'{TV}/{f}.wav';todas=[(w,a/at,b/at) for w,a,b in TA[f]];ws=todas[i0:i1+1];ini=todas[i0-1][2] if i0 else -9;sig=todas[i1+1][1] if i1+1<len(todas) else 1e9
         a0=max(ws[0][1]-min(.07,max(0,(ws[0][1]-ini)/2)),0);a1=ws[-1][2]+min(.16,max(.01,(sig-ws[-1][2])/2))
