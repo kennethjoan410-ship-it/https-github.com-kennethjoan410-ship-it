@@ -10,21 +10,21 @@ float rr(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix(mix
 export function crearGas(mo){
   const {MBs,G,g}=mo,grupo=new THREE.Group();g.add(grupo);
   const ge=new THREE.CylinderGeometry(50.3,50.3,1,40,1,false);ge.translate(0,.5,0);const n8=()=>new THREE.InstancedBufferAttribute(new Float32Array(8),1).setUsage(THREE.DynamicDrawUsage),aY=n8(),aC=n8(),aB=n8();ge.setAttribute('aY',aY);ge.setAttribute('aC',aC);ge.setAttribute('aB',aB);
-  const U={uK:{value:1},uMez:{value:1},uFue:{value:1},uHum:{value:1}};
+  const U={uK:{value:1},uMez:{value:1},uFue:{value:1},uHum:{value:1},uFino:{value:1}};/* uFino 0 = llama sencilla: para velocidad real, donde se juntan muchas fotos y el detalle no se ve */
   const mt=new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,side:THREE.FrontSide,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendEquation:THREE.AddEquation,
     vertexShader:`attribute float aY,aC,aB;varying vec3 vL,vO;varying float vY,vC,vB;void main(){vec3 p=position;float top=37.;p.y=mix(aY,top,position.y);vL=p;vY=aY;vC=aC;vB=aB;mat4 m=modelMatrix*instanceMatrix;vO=(inverse(m)*vec4(cameraPosition,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*m*vec4(p,1.);}`,
-    fragmentShader:`varying vec3 vL,vO;varying float vY,vC,vB;uniform float uK,uMez,uFue,uHum;${NOI}
+    fragmentShader:`varying vec3 vL,vO;varying float vY,vC,vB;uniform float uK,uMez,uFue,uHum,uFino;${NOI}
       void main(){vec3 d=normalize(vL-vO);float t0=dot(vL-vO,d);/* salida del cilindro */vec2 q=vO.xz,e=d.xz;float a=dot(e,e),b=dot(q,e),cc=dot(q,q)-50.3*50.3,h=b*b-a*cc;float t1=h>0.?(-b+sqrt(h))/max(a,1e-6):t0;float ty=d.y>0.?(37.-vO.y)/max(d.y,1e-6):(vY-vO.y)/min(d.y,-1e-6);t1=min(t1,ty);if(t1<=t0)discard;
         float k=vC>360.?vC-720.:vC;float V=max((-vY)+16.,1.);/* alto promedio del gas */
         float rf=smoothstep(-18.,30.,k)*125.;bool ley=k>-20.&&k<200.;float T=k<14.?1.:exp(-(k-14.)/42.),TF=(k<24.?1.:exp(-(k-24.)/78.))*smoothstep(150.,100.,k);
-        const int N=15;float dt=(t1-t0)/float(N),j=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))));vec3 col=vec3(0.);float al=0.;vec3 bu=vec3(29.,15.5,vB);
-        for(int i=0;i<N;i++){vec3 p=vO+d*(t0+dt*(float(i)+j));float r=length(p.xz);float te=r<47.4?14.+.4245*(p.x-4.)+1.2:0.;te=max(te,0.);float m=smoothstep(.0,2.5,te-p.y)*smoothstep(50.3,48.5,r)*smoothstep(0.,2.,p.y-vY);if(m<=0.)continue;
+        int N=uFino>.5?15:8;float dt=(t1-t0)/float(N),j=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))));vec3 col=vec3(0.);float al=0.;vec3 bu=vec3(29.,15.5,vB);
+        for(int i=0;i<15;i++){if(i>=N||al>.985)break;vec3 p=vO+d*(t0+dt*(float(i)+j));float r=length(p.xz);float te=r<47.4?14.+.4245*(p.x-4.)+1.2:0.;te=max(te,0.);float m=smoothstep(.0,2.5,te-p.y)*smoothstep(50.3,48.5,r)*smoothstep(0.,2.,p.y-vY);if(m<=0.)continue;
           float n1=rr(p*.055+vec3(vC*.03,-vC*.05,vB))*.65+rr(p*.13+vec3(3.,-vC*.09,vB*2.))*.35;float quem=0.;if(k>-18.&&k<=360.)quem=k>40.?1.:smoothstep(-9.,9.,rf*(.72+.55*n1)-length(p-bu));
           /* mezcla fresca: más densa mientras más se aprieta */
           float fr=(vC>335.||k<45.)?1.-quem:0.;float dens=fr*.0052*pow(104./V,.62)*(.55+.9*n1)*uMez;vec3 cm=mix(vec3(.30,.66,1.),vec3(.52,.84,1.),n1);float go=smoothstep(.80,.93,rr(p*.36+vec3(0.,vC*.05,vB)));cm=mix(cm,vec3(1.,.80,.36),go*.8);dens*=1.+go*2.2;
           /* llama */
           float f=quem*TF*(k<150.?1.:0.),df=0.;vec3 cf=vec3(0.);
-          if(f>.004){/* lenguas de fuego: ruido torcido, rojo oscuro en las orillas y casi blanco en el corazón */vec3 h=vec3(0.,-k*.10,vB),q=p+20.*(vec3(rr(p*.050+h),rr(p*.050+h+7.),rr(p*.050+h+13.))-.5);float le=(1.-abs(2.*rr(q*.070+vec3(0.,-k*.12,vB))-1.))*.66+(1.-abs(2.*rr(q*.165+vec3(5.,-k*.20,vB*1.7))-1.))*.34,cal=clamp(TF*(.06+1.18*le*le+.08*le),0.,1.);
+          if(f>.004){/* lenguas de fuego: ruido torcido, rojo oscuro en las orillas y casi blanco en el corazón */vec3 h=vec3(0.,-k*.10,vB),q=uFino>.5?p+20.*(vec3(rr(p*.050+h),rr(p*.050+h+7.),rr(p*.050+h+13.))-.5):p;float le=1.-abs(2.*rr(q*.070+vec3(0.,-k*.12,vB))-1.);if(uFino>.5)le=le*.66+(1.-abs(2.*rr(q*.165+vec3(5.,-k*.20,vB*1.7))-1.))*.34;float cal=clamp(TF*(.06+1.18*le*le+.08*le),0.,1.);
             cf=mix(vec3(.30,.010,.0),vec3(1.,.085,.004)*.95,smoothstep(.08,.30,cal));cf=mix(cf,vec3(1.,.27,.010)*1.45,smoothstep(.28,.56,cal));cf=mix(cf,vec3(1.,.60,.09)*2.5,smoothstep(.58,.92,cal));cf+=vec3(1.,.50,.12)*3.4*quem*(1.-quem)*smoothstep(46.,8.,k);
             df=f*.115*pow(60./(V+22.),.50)*(.22+1.05*smoothstep(.20,.66,le))*uFue;}
           /* gas quemado */

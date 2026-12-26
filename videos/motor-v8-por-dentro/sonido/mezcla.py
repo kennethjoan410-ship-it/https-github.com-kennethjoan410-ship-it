@@ -84,7 +84,7 @@ g1,g2,s0=P('gancho',3.5),P('gancho',7),S['dentro']
 for i in range(int(4.2*14)): ev(.05+i/14,pop(1500+300*(i%2),.03),-31,-.5,'el contador corre' if i==0 else '')
 cambio(g1,.1,-14);ev(W('T1',5)+.05,sello((180,60)),-6,.1,'letrero ¡11,000!');ev(g2+.12,pop(620),-15,0,'pregunta')
 # las tres probaditas: explosión, motor a toda velocidad y elefante
-cambio(g2,-.1,-13);grande(g2+.09,1,-9,.1,.55);cambio(g2+B,.1,-13);ev(g2+B,aire(B+.05,300,4200,.75,1.0),-13,[.3,-.3],'probadita: a toda velocidad',.03,.05);cambio(g2+2*B,-.1,-13);ev(g2+2*B+.03,suelto('elefante1',.155,.56,170),-5,[-.1,.1],'probadita: el elefante',.02,.10);cambio(g2+3*B,0,-14)
+cambio(g2,-.1,-13);grande(g2,3,-9,.1,.55);cambio(g2+B,.1,-13);ev(g2+B,aire(B+.05,300,4200,.75,1.0),-13,[.3,-.3],'probadita: a toda velocidad',.03,.05);cambio(g2+2*B,-.1,-13);ev(g2+2*B+.03,suelto('elefante1',.155,.56,170),-5,[-.1,.1],'probadita: el elefante',.02,.10);cambio(g2+3*B,0,-14)
 # 2. dentro
 for i in(0,1): ev(s0+.03+.09*i,pop(430+130*i),-14,-.2+.4*i,'título')
 for i,k in enumerate((93,97,100,104,105,109,112)): ev(s0+.34+.15*i,tono(440*2**((k-69)/12),1.0,.32,((1,1),(2.0,.25),(3.01,.10))),-19+i*.4,-.5+i*.16,'el metal se vuelve vidrio',.012,.3)
