@@ -6,10 +6,13 @@ import * as THREE from 'three';
 export const lin=(h)=>{const c=new THREE.Color(h);return [c.r,c.g,c.b];};
 export function geoDe(m,extra){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(m.pos,3));g.setAttribute('normal',new THREE.BufferAttribute(m.nor,3));g.setIndex(new THREE.BufferAttribute(m.idx,1));if(extra)for(const k in extra)g.setAttribute(k,extra[k]);return g;}
 
+/* tamaño del personaje: si sale chiquito (por ejemplo 0.06), el relieve de la tela se achica igual y no se ve arrugada */
+export const ESCALA={value:1};
 const RUIDO=`
+uniform float uEscala;
 float hh(vec3 p){p=fract(p*0.3183099+.1);p*=17.0;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float rr(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix(mix(hh(i),hh(i+vec3(1,0,0)),f.x),mix(hh(i+vec3(0,1,0)),hh(i+vec3(1,1,0)),f.x),f.y),mix(mix(hh(i+vec3(0,0,1)),hh(i+vec3(1,0,1)),f.x),mix(hh(i+vec3(0,1,1)),hh(i+vec3(1,1,1)),f.x),f.y),f.z);}
-vec3 bultos(vec3 vp,vec3 n,float h){vec3 dx=dFdx(vp),dy=dFdy(vp);float hx=dFdx(h),hy=dFdy(h);vec3 r1=cross(dy,n),r2=cross(n,dx);float det=dot(dx,r1);vec3 g=sign(det)*(hx*r1+hy*r2);float ad=abs(det),lg=length(g),mx=ad*.9;if(lg>mx)g*=mx/max(lg,1e-20);return normalize(ad*n-g+n*1e-14);}
+vec3 bultos(vec3 vp,vec3 n,float h){h*=uEscala;vec3 dx=dFdx(vp),dy=dFdy(vp);float hx=dFdx(h),hy=dFdy(h);vec3 r1=cross(dy,n),r2=cross(n,dx);float det=dot(dx,r1);vec3 g=sign(det)*(hx*r1+hy*r2);float ad=abs(det),lg=length(g),mx=ad*.9;if(lg>mx)g*=mx/max(lg,1e-20);return normalize(ad*n-g+n*1e-14);}
 float fil(float q){return 1.-smoothstep(.05,.15,fwidth(q));}
 `;
 const LUZ=THREE.ShaderChunk.lights_physical_pars_fragment;
@@ -23,7 +26,7 @@ export function centroide(s){s.vertexShader=s.vertexShader.replace('#include <no
 /* base común: piel/tela con envoltura de luz (uEnv) para que la sombra no corte en seco, y rincones oscuros (aAO) */
 export function base(m,{envoltura=[0.3,0.3,0.3],varV='',cuerpoV='',varF='',color='',rugo='',normal='',brillo='',final='',uniforms={},ao=true,aoDir=0.35}={}){
   m.userData.u=uniforms;
-  m.onBeforeCompile=(s)=>{Object.assign(s.uniforms,uniforms);centroide(s);
+  m.onBeforeCompile=(s)=>{Object.assign(s.uniforms,uniforms,{uEscala:ESCALA});centroide(s);
     s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>
       attribute vec3 aRest;${ao?'attribute float aAO;centroid varying float vAO;':''}centroid varying vec3 vRest;${varV}`)
       .replace('#include <begin_vertex>',`#include <begin_vertex>

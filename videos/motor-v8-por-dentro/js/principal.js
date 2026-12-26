@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {crearPersonaje} from '../../../personajes/v2/personaje.js';
+import {ESCALA} from '../../../personajes/v2/materiales.js';
 import '../../../personajes/v2/tavo.js';
 import {crearLente} from '../../../personajes/v2/lente.js';
 import {cl,lerp,ss} from '../../../personajes/v2/sdf.js';
@@ -61,8 +62,8 @@ function toma(t){for(const k in anclas)delete anclas[k];const ph=fi(t);mo.poner(
   mo.g.position.x=0;mo.g.rotation.z=0;
   if(t<C.d){/* un cilindro partido a la mitad */
     velo.visible=true;velo.material.uniforms.k.value=1;taller.deco.visible=false;mo.sinFrente(true);mo.ver(false,...mo.CADENA);M.cortar([[[0,0,1,178.8]]]);const [p,l,f]=vC(t);const g=Math.exp(-Math.max(t-6.36,0)*7)*(t>6.36?1:0);camara([p[0]+.006*g*Math.sin(t*90),p[1]+.006*g*Math.cos(t*77),p[2]],l,f,t,{sem:1,mano:.32});
-    const en=ss(C.c+.02,C.c+.34,t),re=1+.25*Math.sin(Math.min((t-C.c)*7,Math.PI))*(1-en);llave.visible=true;llave.position.set(.087+.002*vaiven(t,3,1),.409+.003*Math.sin(t*2.1)-.004*g,.44);llave.rotation.set(.03+.02*Math.sin(t*1.7),.16,-.02+.02*Math.sin(t*1.3)+.06*g);llave.updateMatrixWorld(true);mini.scale.setScalar(.060*Math.max(en*re,.001));mini.position.copy(llave.position);mini.rotation.copy(llave.rotation);mini.updateMatrixWorld(true);
-    const ob=mm(150,190-(t>7.2?50*ss(7.2,8.2,t):0),178);A.chepe2.c['pos.0']&&0;vive(chepe,'chepe',A.chepe2,t,{mira:ob,wm:.8,toque:p=>{p.pos=[-.52,.02,0];}});vive(tavo,'tavo',A.tavo2,t,{mira:ob,wm:.9,toque:p=>{p.pos=[.34,.05,p.pos[2]*1.6];p.pecho.incl-=.30*g;p.cad.z-=.02*g;}});
+    const en=ss(C.c+.02,C.c+.34,t),re=1+.25*Math.sin(Math.min((t-C.c)*7,Math.PI))*(1-en);llave.visible=true;llave.position.set(.091+.002*vaiven(t,3,1),.409+.003*Math.sin(t*2.1)-.004*g,.44);llave.rotation.set(.03+.02*Math.sin(t*1.7),.16,-.02+.02*Math.sin(t*1.3)+.06*g);llave.updateMatrixWorld(true);mini.scale.setScalar(.060*Math.max(en*re,.001));mini.position.copy(llave.position);mini.rotation.copy(llave.rotation);mini.updateMatrixWorld(true);
+    const ob=mm(150,190-(t>7.2?50*ss(7.2,8.2,t):0),178);A.chepe2.c['pos.0']&&0;vive(chepe,'chepe',A.chepe2,t,{mira:ob,wm:.8,toque:p=>{p.pos=[-.45,.02,0];}});vive(tavo,'tavo',A.tavo2,t,{mira:ob,wm:.9,toque:p=>{p.pos=[.34,.05,p.pos[2]*1.6];p.pecho.incl-=.30*g;p.cad.z-=.02*g;}});
     anclas.bujia=punto(M4bujia);anclas.piston=punto(mm(...piston1(ph)));foco*=.86;ap=3.2;ao=.75;rAO=.05;return;}
   chepe.root.visible=tavo.root.visible=false;
   if(t<C.e){/* solo lo que se mueve: pistones, bielas, cigüeñal y válvulas */
@@ -78,7 +79,7 @@ const rpm=(t)=>t<1.6?780+20*Math.sin(t*5):t<C.e?800:t<12.0?lerp(800,3000,ss(C.e,
 const VER=Q.has('ver')?Q.get('ver').split(',').map(Number):null;/* para revisar desde otro lado: ?ver=x,y,z,ax,ay,az,fov */
 let marcas=null;
 async function renderAt(t){t=cl(t,0,DUR-.001);const w0=performance.now();toma(t);if(VER){cam.position.set(VER[0],VER[1],VER[2]);cam.up.set(0,1,0);cam.lookAt(VER[3],VER[4],VER[5]);cam.fov=VER[6]||30;cam.updateProjectionMatrix();cam.updateMatrixWorld(true);foco=Math.hypot(VER[0]-VER[3],VER[1]-VER[4],VER[2]-VER[5]);}
-  const chi=t>=C.c&&t<C.d?2:0;orden(chepe.root,chi);orden(tavo.root,chi);orden(mini,chi);LG.t.value=t;const w1=performance.now();mo.antes(cam,r,W*ESC,H*ESC);lente.dibujar(s,cam,{foco,apertura:ap,ao,radioAO:rAO,umbral:1.3});
+  const chi=t>=C.c&&t<C.d?2:0;ESCALA.value=chi?.060:1;orden(chepe.root,chi);orden(tavo.root,chi);orden(mini,chi);LG.t.value=t;const w1=performance.now();mo.antes(cam,r,W*ESC,H*ESC);lente.dibujar(s,cam,{foco,apertura:ap,ao,radioAO:rAO,umbral:1.3});
   x.setTransform(1,0,0,1,0,0);x.drawImage(gl,0,0,cv.width,cv.height);const w2=performance.now();x.setTransform(ESC,0,0,ESC,0,0);if(!Q.has('nohud'))rotulos(t);marcas=[w1-w0,w2-w1,performance.now()-w2];}
 function rotulos(t){gr.titulo(t,{a:.12,b:1.62,y:398,L:[['UN MOTOR V8',122,'#ffffff'],['POR DENTRO',122,'#ffb02e']]});gr.lenta(t,2.30,C.e+.35);
   gr.senala(t,{a:4.12,b:5.42,txt:'BUJÍA',p:anclas.bujia,q:[800,430],color:'#2f8fe0'});gr.pum(t,{a:6.36,b:7.16,txt:'¡PUM!',X:330,Y:640,tam:150});gr.senala(t,{a:7.72,b:C.d-.02,txt:'PISTÓN',p:anclas.piston,q:[290,560],color:'#e8402f'});gr.senala(t,{a:9.40,b:C.e-.02,txt:'CIGÜEÑAL',p:anclas.ciguenal,q:[730,1320],color:'#8a4fe0'});

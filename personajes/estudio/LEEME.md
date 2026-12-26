@@ -4,7 +4,7 @@ Los programas con los que se hacen los episodios. Los del episodio 4 sirven de p
 
 | Archivo | Para qué sirve |
 |---|---|
-| `exportar.js` | Convierte la página de un episodio en MP4, cuadro por cuadro. Sirve para cualquier episodio. |
+| `exportar.js` | Convierte la página de un episodio en MP4, cuadro por cuadro. Sirve para cualquier episodio, y también para volver a dibujar solo unos cuadros de un video ya exportado. |
 | `fotos.mjs` | Saca fotos de una página en los segundos que se pidan y las junta en una hoja. Sirve para revisar antes de hacer el video. |
 | `pagina_voz.py` | Pone en la página los tiempos de la voz: subtítulos palabra por palabra y movimiento de la boca. |
 | `ep3_tiempos.py` | En qué segundo pasa cada cosa en pantalla (pasos, golpes, truenos). Lo usan la música y la mezcla. |
