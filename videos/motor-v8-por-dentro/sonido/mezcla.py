@@ -65,7 +65,7 @@ for h,k in enumerate(KS):
 RA=media(RA,96);viva=ss(.10,.42,RA);dentro=np.zeros(N)
 for k in('dentro','ciguenal','vuelta'): dentro[int(S[k]*SR):int(FIN(k)*SR)]=1
 MO=MO*viva[:,None];i=int(.4*SR);MO/=np.sqrt((oido(MO[i:int(3.6*SR)].mean(1))**2).mean())
-niv=np.full(N,-5.5);niv[:int(S["dentro"]*SR)]=-3.0;niv[int(S['dentro']*SR):int(S['ocho']*SR)]=-5.0;niv[int(S['ciguenal']*SR):int(S['pasos']*SR)]=-3.5;niv[int(S['vuelta']*SR):int(S['porque']*SR)]=-3.0;niv[int(S['remate']*SR):]=-5.0
+niv=np.full(N,-5.5);niv[:int(S["dentro"]*SR)]=-3.0;niv[int(S['dentro']*SR):int(S['ocho']*SR)]=-5.0;niv[int(S['ciguenal']*SR):int(S['pasos']*SR)]=-3.5;niv[int(S['vuelta']*SR):int(S['porque']*SR)]=-3.0;niv[int(S['remate']*SR):]=-5.0;niv[int(P('gancho',8)*SR):int(P('gancho',9)*SR)]+=4
 MO=MO*(db(VOZ+media(niv,960)))[:,None];MO=MO+filt(MO,None,260)*(dentro*.6)[:,None]
 # en cámara lenta cada explosión se oye una por una
 NB={'dentro':(-4.5,.75),'uve':(-13,.6),'ciguenal':(-7.5,.45),'pasos':(-15,.5),'turnos':(-5.0,.50),'vuelta':(-6.0,.46),'porque':(-15,.5),'agua':(-15,.4),'remate':(-7,.4)}
@@ -80,9 +80,11 @@ def grande(t,c,nv,pan=0.0,largo=1.35): ev(t,bum(c,largo,(230,58),1.05,9),nv,pan,
 # ---------- lo que se ve, escena por escena ----------
 fe=lambda g,q=1:pega(suelto('fierro1',tono_=g),metal(900*g,.22,.05,q),.35)
 # 1. gancho
-g1,g2,s0=P('gancho',3.5),P('gancho',6),S['dentro']
+g1,g2,s0=P('gancho',3.5),P('gancho',7),S['dentro']
 for i in range(int(4.2*14)): ev(.05+i/14,pop(1500+300*(i%2),.03),-31,-.5,'el contador corre' if i==0 else '')
-cambio(g1,.1,-14);ev(W('T1',5)+.05,sello((180,60)),-6,.1,'letrero ¡11,000!');cambio(g2,-.1,-15);ev(g2+.12,pop(620),-15,0,'pregunta')
+cambio(g1,.1,-14);ev(W('T1',5)+.05,sello((180,60)),-6,.1,'letrero ¡11,000!');ev(g2+.12,pop(620),-15,0,'pregunta')
+# las tres probaditas: explosión, motor a toda velocidad y elefante
+cambio(g2,-.1,-13);grande(g2+.09,1,-9,.1,.55);cambio(g2+B,.1,-13);ev(g2+B,aire(B+.05,300,4200,.75,1.0),-13,[.3,-.3],'probadita: a toda velocidad',.03,.05);cambio(g2+2*B,-.1,-13);ev(g2+2*B+.03,suelto('elefante1',.155,.56,170),-5,[-.1,.1],'probadita: el elefante',.02,.10);cambio(g2+3*B,0,-14)
 # 2. dentro
 for i in(0,1): ev(s0+.03+.09*i,pop(430+130*i),-14,-.2+.4*i,'título')
 for i,k in enumerate((93,97,100,104,105,109,112)): ev(s0+.34+.15*i,tono(440*2**((k-69)/12),1.0,.32,((1,1),(2.0,.25),(3.01,.10))),-19+i*.4,-.5+i*.16,'el metal se vuelve vidrio',.012,.3)
@@ -160,7 +162,7 @@ lz=D-.42;t=t_(.34);ev(lz,filt(np.sign(np.sin(2*np.pi*np.cumsum(70-120*t)/SR)),70
 
 # ---------- música ----------
 b=BA.Banda(D);pz=MUS.Pieza(B);TV=P('vuelta',4)
-X={'gancho':dict(g1=P('gancho',3.5),g2=P('gancho',6)),'ocho':dict(bolas=[W('T2',0)+.05+i*.095 for i in range(8)],c1=W('T2',2),c2=W('T2',4)),'uve':dict(tr=W('T2',5)-.02,v8=W('T2',11)-.02),'chispa':dict(ex=W('D2',7),gas=W('D2',5),baja=W('D2',9)),
+X={'gancho':dict(g1=P('gancho',3.5),g2=P('gancho',7)),'ocho':dict(bolas=[W('T2',0)+.05+i*.095 for i in range(8)],c1=W('T2',2),c2=W('T2',4)),'uve':dict(tr=W('T2',5)-.02,v8=W('T2',11)-.02),'chispa':dict(ex=W('D2',7),gas=W('D2',5),baja=W('D2',9)),
  'ciguenal':dict(exp=EX['ciguenal'],real=W('D3',7)),'pasos':dict(c1=P('pasos',6),tarj=[W('T3',4)-.08+.09*i for i in range(4)]),'juntos':dict(j=P('juntos',5),no1=W('D4',0),no2=W('D4',1)),'turnos':dict(t0=P('turnos',4)),'vuelta':dict(tv=TV),
  'elefante':dict(ex=W('T8',4),el=W('T8',7)),'remate':dict(meta=TMETA,maq=W('T9',2),toca=S['remate']+2.62,uy=WE('D6',0)-.25)}
 for k in KS: getattr(pz,k)(b,S[k],int(round((FIN(k)-S[k])/B)),X.get(k,{}))

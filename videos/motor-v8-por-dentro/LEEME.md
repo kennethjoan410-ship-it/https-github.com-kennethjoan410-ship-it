@@ -8,15 +8,15 @@ Un V8 clásico modelado pieza por pieza, con medidas reales (diámetro 101.6 mm,
 - `js/gas.js` mezcla, chispa, llama y humo. `js/estudio.js` luces que se reflejan en el metal.
 - `js/guion.js` + `js/tiempos.js` en qué segundo pasa cada cosa. `tiempos.js` lo escribe `sonido/armar.py` a partir de las voces; no se edita a mano.
 - `js/giro.js` cuánto va girando el motor en cada instante. Lo usan el dibujo y el sonido, así cada explosión se oye justo cuando se ve. El motor siempre va a las mismas vueltas; lo que se frena es el tiempo («cámara lenta»).
-- `js/escenas.js` las 16 escenas: cámara, qué piezas se ven, letreros. `js/actuaciones.js` lo que hacen Don Chepe y Tavo, amarrado a cada palabra. `js/graficos.js` letras, contador y papelitos. `js/liquidos.js` agua y aceite. `js/taller.js` el taller.
-- `js/principal.js` dibuja cada cuadro. En velocidad real junta hasta 14 fotos por cuadro, para que se vea el movimiento como en una cámara de verdad.
+- `js/escenas.js` las 16 escenas: cámara, qué piezas se ven, letreros. Las tres probaditas del gancho son pedacitos de otras escenas (`PRO`), sin personajes. `js/actuaciones.js` lo que hacen Don Chepe y Tavo, amarrado a cada palabra. `js/graficos.js` letras, contador y papelitos. `js/liquidos.js` agua y aceite. `js/taller.js` el taller.
+- `js/principal.js` dibuja cada cuadro. En velocidad real suma la luz de hasta 14 fotos por cuadro, para que el movimiento y el fuego se vean como en una cámara de verdad.
 - `sonido/motor.py` el motor hecho desde cero con su orden real de encendido · `sonido/musica.py` la música, original: la batería sigue las explosiones y cada cilindro es una nota, así que el orden 1-8-4-3-6-5-7-2 es la melodía · `sonido/mezcla.py` junta voces, motor, música y un sonido para cada cosa que se ve. `sonido/prueba.py` es la mezcla de la primera prueba (necesita los `js/` de ese momento, están en el historial).
 - `GUION.md` guion del video completo con sus datos verificados.
 - `prueba/e_prueba.js` revisa con números que nada choque y que las válvulas abran cuando deben: `node prueba/ver.mjs salida.jpg 1 8 8 e_prueba '[]'`.
 
 ## Hacer el video completo
 
-1. Cortar la voz de Tavo (una sola toma): `python3 -B sonido/cortar.py <toma.mp3> <carpeta de Tavo> [guías…]` → T1…T9.wav y `palabras.json` con el tiempo de cada palabra. Revisar `cortes.jpg`; si una palabra quedó mal, se corrige en `arreglos.json` y se corre de nuevo. Lo que dice Tavo está en `sonido/frases.py`.
+1. Cortar la voz de Tavo (una sola toma): `python3 -B sonido/cortar.py <toma.mp3> <carpeta de Tavo> [guías…]` → T1…T9.wav y `palabras.json` con el tiempo de cada palabra. Revisar `cortes.jpg`; si una palabra quedó mal, se corrige en `arreglos.json` y se corre de nuevo. Lo que dice Tavo está en `sonido/frases.py`. Si la voz se pasa antes por `personajes/estudio/voz_joven.py`, se agrega `voz=<toma_joven.wav>`.
 2. Acomodar las voces: `python3 -B sonido/armar.py <carpeta de Tavo> <trabajo> 55` (las frases de Don Chepe están en `sonido/voz/`). Pone las frases en los pulsos de la música y escribe `js/tiempos.js`.
 3. Sonido: `python3 -B sonido/mezcla.py <trabajo> <efectos sueltos>` → `assets/audio.m4a`.
 4. Fotos sueltas para revisar: `node personajes/estudio/fotos.mjs videos/motor-v8-por-dentro hoja.jpg 4 0.02,13.5,48.6 .5`.

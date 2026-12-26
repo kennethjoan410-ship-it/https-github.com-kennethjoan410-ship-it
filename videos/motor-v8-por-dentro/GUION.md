@@ -7,7 +7,7 @@ Estado: aprobado. Las escenas, la música y los efectos ya están; falta grabar 
 
 | Parte | Quién | Qué dice | Qué se ve |
 |---|---|---|---|
-| Gancho | T | Este motor va a explotar once mil veces… ¡antes de que termine este video! | Taller de día, el motor andando, empieza el contador |
+| Gancho | T | Este motor va a explotar once mil veces… ¡antes de que termine este video! | Taller de día, el motor andando, empieza el contador. Con «antes de que termine este video» salen tres probaditas rápidas: la explosión, el motor a toda velocidad y el elefante |
 | Adentro | DC | ¡Vamos a verlo por dentro! | El metal se vuelve vidrio y la cámara se mete |
 | Por qué «V8» | T | Ocho cilindros… cuatro y cuatro… ¡en V! ¡Por eso se llama V8! | Los ocho se prenden uno por uno y se dibuja la V |
 | La explosión | DC | La bujía da una chispa, la gasolina explota y empuja el pistón. Así gira el cigüeñal. ¡Más de tres mil vueltas por minuto! | Un cilindro partido a la mitad, en cámara lenta; los dos parados en una llave de tuercas. Letrero chiquito: «explota = se quema rapidísimo». Acercamiento a la bujía: «+12,000 voltios para saltar 1 milímetro» |

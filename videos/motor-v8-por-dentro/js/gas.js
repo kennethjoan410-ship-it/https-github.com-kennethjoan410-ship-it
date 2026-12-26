@@ -16,17 +16,20 @@ export function crearGas(mo){
     fragmentShader:`varying vec3 vL,vO;varying float vY,vC,vB;uniform float uK,uMez,uFue,uHum;${NOI}
       void main(){vec3 d=normalize(vL-vO);float t0=dot(vL-vO,d);/* salida del cilindro */vec2 q=vO.xz,e=d.xz;float a=dot(e,e),b=dot(q,e),cc=dot(q,q)-50.3*50.3,h=b*b-a*cc;float t1=h>0.?(-b+sqrt(h))/max(a,1e-6):t0;float ty=d.y>0.?(37.-vO.y)/max(d.y,1e-6):(vY-vO.y)/min(d.y,-1e-6);t1=min(t1,ty);if(t1<=t0)discard;
         float k=vC>360.?vC-720.:vC;float V=max((-vY)+16.,1.);/* alto promedio del gas */
-        float rf=smoothstep(-18.,30.,k)*125.;bool ley=k>-20.&&k<200.;float T=k<14.?1.:exp(-(k-14.)/42.);
+        float rf=smoothstep(-18.,30.,k)*125.;bool ley=k>-20.&&k<200.;float T=k<14.?1.:exp(-(k-14.)/42.),TF=(k<24.?1.:exp(-(k-24.)/78.))*smoothstep(150.,100.,k);
         const int N=15;float dt=(t1-t0)/float(N),j=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))));vec3 col=vec3(0.);float al=0.;vec3 bu=vec3(29.,15.5,vB);
         for(int i=0;i<N;i++){vec3 p=vO+d*(t0+dt*(float(i)+j));float r=length(p.xz);float te=r<47.4?14.+.4245*(p.x-4.)+1.2:0.;te=max(te,0.);float m=smoothstep(.0,2.5,te-p.y)*smoothstep(50.3,48.5,r)*smoothstep(0.,2.,p.y-vY);if(m<=0.)continue;
           float n1=rr(p*.055+vec3(vC*.03,-vC*.05,vB))*.65+rr(p*.13+vec3(3.,-vC*.09,vB*2.))*.35;float quem=0.;if(k>-18.&&k<=360.)quem=k>40.?1.:smoothstep(-9.,9.,rf*(.72+.55*n1)-length(p-bu));
           /* mezcla fresca: más densa mientras más se aprieta */
           float fr=(vC>335.||k<45.)?1.-quem:0.;float dens=fr*.0052*pow(104./V,.62)*(.55+.9*n1)*uMez;vec3 cm=mix(vec3(.30,.66,1.),vec3(.52,.84,1.),n1);float go=smoothstep(.80,.93,rr(p*.36+vec3(0.,vC*.05,vB)));cm=mix(cm,vec3(1.,.80,.36),go*.8);dens*=1.+go*2.2;
           /* llama */
-          float f=quem*T*(k<125.?1.:0.);float cal=clamp(T*(.55+.75*n1),0.,1.2);vec3 cf=mix(vec3(1.,.16,.02)*.9,vec3(1.,.48,.09)*2.2,smoothstep(.12,.45,cal));cf=mix(cf,vec3(1.,.84,.48)*4.6,smoothstep(.5,.98,cal));float df=f*.030*pow(60./(V+22.),.55)*smoothstep(.18,.62,n1+.25*T)*uFue;
+          float f=quem*TF*(k<150.?1.:0.),df=0.;vec3 cf=vec3(0.);
+          if(f>.004){/* lenguas de fuego: ruido torcido, rojo oscuro en las orillas y casi blanco en el corazón */vec3 h=vec3(0.,-k*.10,vB),q=p+20.*(vec3(rr(p*.050+h),rr(p*.050+h+7.),rr(p*.050+h+13.))-.5);float le=(1.-abs(2.*rr(q*.070+vec3(0.,-k*.12,vB))-1.))*.66+(1.-abs(2.*rr(q*.165+vec3(5.,-k*.20,vB*1.7))-1.))*.34,cal=clamp(TF*(.06+1.18*le*le+.08*le),0.,1.);
+            cf=mix(vec3(.30,.010,.0),vec3(1.,.085,.004)*.95,smoothstep(.08,.30,cal));cf=mix(cf,vec3(1.,.27,.010)*1.45,smoothstep(.28,.56,cal));cf=mix(cf,vec3(1.,.60,.09)*2.5,smoothstep(.58,.92,cal));cf+=vec3(1.,.50,.12)*3.4*quem*(1.-quem)*smoothstep(46.,8.,k);
+            df=f*.115*pow(60./(V+22.),.50)*(.22+1.05*smoothstep(.20,.66,le))*uFue;}
           /* gas quemado */
           float hu=quem*smoothstep(35.,120.,k)*(1.-smoothstep(300.,372.,k));float dh=hu*.0085*(.3+1.1*n1)*uHum;vec3 ch=mix(vec3(.30,.27,.26),vec3(.75,.30,.12),exp(-max(k-70.,0.)/45.)*.8);
-          float s=(dens+df+dh)*m*dt;float w=1.-exp(-s);vec3 c=(cm*dens*.95+cf*df+ch*dh)/max(dens+df+dh,1e-6);col+=(1.-al)*w*c;al+=(1.-al)*w*(df>dens+dh?.75:1.);}
+          float s=(dens+df+dh)*m*dt;float w=1.-exp(-s);vec3 c=(cm*dens*.95+cf*df+ch*dh)/max(dens+df+dh,1e-6);col+=(1.-al)*w*c;al+=(1.-al)*w*(df>dens+dh?.94:1.);}
         gl_FragColor=vec4(col*uK,al*uK);}`});
   const me=new THREE.InstancedMesh(ge,mt,8);me.frustumCulled=false;me.renderOrder=5;grupo.add(me);const zb=[];
   for(let n=1;n<=8;n++){const {b,j}=cil(n),i=b>0?j:3-j,s=i%2?-1:1;me.setMatrixAt(n-1,new THREE.Matrix4().copy(MBs[b]).multiply(new THREE.Matrix4().makeTranslation(0,0,CIL[i])));zb.push(-s*7.5);aB.setX(n-1,-s*7.5);}
@@ -35,7 +38,7 @@ export function crearGas(mo){
     fragmentShader:`varying vec2 u;varying float s;uniform float uRa;${NOI}void main(){float r=length(u),a=atan(u.y,u.x);float ra=pow(max(0.,rr(vec3(cos(a)*3.+s*40.,sin(a)*3.,s*17.))),3.)*exp(-r*3.2)*3.;float n=exp(-r*r*70.)*5.+exp(-r*r*12.)*.8+ra*uRa;n*=smoothstep(1.,.6,r)*smoothstep(0.,.25,s);gl_FragColor=vec4(vec3(.62,.80,1.)*n+vec3(1.)*exp(-r*r*120.)*4.*s,1.);}`});
   const ch=new THREE.InstancedMesh(pq,mc,8);ch.frustumCulled=false;ch.renderOrder=7;grupo.add(ch);const tip=[];for(let n=1;n<=8;n++){const {b,j}=cil(n),i=b>0?j:3-j,s=i%2?-1:1,p=V3(28.2,14.6,CIL[i]-s*7.5).applyMatrix4(MBs[b]);tip.push(p);ch.setMatrixAt(n-1,new THREE.Matrix4().makeTranslation(p.x,p.y,p.z));}
   /* luz de la explosión */
-  const L=[0,1].map(()=>{const l=new THREE.PointLight(0xff9a3c,0,.55,1.6);grupo.add(l);return l;});
+  const L=[0,1].map(()=>{const l=new THREE.PointLight(0xff7a1e,0,.55,1.6);grupo.add(l);return l;});
   /* partículas: aire con gasolina que entra y humo que sale, siguiendo los conductos de verdad */
   const NP=46,rn=(i)=>{const x=Math.sin(i*127.1+3.7)*43758.5453;return x-Math.floor(x);};const cam={A:[],E:[]};
   for(const v of VAL){const b=v.b,M=MBs[b],i=b>0?Math.floor((v.n-1)/2):3-Math.floor((v.n-1)/2),s=i%2?-1:1,L_=(x,y,z)=>V3(x,y,z).applyMatrix4(M);let pts;const va=(p,a)=>[4+Math.cos(23*rad)*p-Math.sin(23*rad)*a,14+Math.sin(23*rad)*p+Math.cos(23*rad)*a];
@@ -60,6 +63,6 @@ export function crearGas(mo){
     }
     for(const a of [aY,aC,aS])a.needsUpdate=true;for(const q of [pA,pG,pE])q.instanceMatrix.needsUpdate=true;pE.instanceColor.needsUpdate=true;
     F.sort((a,b)=>b[0]-a[0]);L.forEach((l,i)=>{const f=F[i];if(!f){l.intensity=0;return;}const {b,j}=cil(f[1]),k=b>0?j:3-j;l.position.set(8,Math.max(f[2]*.45,-34)+6,CIL[k]).applyMatrix4(MBs[b]);l.intensity=f[0]*.62*est.luz;});
-    /* de cerquita: la luz azul de la chispa */if(est.azul){const l=L[1];l.color.setHex(0x9dbcff);l.position.copy(est.azul.p);l.intensity=est.azul.i;}else L[1].color.setHex(0xff9a3c);
+    /* de cerquita: la luz azul de la chispa */if(est.azul){const l=L[1];l.color.setHex(0x9dbcff);l.position.copy(est.azul.p);l.intensity=est.azul.i;}else L[1].color.setHex(0xff7a1e);
     me.visible=est.gas>0;}
   return {grupo,poner,est,U,uCh,L,VA,VE,me,ch,pA,pG,pE};}

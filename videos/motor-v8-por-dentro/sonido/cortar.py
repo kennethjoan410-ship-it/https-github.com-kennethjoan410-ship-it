@@ -1,15 +1,17 @@
 # Corta la toma única de Tavo en sus 9 frases y mide cuándo empieza y termina cada palabra.
 # uso: python3 -B sonido/cortar.py <toma.mp3> <carpeta> [guías…]   → T1.wav…T9.wav, palabras.json y cortes.jpg (para revisar con los ojos)
 #   guías = carpetas con las mismas 9 frases dichas por otra voz (T1.wav… y palabras.json con tiempos exactos)
+#   voz=otra.wav (opcional) = los pedazos se cortan de este archivo, que dura lo mismo (la toma ya pasada por personajes/estudio/voz_joven.py)
 # 1) oye la toma con Whisper y la empareja con el guion (frases.py): así sabe dónde va cada frase
 # 2) estira cada guía encima de la toma (DTW, por el timbre de cada sonido) y copia dónde empieza cada palabra; manda la mediana de las guías
 # 3) si entre dos palabras hay una pausa de verdad, el corte va en la pausa
 import sys,os,json,re,subprocess,unicodedata,difflib,numpy as np
 from faster_whisper import WhisperModel
 from frases import TX,dichas
-TOMA,SAL,*GUIAS=sys.argv[1:];os.makedirs(SAL,exist_ok=True);SR=48000
+OTRA=[a[4:] for a in sys.argv if a.startswith('voz=')];TOMA,SAL,*GUIAS=[a for a in sys.argv[1:] if not a.startswith('voz=')];os.makedirs(SAL,exist_ok=True);SR=48000
 def lee(sr,f=None): return np.frombuffer(subprocess.run(['ffmpeg','-nostdin','-v','error','-i',f or TOMA,'-ac','1','-ar',str(sr),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32)
-a16,a48=lee(16000),lee(SR);DUR=len(a16)/16000
+a16,a48=lee(16000),lee(SR,*OTRA[:1]);DUR=len(a16)/16000
+assert abs(len(a48)/SR-DUR)<.05,'la otra voz no dura lo mismo que la toma'
 NUM={'1':'uno','2':'dos','3':'tres','4':'cuatro','5':'cinco','6':'seis','7':'siete','8':'ocho','11':'once','200':'doscientas','1000':'mil','11000':'once mil','v8':'v ocho'}
 def norm(w): return re.sub(r'[^a-z0-9]','',''.join(c for c in unicodedata.normalize('NFD',w.lower()) if not unicodedata.combining(c)))
 ES=[(k,w,norm(w)) for k,l in dichas().items() for w in l]

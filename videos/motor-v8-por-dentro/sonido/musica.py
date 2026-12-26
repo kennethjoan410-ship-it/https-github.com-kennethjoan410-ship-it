@@ -22,13 +22,14 @@ class Pieza:
         s.bajo(b,t,((1,45),(2,43),(3,33),(4,40),(5,33),(6,36)),100)
         for p in range(1,7): b.n(t+p*m,m*.4,MUTE,57 if p%3==0 else 45,72)
         g=x['g1'];b.E=[e for e in b.E if not(e[0]>g-.03 and e[2]==DR)]                      # «¡once mil veces!»: todo se calla para el golpe
-        s.golpe(b,g,110,largo=2.0);b.g(g,57,70);[b.g(g+B*(1.5+i*.25),38,58+9*i) for i in range(4)]
-        t2=x['g2'];k=int(round((t+n*B-t2)/B));b.g(t2,57,64)
-        for i in range(k):
+        s.golpe(b,g,110,largo=2.0);b.g(g,57,70);t2=x['g2'];[b.g(t2-B*(1-i*.25),38,58+9*i) for i in range(4)]
+        k=int(round((t+n*B-t2)/B));b.g(t2,57,64);pr=3 if k>3 else 0
+        for i in range(pr): s.golpe(b,t2+i*B,104,[q+(0,3,5)[i] for q in A5],met=False,largo=.9);b.g(t2+i*B+m,42,60)   # tres golpes que suben, uno por probadita
+        for i in range(pr,k):
             q=t2+i*B;b.g(q,36,96);b.g(q+m,42,58);b.g(q,42,70)
             if i%2: b.g(q,38,84);b.g(q,39,60)
             b.ac(q+m,m*.5,LIMPIA,[57,61,64,67] if i%4<2 else [57,62,66,69],76,.006)
-        s.bajo(b,t2,[(p,(33,45,43,33,36,37,38,40,33,45,43,40)[p%12]) for p in range(2*k)],96)
+        s.bajo(b,t2,[(p,(33,45,43,33,36,37,38,40,33,45,43,40)[p%12]) for p in range(2*pr,2*k)],96)
         [b.g(t+n*B-B*.5+i*B/8,(50,48,45,43)[i],84+5*i) for i in range(4)]
     # ---------- 2. la cámara entra y el tiempo se frena (mezcla.py lo pone lento, como un disco que se detiene) ----------
     def dentro(s,b,t,n,x):
