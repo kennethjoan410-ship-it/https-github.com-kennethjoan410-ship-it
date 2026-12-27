@@ -1,0 +1,38 @@
+{
+  "titulo": "El hackeo del banco (Bangladés, 2016)",
+  "quien": {"T": "Doña Tinta, la impresora", "I": "Inspector Niebla", "M": "Memo"},
+  "velocidad": {"T": 1.04, "I": 1.22, "M": 1.12},
+  "volumen": {"T": -17, "I": -17, "M": -17.5},
+  "entrada": 0.08,
+  "cola": 0.42,
+  "reacciones": [],
+  "lineas": [
+    {"id": "hack", "q": "T", "toma": [["T", 0.25, 2.315]], "texto": "¡Yo no me *descompuse… ¡me *HACKEARON!"},
+    {"id": "mil", "q": "T", "toma": [["T", 2.815, 5.275]], "texto": "¡Para robarse casi *mil *millones de dólares!", "hueco": 0.05},
+    {"id": "porque", "q": "M", "toma": [["B", 0.32, 2.24]], "texto": "¿Y por qué me ven a *MÍ?"},
+    {"id": "fue", "q": "I", "toma": [["C", 64.15, 65.87]], "texto": "¿Fue… *MEMO?"},
+    {"id": "callaron", "q": "T", "toma": [["T", 12.567, 15.832]], "texto": "Yo imprimo cada pago de este banco… ¡por eso me *callaron!", "hueco": 0.2},
+    {"id": "pista1", "q": "I", "toma": [["C", 9.55, 10.31]], "texto": "Pista *uno:"},
+    {"id": "correo", "q": "T", "toma": [["T", 5.775, 12.067]], "texto": "Todo empezó con un *correo: «Busco trabajo, aquí está mi currículum». Alguien lo abrió… ¡y adentro venía el *VIRUS!"},
+    {"id": "pista2", "q": "I", "toma": [["C", 16.97, 17.76]], "texto": "Pista *dos:", "hueco": 0.3},
+    {"id": "ano", "q": "T", "toma": [["T", 16.332, 19.04]], "texto": "Se escondieron *un *año *entero… ¡y yo ni cuenta me di!"},
+    {"id": "pista3", "q": "I", "toma": [["E", 35.91, 36.76]], "texto": "Pista *tres:"},
+    {"id": "jueves", "q": "T", "toma": [["T", 19.54, 22.495]], "texto": "Un *jueves en la noche… ¡mandan *35 *pagos!"},
+    {"id": "cerrado", "q": "T", "toma": [["T", 22.995, 29.642]], "texto": "El *viernes, aquí está cerrado. El *sábado, cerrado en Nueva York. Y el *lunes… ¡feriado en Filipinas! ¡Nadie contestaba!"},
+    {"id": "jupiter", "q": "T", "toma": [["T", 30.142, 34.67]], "texto": "Pero el dinero iba a la calle *Júpiter… ¡y así se llama un barco *prohibido! ¡Alarma!"},
+    {"id": "nadar", "q": "M", "toma": [["H", 152.4, 153.64]], "texto": "¡Yo ni sé *NADAR!"},
+    {"id": "fundacion", "q": "T", "toma": [["T", 35.17, 38.477]], "texto": "Y en otro pago… ¡escribieron *mal *fundación! ¡Devuelto!"},
+    {"id": "volaron", "q": "T", "toma": [["T", 38.977, 41.422]], "texto": "Aun así… volaron *ochenta *y *un *millones.", "hueco": 0.3},
+    {"id": "fbi", "q": "T", "toma": [["T", 41.922, 44.93]], "texto": "El *FBI culpa a *Corea *del *Norte… y ellos lo *niegan.", "hueco": 0.25},
+    {"id": "abierto", "q": "I", "toma": [["F", 60.62, 61.24], ["F", 61.46, 62.24]], "texto": "Caso… *¡ABIERTO!", "pausa": 0.2, "hueco": 0.25},
+    {"id": "ven", "q": "M", "toma": [["B", 6.92, 7.34], ["B", 7.71, 8.69]], "texto": "¿Ven? ¡YO no fui!", "hueco": 0.25},
+    {"id": "clave", "q": "T", "toma": [["T", 45.43, 47.19]], "texto": "Memo… ¿cuál es tu *contraseña?", "hueco": 0.25},
+    {"id": "cuenta", "q": "M", "toma": [["K", 0.26, 2.48]], "texto": "Uno, dos, tres, *cuatro.", "hueco": 0.3},
+    {"id": "ay", "q": "T", "toma": [["T", 47.69, 48.567]], "texto": "¡Ay, Memo!", "hueco": 0.3},
+    {"id": "eh", "q": "M", "toma": [["B", 9.62, 12.07]], "texto": "Eh… *¡SUSCRÍBANSE!", "hueco": 0.3}
+  ],
+  "otras_tomas": [
+    {"id": "sospechas", "q": "I", "toma": [["C", 66.62, 67.23], ["C", 67.54, 68.91]], "texto": "¿Y tú… de quién sospechas?"},
+    {"id": "dormido", "q": "M", "toma": [["H", 164.56, 165.22], ["H", 165.5, 167.08]], "texto": "¡Yo estaba DORMIDO!"}
+  ]
+}

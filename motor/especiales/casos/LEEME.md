@@ -124,16 +124,28 @@ node 4_video.mjs --caso caso4 --portada --crf 22  # final
 - En los acercamientos, si una mano grande sostiene algo adelante, el personaje de atrás enseña solo la otra; si no, parece que tiene tres manos.
 - Para que no canse la vista: nada grande y claro debe prenderse y apagarse más de 3 veces por segundo. La comida cae por lo oscuro y se ilumina al llegar al piso, y las hojas del calendario se hacen chiquitas al volar.
 
-## El hackeo del banco (`hackeo/`): guion y prueba de voces
+## El hackeo del banco (`hackeo/`)
 
-La cuenta **Doña Tinta** (`src/cine/impresora.ts`), la impresora del piso 10; el virus chiquito está en `src/cine/bicho.ts`.
-El guion con sus fuentes está en `hackeo/GUION.md` y la escena del interrogatorio en `src/casos/hackeo/`.
+La cuenta **Doña Tinta** (`src/cine/impresora.ts`), la impresora del piso 10, y la única testigo. El virus chiquito está en `src/cine/bicho.ts`.
+El guion con sus fuentes está en `hackeo/GUION.md`. Es estilo cine, como el caso 4, pero no lleva número de caso.
+
+El dibujo está en `src/casos/hackeo/`: `tomas1.ts` a `tomas4.ts` (las 20 partes), `obra.ts` (`pintaCuadro`: qué toma va y los subtítulos), `eventos.ts` (el segundo de cada palabra y,
+en `momentos`, el de cada cosa que suena), y los lugares y objetos en `lugares.ts`, `ciudad.ts`, `noche.ts`, `cosas.ts` y `papeles.ts`. `cartel.ts` es la portada.
 
 ```
-node hackeo/cuadros.mjs <modulo.ts> <funcion> <datos.json> <salida.mp4> --segundos 27.5 --hilos 4   # video mudo, sin Remotion
-node hackeo/cuadros.mjs <modulo.ts> <funcion> <datos.json> <tira.jpg> --tiempos 1,2.5,4             # fotos sueltas
-python3 -B hackeo/prueba_sonido.py <muestras.json> <salida.wav> <voz1.wav> [voz2.wav]               # voz + música + efectos
+python3 -B hackeo/0_tinta.py tomas.json     # une las tomas de Doña Tinta en voces/T.mp3 (ya está hecho)
+python3 -B 1_voz.py hackeo                  # arma las voces y mide cada palabra
+python3 -B hackeo/2_musica.py               # música
+python3 -B hackeo/3_mezcla.py               # voces + música + efectos
+# video mudo y fotos sueltas, sin Remotion (desde motor/):
+node especiales/casos/hackeo/cuadros.mjs src/casos/hackeo/obra.ts pintaCuadro public/reel/casos/hackeo/tiempos.json mudo.mp4 --segundos 55.0333 --hilos 4
+node especiales/casos/hackeo/cuadros.mjs src/casos/hackeo/obra.ts pintaCuadro public/reel/casos/hackeo/tiempos.json tira.jpg --tiempos 1,2.5,4 --ancho 300 --columnas 3
 ```
 
+- La voz de Doña Tinta es inventada y gratis: salió de un programa libre (Qwen3-TTS) que corre aquí mismo. No gasta créditos ni imita a nadie.
+- La tonada de los hackers son cuatro notas seguidas (uno, dos, tres, cuatro) que suenan escondidas en todo el video; al final se descubre que es la contraseña de Memo.
+- Casi todos los efectos se hacen con números en `3_mezcla.py`: tirones de papel, cinta, correo, clic, falla de pantalla, sobres que vuelan, teléfonos, patito, lápiz y apagón.
+- Cuando el virus le tapa la boca a Doña Tinta, su voz también se oye tapada.
 - La cabeza de Doña Tinta se levanta poquito al hablar (`abertura`, máximo 12.7 cm): si sube más, cansa la vista en los acercamientos.
 - Cada hilo de `cuadros.mjs` abre su propio navegador; con uno solo compartido, tres ventanas tardan casi lo mismo que una.
+- `prueba.ts` y `prueba_sonido.py` son la primera prueba de voces.

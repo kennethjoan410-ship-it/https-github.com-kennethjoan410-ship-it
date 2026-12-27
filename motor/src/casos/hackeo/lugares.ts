@@ -212,3 +212,12 @@ export function reloj(x: X, hora: string, w = 210) {
 	x.restore();
 	halo(x, 0, 0, w * 0.9, w * 0.6, '#ff3b4a', 0.28, 0.4);
 }
+
+/** el mismo cuarto, desenfocado: para los acercamientos */
+export const cuartoBorroso = () =>
+	fondo('cuartoBorroso', (x) => {
+		x.save();
+		x.filter = 'blur(7px)';
+		x.drawImage(cuarto().c, -M, -M);
+		x.restore();
+	});

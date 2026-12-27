@@ -20,8 +20,42 @@ export type PoseBicho = {
 	color?: string;
 	/** manos agarradas de una orilla, a esta altura */
 	agarra?: number;
+	/** anota en su libretita: lo que lleva escrito y cuánto se mueve el lápiz (0 a 1) */
+	anota?: {dice: string; mueve: number};
 };
 const MORADO = '#8d4be0';
+
+/** libretita con espiral arriba */
+function libreta(x: X, dice: string) {
+	x.save();
+	x.translate(-0.6, 1.4);
+	x.rotate(-0.07);
+	const h = new Path2D();
+	h.roundRect(-8.6, -5, 17.2, 11.4, 0.8);
+	x.save();
+	x.shadowColor = 'rgba(20,6,50,.5)';
+	x.shadowBlur = 10;
+	x.shadowOffsetY = 6;
+	x.fillStyle = '#fff8e2';
+	x.fill(h);
+	x.restore();
+	pieza(x, h, lineal(x, 0, -5, 0, 7, [0, '#fffdf2'], [1, '#e9dcc4']), (c) => {
+		c.fillStyle = 'rgba(90,120,200,.4)';
+		for (const y of [-0.4, 2.2, 4.8]) c.fillRect(-9, y, 18, 0.24);
+		c.fillStyle = 'rgba(210,60,90,.45)';
+		c.fillRect(-6.6, -5, 0.26, 12);
+	});
+	x.fillStyle = '#4a4468';
+	for (let i = 0; i < 7; i++) x.fill(trazo([[-7 + i * 2.33, -6], [-7 + i * 2.33, -4]], 0.7, 1, 1));
+	if (dice) {
+		x.font = "400 9px 'League Gothic'";
+		x.textAlign = 'left';
+		x.textBaseline = 'middle';
+		x.fillStyle = '#c2183a';
+		x.fillText(dice, -5.8, 1.9, 13);
+	}
+	x.restore();
+}
 
 export function bicho(x: X, q: PoseBicho = {}) {
 	const col = q.color ?? MORADO;
@@ -75,8 +109,26 @@ export function bicho(x: X, q: PoseBicho = {}) {
 		x.fillStyle = mezcla(col, '#2a0f66', 0.16);
 		x.fill(trazo(ps, 1.9, 1, 1));
 	};
+	if (q.anota) libreta(x, q.anota.dice);
 	for (const l of [-1, 1]) {
-		if (q.agarra !== undefined) {
+		if (q.anota) {
+			const m = l > 0 ? 1.4 * Math.sin(q.anota.mueve * 19) : 0;
+			if (l > 0) {
+				x.save();
+				x.translate(5.6 + m, 0.4 + 0.5 * m);
+				x.rotate(-0.95);
+				const pz = trazo([[1.4, 0], [11, 0]], 1.7, 1, 1);
+				pieza(x, pz, lineal(x, 0, -0.9, 0, 0.9, [0, '#ffd978'], [1, '#d07a1c']));
+				x.fillStyle = '#f3d2a4';
+				x.fill(ruta([[1.8, -0.85, 1], [-0.5, 0, 1], [1.8, 0.85, 1]]));
+				x.restore();
+				brazo([[9.4, -7.2], [13, -3.6], [9.4 + m, -2.2]]);
+				mano(8.6 + m, -2 + 0.5 * m);
+			} else {
+				brazo([[-9.4, -7.2], [-12.6, -3], [-9, 0.4]]);
+				mano(-8.4, 0.8);
+			}
+		} else if (q.agarra !== undefined) {
 			for (const d of [0, 1.9, 3.7]) mano(l * (6.4 + d), q.agarra + d * 0.08, 1.35);
 		} else if (q.calla && l > 0) {
 			brazo([[9, -5.6], [7.4, -2.2], [3, -2.6]]);

@@ -28,6 +28,8 @@ export type PoseTinta = Gesto & {
 	cajon?: number;
 	/** apagada: ojos cerrados y pantalla negra */
 	apagada?: boolean;
+	/** cinta que le tapa la boca, de 0 a 1 */
+	cinta?: number;
 	/** quién se asoma del cajón de abajo: se pinta con el hueco del cajón en (0,0) */
 	enCajon?: (x: X) => void;
 };
@@ -56,7 +58,7 @@ const caja = (x0: number, y0: number, w: number, h: number, r: number | number[]
 const gota = (r: number) => ruta([[0, 0, 0.4], [r * 0.62, r * 1.05], [r, r * 1.95], [0, r * 2.95], [-r, r * 1.95], [-r * 0.62, r * 1.05]]);
 
 /** cable que hace curva entre el cuerpo y la mano, con su enchufe. l: -1 el de la izquierda de la pantalla */
-function brazoCable(x: X, h: [number, number], m: [number, number], giro: number, l: 1 | -1) {
+export function brazoCable(x: X, h: [number, number], m: [number, number], giro: number, l: 1 | -1) {
 	const d = Math.hypot(m[0] - h[0], m[1] - h[1]);
 	// el cable sobra: cuelga hacia afuera y hacia abajo
 	const cae = Math.max(4, 34 - d * 0.42);
@@ -393,6 +395,27 @@ export function impresora(x: X, q: PoseTinta = {}) {
 			c.fillStyle = 'rgba(255,190,205,.75)';
 			c.fill(elipse(-5.4, -3.2, 3.4, 0.7, -0.14));
 		});
+		// cinta en la boca, pegada de un lado al otro
+		const tapa = clamp(q.cinta ?? 0);
+		if (tapa > 0.02) {
+			x.save();
+			x.rotate(-0.07);
+			const w = 54 * tapa;
+			const c0 = ruta([[-27, -8.6, 1], [-25.6, -5.4, 1], [-27.4, -2.4, 1], [-25.8, 0.8, 1], [-27, 4.4, 1], [-27 + w, 5, 1], [-25.6 + w, 1.6, 1], [-27.6 + w, -1.4, 1], [-25.8 + w, -4.6, 1], [-27 + w, -8, 1]]);
+			x.shadowColor = 'rgba(20,12,60,.5)';
+			x.shadowBlur = 9;
+			x.shadowOffsetY = 5;
+			x.fillStyle = '#c9cfe6';
+			x.fill(c0);
+			x.shadowColor = 'transparent';
+			pieza(x, c0, lineal(x, 0, -9, 0, 5, [0, '#f4f6ff'], [0.35, '#cdd3ea'], [1, '#949cc4']), (c) => {
+				c.fillStyle = 'rgba(80,88,140,.2)';
+				for (let i = 0; i < 12; i++) c.fillRect(-26 + i * 4.8, -10, 0.7, 17);
+				c.fillStyle = 'rgba(255,255,255,.55)';
+				c.fillRect(-28, -7.4, 60, 1.1);
+			});
+			x.restore();
+		}
 		// lunar
 		x.fillStyle = '#4a2b45';
 		x.fill(elipse(16.6, -7.4, 0.95, 0.95));

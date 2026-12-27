@@ -75,6 +75,7 @@ def main():
                 modelo = WhisperModel('small', device='cpu', compute_type='int8')
             segs, _ = modelo.transcribe(np.concatenate([x[::3], np.zeros(8000, dtype=np.float32)]), language='es', word_timestamps=True, initial_prompt=' '.join(limpias))
             memoria[clave] = [(w.word.strip(), float(w.start), float(w.end)) for q in segs for w in q.words]
+            json.dump(memoria, open(guardado, 'w'))  # se guarda de una vez: si se corta, sigue donde iba
         oidas = memoria[clave]
         for k, (p, (p0, p1)) in enumerate(zip(crudas, tiempos(limpias, oidas, a, f))):
             palabras.append({'texto': limpias[k], 'inicio': round(ini + p0, 3), 'fin': round(ini + p1, 3), 'linea': i, 'enfasis': '*' in p, 'q': l['q']})
