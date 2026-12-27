@@ -20,8 +20,9 @@ Un V8 clásico modelado pieza por pieza, con medidas reales (diámetro 101.6 mm,
 2. Acomodar las voces: `python3 -B sonido/armar.py <carpeta de Tavo> <trabajo> 55` (las frases de Don Chepe están en `sonido/voz/`). Pone las frases en los pulsos de la música y escribe `js/tiempos.js`.
 3. Sonido: `python3 -B sonido/mezcla.py <trabajo> <efectos sueltos>` → `assets/audio.m4a`.
 4. Fotos sueltas para revisar: `node personajes/estudio/fotos.mjs videos/motor-v8-por-dentro hoja.jpg 4 0.02,13.5,48.6 .5`.
-5. Video: `node personajes/estudio/exportar.js videos/motor-v8-por-dentro 55 motor_v8_por_dentro.mp4 4`. Borrador rápido: agregar `"esc=0.5&rapido"`.
+5. Cambiarle la voz a Tavo sin grabar otra vez: `python3 -B personajes/estudio/voz_joven.py sonido/voz/tavo/toma.mp3 joven.wav 1.25 1.13` (tono y tamaño de la voz; el video usa esos números) → `python3 -B sonido/cortar.py sonido/voz/tavo/toma.mp3 <carpeta de Tavo> tiempos=sonido/voz/tavo/en_la_toma.json voz=joven.wav` → pasos 2 y 3. Como dura lo mismo, el dibujo no cambia: solo se le pega el audio nuevo.
+6. Video: `node personajes/estudio/exportar.js videos/motor-v8-por-dentro 55 motor_v8_por_dentro.mp4 4`. Borrador rápido: agregar `"esc=0.5&rapido"`.
 
-6. Portada: foto de la página con `?portada&nohud` y luego `python3 -B personajes/estudio/portada.py <foto.png> videos/motor-v8-por-dentro/miniatura.jpg "V8 POR DENTRO" "¡EXPLOTA" "11,000 VECES!" "#ffb02e" 34 "880,752,300"`.
+7. Portada: foto de la página con `?portada&nohud` y luego `python3 -B personajes/estudio/portada.py <foto.png> videos/motor-v8-por-dentro/miniatura.jpg "V8 POR DENTRO" "¡EXPLOTA" "11,000 VECES!" "#ffb02e" 34 "880,752,300"`.
 
 Orden de explosión: 1-8-4-3-6-5-7-2, una cada 90° (cuatro por vuelta).

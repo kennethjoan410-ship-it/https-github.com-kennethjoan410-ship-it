@@ -1,6 +1,6 @@
 # Guion: «Este motor va a explotar 11,000 veces» (55 segundos)
 
-Estado: aprobado. Las escenas, la música y los efectos ya están; falta grabar la voz de Tavo y sacar el video final. La imagen de presentación es `presentacion.jpg`.
+Estado: voz grabada y sonido listo; falta sacar el video final.
 
 - **DC** = Don Chepe (sus frases ya están grabadas) · **T** = Tavo, el aprendiz nuevo · **L** = Lupe (ya grabada, opcional).
 - Un contador va subiendo de 0 a 11,000: el motor va SIEMPRE a 3,320 vueltas por minuto y llega a 11,000 en el segundo 49.7, justo cuando Tavo dice «¡Once mil!». Ahí lo apagan. Cuando se ve en cámara lenta, el contador no se frena: cuenta explosiones de verdad.
@@ -13,7 +13,7 @@ Estado: aprobado. Las escenas, la música y los efectos ya están; falta grabar 
 | La explosión | DC | La bujía da una chispa, la gasolina explota y empuja el pistón. Así gira el cigüeñal. ¡Más de tres mil vueltas por minuto! | Un cilindro partido a la mitad, en cámara lenta; los dos parados en una llave de tuercas. Letrero chiquito: «explota = se quema rapidísimo». Acercamiento a la bujía: «+12,000 voltios para saltar 1 milímetro» |
 | Los cuatro pasos | T | Y el pistón repite cuatro pasos: chupa, aprieta, ¡pum! y saca el humo. | El mismo cilindro en sus cuatro tiempos, con las válvulas de verdad |
 | El problema | T / DC | ¿Y si explotaran los ocho juntos? / ¡No, no! | Todo tiembla en la imaginación de Tavo |
-| Se turnan | T | ¡Ah, se turnan! Uno, ocho, cuatro, tres, seis, cinco, siete, dos. | Cada cilindro se prende con su número y suena como batería |
+| Se turnan | T | ¡Ah, se turnan! Uno, ocho, cuatro, tres, seis, cinco, siete, dos. | Cada cilindro se prende con su número y suena como batería. Arriba dice «ORDEN DE ENCENDIDO», que es como lo busca la gente |
 | La cuenta | T | Cuatro en cada vuelta… ¡más de doscientas explosiones por segundo! | Las piezas aceleran |
 | Por qué aguanta | T / DC | ¿Y por qué no se rompe? El aceite casi no deja que los metales se toquen, y el agua se lleva el calor. / …para que nada reviente. | Aceite dorado y agua celeste corriendo por sus conductos |
 | La fuerza | T | Y a fondo, cada explosión empuja como… ¡un elefante! | Un elefante tierno parado sobre el pistón |
@@ -32,3 +32,15 @@ Estado: aprobado. Las escenas, la música y los efectos ya están; falta grabar 
 - La chispa de una bujía necesita normalmente de 12,000 a 25,000 voltios o más, y salta un espacio de 0.6 a 1.8 mm (el dibujo tiene 1.1 mm): [Wikipedia](https://en.wikipedia.org/wiki/Spark_plug). Por eso el letrero dice «+12,000 voltios».
 - «Explota» es como se dice normalmente: en un motor sano la mezcla se quema rapidísimo, con una llama que avanza desde la bujía, no truena toda de golpe ([Wikipedia](https://en.wikipedia.org/wiki/Engine_knocking)). Por eso el video lo aclara con un letrero.
 - Un parpadeo dura de 0.1 a 0.4 segundos ([Harvard BioNumbers](https://bionumbers.hms.harvard.edu/bionumber.aspx?id=100706)): en ese ratito van 20 explosiones o más (dato de repuesto).
+
+## Qué Shorts de motores están pegando (vidIQ, 27 de diciembre de 2026, en español)
+
+Vistas que pasaron de lo normal del canal. Sirve para escoger temas; no se copia ni el título ni el dibujo de nadie.
+
+- Orden de encendido de un motor de 4 cilindros: 870 mil vistas en un canal de mil suscriptores ([video](https://www.youtube.com/shorts/5GpTdqobQ6w)).
+- «¿Existe un motor V24?»: 934 mil en un canal de 2 mil ([video](https://www.youtube.com/shorts/VOv62VH8p8Q)).
+- Por qué suena ronco un V8: 263 mil en 4 días ([video](https://www.youtube.com/shorts/6eeSHbU3w_8)).
+- «Estás sentado sobre miles de explosiones»: 602 mil ([video](https://www.youtube.com/shorts/Hl4qHsRqgdc)).
+- Cómo funciona el alternador: 222 mil en un canal de 9 mil ([video](https://www.youtube.com/shorts/yevcLbkdhhI)).
+
+Se repite lo mismo: un dato que parece mentira, dicho corto, y la pieza funcionando en pantalla.

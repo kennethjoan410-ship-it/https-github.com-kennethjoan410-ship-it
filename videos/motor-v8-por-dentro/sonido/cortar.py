@@ -2,19 +2,30 @@
 # uso: python3 -B sonido/cortar.py <toma.mp3> <carpeta> [guías…]   → T1.wav…T9.wav, palabras.json y cortes.jpg (para revisar con los ojos)
 #   guías = carpetas con las mismas 9 frases dichas por otra voz (T1.wav… y palabras.json con tiempos exactos)
 #   voz=otra.wav (opcional) = los pedazos se cortan de este archivo, que dura lo mismo (la toma ya pasada por personajes/estudio/voz_joven.py)
+#   tiempos=en_la_toma.json (opcional) = usa los tiempos ya medidos y solo corta: así se le cambia la voz a Tavo en un momento, sin guías
 # 1) oye la toma con Whisper y la empareja con el guion (frases.py): así sabe dónde va cada frase
 # 2) estira cada guía encima de la toma (DTW, por el timbre de cada sonido) y copia dónde empieza cada palabra; manda la mediana de las guías
 # 3) si entre dos palabras hay una pausa de verdad, el corte va en la pausa
 import sys,os,json,re,subprocess,unicodedata,difflib,numpy as np
 from faster_whisper import WhisperModel
 from frases import TX,dichas
-OTRA=[a[4:] for a in sys.argv if a.startswith('voz=')];TOMA,SAL,*GUIAS=[a for a in sys.argv[1:] if not a.startswith('voz=')];os.makedirs(SAL,exist_ok=True);SR=48000
+OP=dict(a.split('=',1) for a in sys.argv[1:] if a.startswith(('voz=','tiempos=')));OTRA=[OP['voz']] if 'voz' in OP else [];TOMA,SAL,*GUIAS=[a for a in sys.argv[1:] if not a.startswith(('voz=','tiempos='))];os.makedirs(SAL,exist_ok=True);SR=48000
 def lee(sr,f=None): return np.frombuffer(subprocess.run(['ffmpeg','-nostdin','-v','error','-i',f or TOMA,'-ac','1','-ar',str(sr),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32)
 a16,a48=lee(16000),lee(SR,*OTRA[:1]);DUR=len(a16)/16000
 assert abs(len(a48)/SR-DUR)<.05,'la otra voz no dura lo mismo que la toma'
 NUM={'1':'uno','2':'dos','3':'tres','4':'cuatro','5':'cinco','6':'seis','7':'siete','8':'ocho','11':'once','200':'doscientas','1000':'mil','11000':'once mil','v8':'v ocho'}
 def norm(w): return re.sub(r'[^a-z0-9]','',''.join(c for c in unicodedata.normalize('NFD',w.lower()) if not unicodedata.combining(c)))
 ES=[(k,w,norm(w)) for k,l in dichas().items() for w in l]
+# ---------- corta ----------
+def corta(R,falta=(),DUDA=()):
+    PA={};k0=0;tab=[]
+    for k in TX:
+        q=[i for i in range(len(ES)) if ES[i][0]==k];ini,fin=R[q[0]][0],R[q[-1]][1];ant=R[q[0]-1][1] if q[0] else 0;sig=R[q[-1]+1][0] if q[-1]+1<len(ES) else DUR
+        A=max(ini-min(.12,(ini-ant)/2),0);B=min(fin+min(.30,(sig-fin)*.6),DUR);y=a48[int(A*SR):int(B*SR)]
+        subprocess.run(['ffmpeg','-nostdin','-y','-v','error','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-c:a','pcm_s24le',f'{SAL}/{k}.wav'],input=y.tobytes(),check=True)
+        PA[k]=[[re.sub(r'[¡!¿?.,…:]','',ES[i][1]),round(R[i][0]-A,3),round(R[i][1]-A,3)] for i in q];tab.append((k,A,B,[R[i] for i in q]));print(f'{k} {A:6.2f}–{B:6.2f}  '+' '.join(f"{'*' if i in falta else '?' if i in DUDA else ''}{ES[i][1]}[{R[i][0]-A:.2f}–{R[i][1]-A:.2f}]" for i in q))
+    json.dump(PA,open(SAL+'/palabras.json','w'),ensure_ascii=False);json.dump([[ES[i][0],ES[i][1],*map(float,R[i])] for i in range(len(ES))],open(SAL+'/en_la_toma.json','w'),ensure_ascii=False);return PA,tab
+if 'tiempos' in OP: corta([[x[2],x[3]] for x in json.load(open(OP['tiempos']))]);sys.exit()
 # ---------- lo que oye ----------
 seg,_=WhisperModel('small',device='cpu',compute_type='int8',cpu_threads=3).transcribe(a16,language='es',word_timestamps=True,condition_on_previous_text=False,initial_prompt='Motor V ocho: bujía, pistón, cigüeñal, cilindros.')
 OI=[]
@@ -95,14 +106,7 @@ for k in range(n):
 if os.path.exists(SAL+'/arreglos.json'):   # correcciones a mano, en segundos de la toma: {"T9 0":[33.10,33.42]}
     for k,(u,v) in json.load(open(SAL+'/arreglos.json')).items(): f,i=k.split();q=[j for j in range(n) if ES[j][0]==f][int(i)];R[q]=[u,v]
 DUDA=[i for i in range(n) if abs(R[i][0]-T[i][0])>.22]
-# ---------- corta ----------
-PA={};k0=0;tab=[]
-for k in TX:
-    q=[i for i in range(n) if ES[i][0]==k];ini,fin=R[q[0]][0],R[q[-1]][1];ant=R[q[0]-1][1] if q[0] else 0;sig=R[q[-1]+1][0] if q[-1]+1<n else DUR
-    A=max(ini-min(.12,(ini-ant)/2),0);B=min(fin+min(.30,(sig-fin)*.6),DUR);y=a48[int(A*SR):int(B*SR)]
-    subprocess.run(['ffmpeg','-nostdin','-y','-v','error','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-c:a','pcm_s24le',f'{SAL}/{k}.wav'],input=y.tobytes(),check=True)
-    PA[k]=[[re.sub(r'[¡!¿?.,…:]','',ES[i][1]),round(R[i][0]-A,3),round(R[i][1]-A,3)] for i in q];tab.append((k,A,B,[R[i] for i in q]));print(f'{k} {A:6.2f}–{B:6.2f}  '+' '.join(f"{'*' if i in falta else '?' if i in DUDA else ''}{ES[i][1]}[{R[i][0]-A:.2f}–{R[i][1]-A:.2f}]" for i in q))
-json.dump(PA,open(SAL+'/palabras.json','w'),ensure_ascii=False);json.dump([[ES[i][0],ES[i][1],*map(float,R[i])] for i in range(n)],open(SAL+'/en_la_toma.json','w'),ensure_ascii=False)
+PA,tab=corta(R,falta,DUDA)
 print(f'{DUR:.1f} s de toma · {n} palabras · {len(falta)} sin oírse igual: '+(' '.join(ES[i][1] for i in falta) or 'ninguna'));print('oyó:',' '.join(o[0] for o in OI))
 # ---------- dibujo para revisar ----------
 import matplotlib;matplotlib.use('Agg');import matplotlib.pyplot as plt

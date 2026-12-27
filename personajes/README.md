@@ -51,7 +51,7 @@ Mejorar a los personajes es hacerlos más tiernos y mejor acabados. Se probó un
 - **Color de su nombre en pantalla:** naranja `#ff9f1c`.
 - **Personalidad:** está aprendiendo el oficio con Don Chepe. Se emociona, promete cosas exageradas (que resultan ser verdad) y entiende las cosas en voz alta.
 - **Lo que hace reír:** cuando algo truena, el pelo se le esponja y le queda la cara con hollín; luego se sacude como perrito y vuelve a quedar peinado.
-- **Voz:** «Francisco» (vidIQ), voiceId `EK54is7sa3aPFLD9BwCC`.
+- **Voz:** «Francisco» (vidIQ), voiceId `EK54is7sa3aPFLD9BwCC`. Es una voz de adulto; para que suene joven se pasa por `estudio/voz_joven.py` con 1.25 y 1.13.
 - **Frases típicas:**
   - «¡Ah, ya entendí!» (y repite la idea con sus palabras).
   - «¿Y si…?» (la imagina en una nube, siempre sale mal).
@@ -96,6 +96,7 @@ Mejorar a los personajes es hacerlos más tiernos y mejor acabados. Se probó un
 2. **¿Cómo sale luz de la gasolina? La planta eléctrica por dentro** (54 s): [videos/planta-electrica-por-dentro](../videos/planta-electrica-por-dentro/)
 3. **¿Por qué gustan tanto las chicas góticas?** (55 s, con Soledad): [videos/chicas-goticas-por-dentro](../videos/chicas-goticas-por-dentro/)
 4. **El bostezo: ¿terminas este video sin bostezar?** (58.9 s, con Canelo): [videos/bostezo-por-dentro](../videos/bostezo-por-dentro/)
+5. **Este motor V8 va a explotar 11,000 veces** (55 s, con Tavo): [videos/motor-v8-por-dentro](../videos/motor-v8-por-dentro/)
 
 ## Cómo cambiar a un personaje
 

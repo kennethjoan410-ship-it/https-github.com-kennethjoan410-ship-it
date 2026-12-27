@@ -33,6 +33,7 @@ PON=[('T1',0,99,'gancho',.30),('D1',0,99,'dentro',.0),('T2',0,1,'ocho',.35),('T2
  ('T8',0,6,'elefante',.25),('T8',7,99,'elefante',6.0),('T9',0,1,'remate',.12),('T9',2,99,'remate',3.3),('D6',0,99,'remate',7.35),('D7',0,99,'armar',.15)]
 def ff(f,at=1.0):
     a=['ffmpeg','-nostdin','-v','error','-i',f]+(['-af',f'atempo={at}'] if abs(at-1)>1e-3 else [])+['-f','f32le','-ac','1','-ar',str(SR),'-'];return np.frombuffer(subprocess.run(a,capture_output=True,check=True).stdout,np.float32).astype(float)
+def tempo(x,k): return np.frombuffer(subprocess.run(['ffmpeg','-nostdin','-v','error','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-af',f'atempo={k}','-f','f32le','-'],input=x.astype(np.float32).tobytes(),capture_output=True,check=True).stdout,np.float32).astype(float).copy()   # más rápido sin cambiar el tono
 N=int(round(TOTAL*SR));PI={'chepe':np.zeros(N),'tavo':np.zeros(N)};LI=[];cache={}
 for z,(f,i0,i1,esc,p,*cabe) in enumerate(PON):
     sig_=PON[z+1] if z+1<len(PON) else None;cupo=(S[sig_[3]]+sig_[4]*B if sig_ else TOTAL)-(S[esc]+p*B)-(.05 if not cabe else 0);cupo=min(cupo,cabe[0]*B) if cabe else cupo   # segundos libres antes de la frase que sigue
@@ -42,9 +43,13 @@ for z,(f,i0,i1,esc,p,*cabe) in enumerate(PON):
         at=VEL;src=f'{TV}/{f}.wav';todas=[(w,a/at,b/at) for w,a,b in TA[f]];ws=todas[i0:i1+1];ini=todas[i0-1][2] if i0 else -9;sig=todas[i1+1][1] if i1+1<len(todas) else 1e9
         a0=max(ws[0][1]-min(.07,max(0,(ws[0][1]-ini)/2)),0);a1=ws[-1][2]+min(.16,max(.01,(sig-ws[-1][2])/2))
     if (src,at) not in cache: cache[src,at]=ff(src,at)
-    x=cache[src,at][int(a0*SR):int(a1*SR)].copy();ap=max(1.0,(ws[-1][2]-ws[0][1])/cupo) if q=='tavo' else 1.0
+    x=cache[src,at][int(a0*SR):int(a1*SR)].copy();sobra=ws[-1][2]-ws[0][1]-cupo;w_,u,v=ws[-1]
+    if q=='tavo' and sobra>0 and v-u>.55: # la última palabra viene estirada («cuatrooo…»): se acorta solo esa, y lo demás queda como se dijo
+        c=min(sobra+.002,v-u-.5);k=(v-u)/(v-u-c);i,j=int((u-a0)*SR),int((v-a0)*SR);y=tempo(x[i:j],k);m=int(.004*SR);r=np.linspace(0,1,m);print(f'{f} «{w_}»: {v-u:.2f} → {v-u-c:.2f} s')
+        y[:m]=y[:m]*r+x[i:i+m]*(1-r);x=np.concatenate([x[:i],y,x[j:]]);ws=ws[:-1]+[(w_,u,u+len(y)/SR)]
+    ap=max(1.0,(ws[-1][2]-ws[0][1])/cupo) if q=='tavo' else 1.0
     if ap>1: # si no cabe antes de la frase que sigue, se dice un poquito más rápido (sin cambiar el tono)
-        assert ap<(1.35 if cabe else 1.2),(f,ws,ap);print(f'un poco más rápido ×{ap:.2f}:',f,ws[0][0],'…',ws[-1][0]);r=subprocess.run(['ffmpeg','-nostdin','-v','error','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-af',f'atempo={ap}','-f','f32le','-'],input=x.astype(np.float32).tobytes(),capture_output=True,check=True).stdout;x=np.frombuffer(r,np.float32).astype(float).copy();ws=[(w,a0+(a-a0)/ap,a0+(b-a0)/ap) for w,a,b in ws]
+        assert ap<(1.35 if cabe else 1.2),(f,ws,ap);print(f'un poco más rápido ×{ap:.2f}:',f,ws[0][0],'…',ws[-1][0]);x=tempo(x,ap);ws=[(w,a0+(a-a0)/ap,a0+(b-a0)/ap) for w,a,b in ws]
     m=int(.006*SR);x[:m]*=np.linspace(0,1,m);m=int(.018*SR);x[-m:]*=np.linspace(1,0,m)
     t0=S[esc]+p*B-(ws[0][1]-a0);t0=max(t0,0);i=int(round(t0*SR));fin=t0+len(x)/SR
     if fin>TOTAL: x=x[:N-i]
