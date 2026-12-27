@@ -207,12 +207,12 @@ export function onda(t: number, D: any, tA: number, tB: number): Cuadro {
 		x.fillStyle = radial(x, 0, -78, 74, [0, 'rgba(160,244,255,.75)'], [0.5, 'rgba(70,190,255,.28)'], [1, 'rgba(70,190,255,0)']);
 		x.fillRect(-74, -160, 148, 170);
 	}});
-	const aros = Array.from({length: 13}, (_, i) => {
-		const y = 40 + i * 21;
+	const aros = Array.from({length: 8}, (_, i) => {
+		const y = 44 + i * 33;
 		const d = y - s;
 		if (d < -8 || d > 130) return [];
 		const uu = clamp((y - 26) / 236) ** (1 / 1.15);
-		return aro([10 * Math.sin(uu * 5.2) - 10 * (1 - uu), y, 57 + 6 * Math.sin(uu * 3)], [0, 1, 0], 4.6 + 0.7 * Math.sin(t * 9 + i), 0.09, [CIAN, ROSA, AMBAR][i % 3], 3.6, 72, (a) => 0.35 * Math.sin(a * 8 + t * 20));
+		return aro([10 * Math.sin(uu * 5.2) - 10 * (1 - uu), y, 57 + 6 * Math.sin(uu * 3)], [0, 1, 0], 4.6 + 0.7 * Math.sin(t * 9 + i), 0.075, [CIAN, ROSA, AMBAR][i % 3], 3.2 * lerp(0.16, 1, clamp((d - 1) / 16)), 72, (a) => 0.35 * Math.sin(a * 8 + t * 20));
 	}).flat();
 	const estela = Array.from({length: 26}, (_, i): Lucecita => {
 		const k = i / 26;
@@ -222,10 +222,10 @@ export function onda(t: number, D: any, tA: number, tB: number): Cuadro {
 		ojo, t, grupos: ['ciudad', 'antena'], niebla: NOCHE, reflejo: [0, 60, 57], cartas: [c], bocina: BOC({fase: t * 4}), expone: 1.12, techo: 86, brillo: 1.15, tono: [1.14, 1.05, 0.002, 0.5], foco: [4.6, 0.06], croma: 0.006, zum: 0.07, carteles: anuncios(t),
 		lucecitas: [...paquetes(t, v, D.pistas, 160, 1.4), ...rayas(t, v, [0, 1, 0], 130, 150, 9, [0.6, 0.86, 1], 2), ...aros, ...estela],
 	};
-	return {e, abre: 0.026, sobre: (x) => {
+	return {e, abre: 0.034, sobre: (x) => {
 		rotulo(x, t, tA + 0.08, tB - 0.04, 'ONDA DE RADIO', 'a casi 300 000 km por segundo', 540, 372);
 	}, encima: (x) => {
-		flash(x, t, tA - 0.03, 0.1);
+		flash(x, t, tA - 0.06, 0.13);
 		flash(x, t, tB - 0.05, 0.3);
 	}};
 }

@@ -164,6 +164,19 @@ tCi, tM, tEx, tNc, tG = pal('colgado', 'esa'), ini('mensaje'), ini('ex'), pal('e
 nos = [pal('ex', 'no', i) for i in range(1, 5)]
 poner(0.05, caja_grave(0.4, 90), -13, pista=G)
 ef(0.06, 'toque1', -17, lado=0.2)
+# el dedo desliza la imagen: Wilfi la para con la mano, la vuelven a jalar cuando dice «deslizas» y otra vez al final
+J = E['jalones']
+poner(0.0, rafaga(0.13, 1200, 5200, 2600, 0.35), -20)
+poner(J['vuelve'] - 0.01, rafaga(0.16, 4200, 4600, 700, 0.15), -19)
+poner(J['vuelve'] + 0.095, corcho(250), -17)
+poner(J['a'] - 0.02, rafaga(0.3, 450, 5400, 2600, 0.6), -13, pista=G)
+poner(J['a'] + 0.12, chirrido(J['r'] - J['a'] - 0.1, 560, 1240), -23)
+poner(J['a'] + 0.17, corcho(690), -16, 0.45)
+poner(J['r'] - 0.01, rafaga(0.17, 4600, 5200, 600, 0.12), -12, pista=G)
+poner(J['r'] - 0.01, boing(820, 170, 0.24), -21)
+poner(J['r'] + 0.095, caja_grave(0.3, 118), -16, pista=G)
+poner(J['r'] + 0.29, corcho(230), -25)
+poner(J['fin'] - 0.02, rafaga(FIN - J['fin'] + 0.02, 350, 5600, 5200, 0.97), -14)
 poner(pal('desliza', 'si') - 0.04, chirrido(0.17, 1150, 1600), -27, 0.35)
 poner(pal('desliza', 'caigo') + 0.02, corcho(330), -20, 0.3)
 ef(pal('desliza', 'caigo') + 0.14, 'toque3', -21, lado=0.2)
@@ -197,7 +210,7 @@ d = B_ - C_
 x = sonido('silba1')
 ef(C_ - 0.05, 'silba1', -20, r=max(0.7, len(x) / SR / (d + 0.15)), sale=0.1)
 ambiente(seguido('viento1', d + 0.5, 3), [(0, -99), (C_ - 0.1, -99), (C_ + 0.25, -24), (B_ - 0.05, -15), (B_ + 0.02, -99), (FIN + 1, -99)])
-for i, k in enumerate((0.24, 0.42, 0.58, 0.72, 0.85)):
+for i, k in enumerate((0.26, 0.5, 0.72)):
 	t = C_ - 0.1 + k * (B_ - C_ + 0.1)
 	poner(t - 0.13, rafaga(0.26, 500, 3000 + 700 * i, 900, 0.5), -17, 0.7 * (-1) ** i)
 	poner(t, rayo(0.16, 1400 + 260 * i, 500), -26, -0.6 * (-1) ** i)
@@ -301,8 +314,8 @@ poner(tFs + 0.12, rafaga(max(0.25, ON - tFs - 0.08), 350, 7500, 6000, 0.9), -11,
 d = OT - ON
 poner(ON, rayo(0.7, 3400, 160), -12, pista=G)
 ambiente(seguido('viento1', d + 0.5, 9), [(0, -99), (ON - 0.03, -99), (ON + 0.05, -15), (OT - 0.03, -13), (OT + 0.05, -99), (FIN + 1, -99)])
-for i in range(13):
-	u = ((40 + 21 * i - 26) / 236)
+for i in range(8):
+	u = ((44 + 33 * i - 26) / 236)
 	if u < 1:
 		t = ON + d * u ** (1 / 1.15)
 		poner(t - 0.09, rafaga(0.18, 700, 5200, 1100, 0.5), -15, 0.8 * (-1) ** i)

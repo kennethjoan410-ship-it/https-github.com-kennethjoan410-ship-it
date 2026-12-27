@@ -3,6 +3,7 @@ import type {X} from '../cine/pincel';
 import {Plato} from '../plato/plato';
 import {placa} from '../plato/suelo';
 import {type Cuadro, type Datos, Tiempos} from './base';
+import {desliza} from './desliz';
 import {bocina, chip, inclina, oro, pobre, saltos, veOro} from './ciudad';
 import {caida, orilla} from './orilla';
 import {azotea, lente, onda, otro} from './salida';
@@ -18,7 +19,7 @@ export async function prepara(dir: string, muestras = 4) {
 	P.pintaPiso(placa());
 }
 let T: Tiempos | null = null;
-type Toma = {n: string; a: number; b: number; fn: (t: number) => Cuadro};
+type Toma = {n: string; a: number; b: number; fn: (t: number) => Cuadro; espejo?: Cuadro['e']};
 let tomas: Toma[] = [];
 let subs: ReturnType<typeof bloques> = [];
 /** en qué segundo empieza cada parte: todo sale de los tiempos de la voz */
@@ -55,13 +56,15 @@ export function pinta(x: X, t: number, d: Datos) {
 	if (!T || T.d !== d) arma(d);
 	const q = tomas.find((k) => t >= k.a && t < k.b) ?? tomas[tomas.length - 1];
 	// el fondo se barre según lo que se mueve la cámara mientras el obturador está abierto; el dibujo queda nítido
+	q.espejo ??= q.fn(q.a + 1e-3).e;
 	const hacia = q.fn(Math.min(t + (q.fn(t).abre ?? 0.018), q.b - 1e-4)).e.ojo;
 	const c = q.fn(t);
-	P.pinta({...c.e, hacia});
+	P.pinta({...c.e, hacia, espejo: q.espejo});
 	x.setTransform(1, 0, 0, 1, 0, 0);
 	x.globalAlpha = 1;
 	x.drawImage(P.c, 0, 0);
 	c.sobre?.(x);
 	subtitulos(x, t, subs, 1520);
 	c.encima?.(x);
+	desliza(x, t, T!);
 }

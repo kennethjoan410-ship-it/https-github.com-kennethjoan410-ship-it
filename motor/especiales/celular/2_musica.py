@@ -531,6 +531,25 @@ BUS['arpa'] += rebota(BUS['arpa'], 60 / 128 * 0.75) * 0.8
 BUS['guia'] += rebota(BUS['guia'], 60 / 128 * 0.75) * 0.35
 mojado = sala(BUS['arpa'] * 0.55 + BUS['guia'] * 0.4 + BUS['colchon'] * 0.35 + BUS['aire'] * 0.3 + BUS['bateria'] * 0.07)
 mezcla = sum(BUS.values()) + mojado * 0.9
+
+
+def arrastra(x, a, b, retraso, vuelve):
+	"""mientras el dedo jala la imagen, la música se arrastra como cinta frenada; cuando la suelta, se pone al día de un jalón"""
+	i, m = int(a * SR), int(b * SR)
+	f = min(len(x), int((b + vuelve) * SR)) if vuelve else m
+	u = np.concatenate([np.linspace(0, 1, m - i) ** 1.7, 1 - np.linspace(0, 1, f - m) ** 0.8]) * retraso * SR
+	de = np.arange(i, f) - u[:f - i]
+	k = np.clip(de.astype(int), 0, len(x) - 2)
+	r = (de - k)[:, None]
+	z = x[k] * (1 - r) + x[k + 1] * r
+	z[:m - i] = z[:m - i] * 0.45 + filtro(z[:m - i], 900) * 0.7
+	x[i:f] = z
+	return x
+
+
+J = E['jalones']
+mezcla = arrastra(mezcla, J['a'], J['r'], 0.3, 0.1)
+mezcla = arrastra(mezcla, J['fin'], FIN, 0.1, 0)
 mezcla = filtro(mezcla, 28, 'high')
 mezcla = np.tanh(mezcla * 0.9) / 0.9
 mezcla /= np.abs(mezcla).max() / 0.9

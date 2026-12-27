@@ -23,4 +23,5 @@ Es el primer reel con personajes dibujados en 2D adentro de un mundo en 3D con s
 - `src/plato/`: el plató, el motor nuevo. Dibuja el mundo con WebGL y pone a los personajes adentro, a la distancia que les toca: enfoque, brillo de neón, reflejos, neblina y fondo barrido cuando la cámara corre.
 - `src/celular/wilfi.ts`: el personaje. `actor.ts` le pone la luz del lugar donde está.
 - `src/celular/orilla.ts`, `ciudad.ts` y `salida.ts`: las escenas. `obra.ts` las junta.
+- `src/celular/desliz.ts`: el truco del principio y del final. Toda la imagen se desliza como si alguien pasara al siguiente video, se asoma Memo y regresa.
 - `especiales/mundo/taller.py`: las herramientas para construir otros mundos.

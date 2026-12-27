@@ -19,6 +19,8 @@ export type Escena = {
 	hacia?: Ojo;
 	/** desde dónde se toma el reflejo de los metales */
 	reflejo: V3;
+	/** la misma parte en un momento fijo: así todos los cuadros reflejan lo mismo, los pinte quien los pinte */
+	espejo?: Escena;
 	niebla: {abajo: RGB; arriba: RGB; densidad: number; base: number; alto: number; tope: number};
 	foco?: [number, number];
 	expone?: number;
@@ -413,8 +415,10 @@ export class Plato {
 		g.depthMask(true);
 	}
 	/** toma el reflejo de los metales desde un punto; solo se repite si el punto cambia */
-	private refleja(e: Escena) {
-		const llave = e.reflejo.join() + e.grupos.join() + (e.interruptores ? 'i' : '');
+	private refleja(o: Escena) {
+		const fijo = o.espejo && o.espejo.reflejo.join() === o.reflejo.join();
+		const e = {...(fijo ? o.espejo! : o), lucecitas: []};
+		const llave = [e.reflejo, e.grupos, e.interruptores ? 'i' : '', fijo ? e.t : 'suelto'].join('|');
 		if (llave === this.envDe) return;
 		this.envDe = llave;
 		const g = this.g;

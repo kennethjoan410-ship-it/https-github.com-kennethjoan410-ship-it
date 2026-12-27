@@ -123,6 +123,7 @@ export function orilla(t: number, T: Tiempos, D: any): Cuadro {
 			[-1, INICIO],
 			[-0.015, {...palma, labios: 'grito', ojos: 1.22, pupila: 0.6, ceja: [2.6, -0.9], kCabeza: 1.05, cabeza: -0.09, antena: '#ff5a6a', senal: 0.34}],
 			[tD2 - 0.05, {...palma, manoD: [37, -110], labios: 'grito', ojos: 1.1, pupila: 0.7, ceja: [2, -1], kCabeza: 1.04, cabeza: -0.15, mira: [0.1, 0.1], antena: '#ff5a6a', senal: 0.34}],
+			[T.pal('desliza', 'deslizas') + 0.02, {...palma, manoD: [36, -112], labios: 'grito', ojos: 1.3, pupila: 0.5, ceja: [3, -1], kCabeza: 1.04, cabeza: 0.1, mira: [0.15, 1], antena: '#ff5a6a', senal: 0.34, pieI: [-15, 8, 0.8], pieD: [16, 5, -0.8], encoge: 9}],
 			[tCae - 0.04, {...cuelga, labios: 'grito', ojos: 1.22, pupila: 0.5, ceja: [3, -1], cabeza: 0.08, mira: [0, 0.8], antena: '#ff5a6a', senal: 0.34, pieI: [-16, -3, 0.7], pieD: [17, -9, -0.8]}],
 			[tL2 - 0.05, {...cuelga, labios: 'habla', animo: 0, ojos: 1.02, pupila: 0.9, ceja: [1.4, -0.6], cabeza: -0.07, mira: [0, 0]}],
 			[tAb - 0.08, {...cuelga, labios: 'habla', animo: -0.2, ojos: 0.92, pupila: 0.9, ceja: [0.6, -0.8], cabeza: 0.14, cuello: [2, 7], mira: [0.35, 1], pieI: [-13, -4, 0.7], pieD: [9, 1, -0.3]}],
@@ -214,16 +215,16 @@ export function caida(t: number, T: Tiempos, D: any, tA: number, tB: number): Cu
 	const base: V3 = mas(p, ej.v, -0.78);
 	const w = actor('w2', v, q, base, ej, {...LUZ_NOCHE, abajo: '#1fb6ff', kAbajo: 0.2 + 0.4 * u}, {hondo: 0.6});
 	// aros de luz por los que va pasando
-	const aros = [0.24, 0.42, 0.58, 0.72, 0.85].flatMap((k, i) => {
+	const aros = [0.26, 0.5, 0.72].flatMap((k, i) => {
 		const c = caidaEn(k);
 		const n = caidaEn(k + 0.02);
 		const pas = u > k ? Math.exp(-(u - k) * 16) : 0;
-		return aro([c[0], c[1], c[2] - 0.4], [n[0] - c[0], n[1] - c[1], n[2] - c[2]], 3.6 + pas * 3, 0.05 + pas * 0.05, i % 2 ? ROSA : CIAN, 2.0 + pas * 5, 72);
+		return aro([c[0], c[1], c[2] - 0.4], [n[0] - c[0], n[1] - c[1], n[2] - c[2]], 3.6 + pas * 3, 0.05, i % 2 ? ROSA : CIAN, 2.0 * (1 - 0.6 * pas), 72);
 	});
 	const e: Escena = {
-		ojo, t, grupos: ['ciudad', 'borde'], niebla: NOCHE, reflejo: [0, 26, 8], cartas: [w], bocina: BOC({fase: t * 4, anillo: (t * 0.8) % 1}),
-		foco: [lejos, 0.1], expone: 1.12, brillo: 1.0, tono: [1.12, 1.06, 0, 0.45], croma: 0.002 + 0.004 * u, zum: 0.05 * u,
+		ojo, t, grupos: ['ciudad', 'borde'], niebla: NOCHE, reflejo: [0, 26, 8], cartas: [w], bocina: BOC({fase: t * 4, anillo: (t * 0.8) % 1, color: ([0.1, 0.8, 1.4] as V3).map((k) => k * clamp(1.15 - u / 0.5)) as V3}),
+		foco: [lejos, 0.1], expone: 1.02, brillo: 0.9, tono: [1.06, 1.06, 0, 0.45], croma: 0.002 + 0.004 * u, zum: 0.05 * u,
 		lucecitas: [...paquetes(t, v, D.pistas, 120, 1.3), ...rayas(t, v, [0, 0.5, -1], 90, 70, 5, [0.55, 0.8, 1], 1.1 * baja), ...aros], carteles: anuncios(t),
 	};
-	return {e, abre: 0.022};
+	return {e, abre: 0.034};
 }

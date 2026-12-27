@@ -59,8 +59,8 @@ export function bocina(t: number, T: Tiempos, D: any): Cuadro {
 		[y1, [2.1, 24.0, 2.9], [0, 29.4, 4.0], 62, 0.02],
 		[yL + 0.02, [2.4, 23.2, 2.9], [0, 29.4, 4.0], 64, -0.03],
 	]);
-	if (!ult) ojo = {...ojo, a: mas(ojo.a, [0, 0, 1], 0.74 * z * lleva(t, tI + 0.3, tI + 0.5))};
-	ojo = pulso(ojo, t, 1, [[tI, 0.34, 0.16], ...S.slice(1).map((q) => [q.t, 0.02 + 0.035 * q.h] as [number, number])]);
+	if (!ult) ojo = {...ojo, a: mas(ojo.a, [0, 0, 1], 0.44 * z * lleva(t, tI + 0.3, tI + 0.5))};
+	ojo = pulso(ojo, t, 1, [[tI, 0.2, 0.13], ...S.slice(1).map((q) => [q.t, 0.014 + 0.022 * q.h] as [number, number])]);
 	const kE = lerp(0.45, 1, lleva(va, 0, 0.5));
 	let B: V3 | null = null;
 	if (ult) {
@@ -99,13 +99,13 @@ export function bocina(t: number, T: Tiempos, D: any): Cuadro {
 	const ondas = S.slice(0, i + 1).flatMap((q2, j) => {
 		const k = t - q2.t;
 		if (k > 0.75) return [];
-		return aro([0, 30, 2.45 + k * 1.4], [0, 0, 1], 2.9 + k * (12 + 3 * q2.h), 0.03 + 0.016 * q2.h, j % 2 ? ROSA : CIAN, (1.7 + 0.8 * q2.h) * Math.exp(-k * 4.6) * clamp(k / 0.05), 84);
+		return aro([0, 30, 2.45 + k * 1.4], [0, 0, 1], 2.9 + k * (12 + 3 * q2.h), 0.03 + 0.016 * q2.h, j % 2 ? ROSA : CIAN, (1.3 + 0.5 * q2.h) * Math.exp(-k * 6) * clamp(k / 0.05), 84);
 	});
 	const e = base(t, {
 		ojo, reflejo: [0, 27, 4], cartas: [c], suelo: [p[0], p[1], 2.2, 1.0],
-		bocina: BOC({empuje, onda: 0.02 + 0.06 * late, ondas: 20, fase: t * 46, anillo: clamp(w * 2.6), color: [0.1, 0.7 + 0.5 * late, 1.2 + 0.6 * late]}),
+		bocina: BOC({empuje, onda: 0.02 + 0.06 * late, ondas: 20, fase: t * 46, anillo: clamp(w * 2.6), color: [0.1, 0.7 + 0.5 * late, 1.2 + 0.6 * late].map((k) => k * lerp(0.56, 0.05, clamp((w * 2.6) / 0.3))) as [number, number, number]}),
 		foco: [largo(resta(p, ojo.de)), 0.3], croma: 0.004 * golpe(t, tI, 0.2),
-		lucecitas: [...paquetes(t, v, D.pistas, 110, 1), ...ondas, ...polvo(t, v, 80, 6, 0.012, 0.8), ...chispas(t, tI + 0.03, [0, 29.4, 2.4], 60, 12, CIAN, {dura: 0.8, tam: 0.035, sube: 4}), ...S.slice(1).flatMap((q2) => chispas(t, q2.t, [0, 29.4, 2.3], 10, 3 + q2.h * 3, CIAN, {dura: 0.45, tam: 0.03, sube: 2}))],
+		lucecitas: [...paquetes(t, v, D.pistas, 110, 1), ...ondas, ...polvo(t, v, 80, 6, 0.012, 0.8), ...chispas(t, tI + 0.03, [0, 29.4, 2.4], 46, 12, CIAN, {dura: 0.62, tam: 0.03, sube: 4}), ...S.slice(1).flatMap((q2) => chispas(t, q2.t, [0, 29.4, 2.3], 10, 3 + q2.h * 3, CIAN, {dura: 0.45, tam: 0.03, sube: 2}))],
 	});
 	return {e, abre: ult ? 0.026 : 0.02, sobre: (x) => rotulo(x, t, tE + 0.12, tH - 0.06, 'BOCINA', 'vibra y empuja el aire', 540, 300), encima: (x) => tapa(x, lleva(va, 0.86, 1))};
 }
