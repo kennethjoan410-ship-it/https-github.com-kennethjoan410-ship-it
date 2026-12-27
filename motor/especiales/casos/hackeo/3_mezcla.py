@@ -6,7 +6,7 @@ Usa lo que hay en motor/public/reel/casos/hackeo/: voz_*.wav (../1_voz.py), musi
 La impresora, la cinta, el correo, el virus, los sobres, los teléfonos, el lápiz, el patito y el apagón se hacen aquí mismo, con números.
 Deja mezcla.wav (48 kHz, −14 LUFS). El final se une con el principio, para que el video se repita sin corte.
 """
-import os, sys
+import os, subprocess, sys
 from scipy.signal import butter, sosfilt
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
@@ -316,9 +316,9 @@ poner(q - 0.01, raton(), -5, 0, G)
 ef(q + 0.07, 'papel_aire', -17, 0, 0.4, r=0.95, lado=[0.4, 0.1])  # se cae la nota de «no abras»
 poner(q + 0.1, falla(E['sale'] - q - 0.1), -18, [-0.4, 0.4])
 q = E['sale']
-ef(q - 0.02, 'vidrio', -14, 0, 0.7, r=1.15, sale=0.25)
-poner(q - 0.01, trancazo(44, 0.3), -9, 0, G)
-ef(q - 0.02, 'golpe_bajo', -11, pista=G)
+ef(q + 0.01, 'vidrio', -14, 0, 0.7, r=1.15, sale=0.25)
+poner(q + 0.01, trancazo(44, 0.3), -11, 0, G)
+ef(q + 0.01, 'golpe_bajo', -12, pista=G)
 poner(q + 0.05, boing(150, 720, 0.34), -13, 0)
 for i in range(9):  # pedacitos que caen
 	poner(q + 0.2 + azar.uniform(0, 0.5), gema(azar.uniform(2200, 4200), 0.07), -24, azar.uniform(-0.7, 0.7))
@@ -507,11 +507,14 @@ ambiente('viento', entre(c['c13'], c['c14'], -31, 0.2), 6)
 ambiente('grillos', entre(c['c9'], E['timbres'][0], -36, 0.2), 7)
 
 # ---------------------------------------------------------------- las voces
+TINTA = 'equalizer=f=240:t=q:w=0.9:g=2,equalizer=f=3000:t=q:w=0.9:g=-2.5,highshelf=f=7500:g=1.5'  # más calientita: es aguda y habla mucho
 CLIMAS['maquinas'] = {'tono': LIMPIO, 'cuartos': ((0.42, -18, 11),)}  # cuarto chico, lleno de máquinas
 CLIMAS['puerto'] = {'tono': LIMPIO}
-CLIMAS['pasado'] = {'tono': LIMPIO, 'cuartos': ((0.7, -17, 12),)}
-QUIEN = {'hack': 'maquinas', 'mil': 'maquinas', 'porque': 'maquinas', 'fue': 'investiga', 'callaron': 'maquinas', 'pista1': 'investiga', 'pista2': 'investiga', 'pista3': 'investiga', 'correo': 'maquinas', 'ano': 'maquinas', 'jueves': 'pasado',
-	'cerrado': 'pasado', 'jupiter': 'puerto', 'nadar': 'puerto', 'fundacion': 'maquinas', 'volaron': 'pasado', 'fbi': 'pasado', 'abierto': 'investiga', 'ven': 'maquinas', 'clave': 'maquinas', 'cuenta': 'maquinas', 'ay': 'maquinas', 'eh': 'maquinas'}
+CLIMAS['tinta'] = {'tono': TINTA, 'cuartos': ((0.42, -18, 11),)}
+CLIMAS['tinta_puerto'] = {'tono': TINTA}
+CLIMAS['pasado'] = {'tono': TINTA, 'cuartos': ((0.7, -17, 12),)}
+QUIEN = {'hack': 'tinta', 'mil': 'tinta', 'porque': 'maquinas', 'fue': 'investiga', 'callaron': 'tinta', 'pista1': 'investiga', 'pista2': 'investiga', 'pista3': 'investiga', 'correo': 'tinta', 'ano': 'tinta', 'jueves': 'pasado',
+	'cerrado': 'pasado', 'jupiter': 'tinta_puerto', 'nadar': 'puerto', 'fundacion': 'tinta', 'volaron': 'pasado', 'fbi': 'pasado', 'abierto': 'investiga', 'ven': 'maquinas', 'clave': 'tinta', 'cuenta': 'maquinas', 'ay': 'tinta', 'eh': 'maquinas'}
 EXTRA = {'hack': 1.5, 'mil': 1.0, 'fue': 3.0, 'abierto': 2.0, 'pista1': 1.6, 'pista2': 1.6, 'pista3': 1.6, 'eh': 1.5, 'porque': 1.0, 'ay': 1.0}
 seco, V = voces('TIM', EXTRA, (), QUIEN)
 i, j = int((E['cinta'] + 0.01) * SR), int((c['c6'] - 0.01) * SR)  # con la boca tapada se oye «mmm»
@@ -522,7 +525,10 @@ if j > i:
 			tapado = filtrar(t[max(0, i - 4800):j + 4800].copy(), 'lowpass=f=820:p=2,lowpass=f=1500:p=1,equalizer=f=300:t=q:w=1:g=5,volume=4dB')[min(i, 4800):][:j - i]
 			r = np.minimum(1, np.minimum(np.arange(j - i), np.arange(j - i)[::-1]) / 700)
 			x[i:j, k] = t[i:j] * (1 - r) + tapado * r
-mezclar(seco, V,
+subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-i', os.path.join(S.base, 'musica.wav'), '-af', 'volume=-3dB,bass=g=5:f=95:w=0.8', os.path.join(S.base, 'musica_grave.wav')], check=True)  # más cuerpo en los bajos
+S.GOLPES *= 10 ** (1.5 / 20)
+S.AMBIENTE *= 10 ** (4 / 20)
+mezclar(seco, V, musica='musica_grave.wav', debajo=-12.2,
 	manda=((E['hack'] + 0.25, E['me'] + 0.6, -5), (E['cuenta1'][1] + 0.3, c['c3'], -5), (E['memo'] + 0.36, c['c5'], -4), (E['apaga'], c['c6'], -7), (E['sale'] + 0.36, c['c7'], -5), (c['c7'] + 0.7, E['escondieron'] - 0.1, -8),
 		(E['yYo'] - 0.35, E['yYo'] - 0.06, -7), (E['cuenta8'][1] + 0.3, c['c9'], -4), (E['letreros'][0] + 0.1, E['ventanas'][1], -8), (E['zarpa'] - 0.3, E['zarpa'] + 0.2, -8), (c['c11'] - 0.1, c['c11'] + 0.1, -6), (E['devuelve'] + 0.35, c['c13'], -5),
 		(c['c13'], E['volaron'] - 0.6, -9), (E['finVolaron'] - 0.1, c['c14'] + 0.1, -6), (c['c14'], c['c14'] + 0.15, -7), (E['finFbi'] - 0.05, c['c15'] + 0.05, -6), (E['caso'] + 0.3, E['abierto'] - 0.08, -7), (E['sella'] + 0.4, c['c16'], -4),
