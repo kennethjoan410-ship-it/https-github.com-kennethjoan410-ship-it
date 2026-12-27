@@ -346,4 +346,4 @@ CLIMAS.update({
 climas = dict(mensaje='telefono', miligramos='telefono', grito='cae', bocina='tambor', chip='chip', oro='chip', pobre='chip', inclina='chip', veo='tubo', salir='azotea')
 seco, V = voces(('W', 'T'), extra=dict(grito=1.5, pobre=-0.5), climas=climas)
 manda = [(tCi + 0.1, min(tM - 0.4, tCi + 9), -7), (B_, B_ + 0.4, -3), (O_ - 0.05, O_ + 0.3, -4), (tope, tope + 0.4, -4), (tFs + 0.1, OT + 0.25, -1.5), (fin('pobre') + 0.05, IN, -4)]
-mezclar(seco, V, manda=manda, calla=[(PO + 0.3, tPo, -2)], debajo=-11.5, sola=-5)
+mezclar(seco, V, manda=manda, calla=[(PO + 0.3, tPo, -2)], debajo=-11.5, sola=-5, palabras=[(p['inicio'], p['fin']) for p in T['palabras']], cuida=5)

@@ -326,8 +326,9 @@ def lufs(ruta, filtro=''):
 	return float(re.search(r'I:\s+(-?[\d.]+)', r)[1]), float(re.search(r'Peak:\s+(-?[\d.]+)', r)[1])
 
 
-def mezclar(seco, V, manda=(), calla=(), musica='musica.wav', debajo=-13.0, sola=-6.5):
-	"""música bajo la voz; manda: [(t0, t1, dB)] donde luce la banda; calla: [(t0, t1, dB)] donde baja más"""
+def mezclar(seco, V, manda=(), calla=(), musica='musica.wav', debajo=-13.0, sola=-6.5, palabras=(), cuida=0):
+	"""música bajo la voz; manda: [(t0, t1, dB)] donde luce la banda; calla: [(t0, t1, dB)] donde baja más;
+	palabras: [(inicio, fin)] y cuida: cuántos dB debe ganarle la voz a todo lo demás en cada palabra"""
 	N, base = S.n, S.base
 	nf = N // H
 	M = cargar(os.path.join(base, musica), 2, 'highpass=f=38,equalizer=f=1500:t=q:w=0.8:g=-2.5,equalizer=f=3200:t=q:w=1:g=-2,highshelf=f=8500:g=1.5')
@@ -359,6 +360,18 @@ def mezclar(seco, V, manda=(), calla=(), musica='musica.wav', debajo=-13.0, sola
 
 	baja = lambda db, s=1200: por_muestra(np.where(habla, 10 ** (db / 20), 1.0), s)
 	partes = {'voz': V, 'musica': M * por_muestra(10 ** (lento / 20)), 'efectos': S.EFECTOS * baja(-5.5) * 10 ** (-1.5 / 20), 'golpes': S.GOLPES * baja(-2.5) * 10 ** (-2 / 20), 'ambiente': S.AMBIENTE * baja(-2.5, 2400) * 10 ** (3 / 20)}
+	if cuida:
+		voz, resto = partes['voz'].mean(1), sum(v for k, v in partes.items() if k != 'voz').mean(1)
+		nivel = lambda x: 10 * np.log10((x ** 2).mean() + 1e-9)
+		menos, mas = np.zeros(nf), np.zeros(nf)
+		for a, z in palabras:
+			i, j = int(a * SR), int(max(z, a + 0.08) * SR)
+			falta = np.clip(cuida - nivel(voz[i:j]) + nivel(resto[i:j]), 0, 9)
+			i, j = max(0, int(a * 100) - 3), int(max(z, a + 0.08) * 100) + 3
+			menos[i:j] = np.minimum(menos[i:j], -0.8 * falta)
+			mas[i:j] = np.maximum(mas[i:j], 0.2 * falta)
+		for k in partes:
+			partes[k] = partes[k] * por_muestra(10 ** ((mas if k == 'voz' else menos) / 20), 1800)
 	sale = sum(partes.values()).astype(np.float32)
 	b = int(0.006 * SR)
 	for k in (0, 1):  # las dos puntas llegan suave a cero y se tocan

@@ -178,10 +178,10 @@ void main(){
   vec2 vel=vec2(0.); float nv=0.;
   if(uBarre>0.){ vec4 s=uPV2*vec4(uCam+dir*min(d,500.),1.); if(s.w>.01){ vel=(s.xy/s.w*.5+.5-uv)*uBarre; nv=length(vel*1./vec2(dFdx(uv.x),dFdy(uv.y))); vel*=min(1.,240./max(nv,1.)); nv=min(nv,240.);} }
   vec3 c;
-  if(nv>1.5){ int n=int(clamp(nv/5.,4.,24.)); float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5; float cb=max(cc,smoothstep(3.,30.,nv)*.2); c=vec3(0.); for(int i=0;i<n;i++)c+=foto(uv+vel*((float(i)+.5+j*.8)/float(n)-.5),cb); c/=float(n); }
+  if(nv>1.5){ int n=int(clamp(nv/3.,5.,36.)); float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5; float cb=max(cc,smoothstep(3.,30.,nv)*.2); c=vec3(0.); for(int i=0;i<n;i++)c+=foto(uv+vel*((float(i)+.5+j*.35)/float(n)-.5),cb); c/=float(n); }
   else c=foto(uv,cc);
   if(uZum>0.){ vec3 s=c; for(int i=1;i<7;i++){float e=1.-uZum*float(i)/6.; s+=texture(uB,(uv-.5)*e+.5).rgb;} c=mix(c,s/7.,min(1.,uZum*12.)*smoothstep(.05,.5,length(q))); }
-  if(uCroma>0.){vec2 e=q*uCroma*dot(q,q); c.r=mix(c.r,texture(uB,uv+e).r,.7); c.b=mix(c.b,texture(uB,uv-e).b,.7);}
+  if(uCroma>0.){vec2 e=q*uCroma*dot(q,q); vec3 z=texture(uB,uv).rgb; float qc=.7*(1.-smoothstep(2.,14.,nv)); c.r+=(texture(uB,uv+e).r-z.r)*qc; c.b+=(texture(uB,uv-e).b-z.b)*qc; c=max(c,0.);}
   vec3 brillo=texture(uD,uv).rgb*.6+texture(uE,uv).rgb*.55;
   vec3 p=enc(tono(c+brillo*uFoco.w)*uTinte);
   float t0,t1,t2; vec4 k0=carta(0,uK0,dir,d,t0),k1=carta(1,uK1,dir,d,t1),k2=carta(2,uK2,dir,d,t2);

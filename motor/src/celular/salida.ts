@@ -75,8 +75,8 @@ export function lente(t: number, T: Tiempos, tA: number, tB: number): Cuadro {
 	const ks: Ks = [
 		[tA - 1, {labios: 'grito', ojos: 1.3, pupila: 0.45, ceja: [3, -1], manoI: [-34, -128], manoD: [34, -130], formaI: 'abierta', formaD: 'abierta', frenteI: true, frenteD: true, kManos: 1.3, pieI: [-13, -6, 0.6], pieD: [14, -12, -0.7], pelo: [0, -9]}],
 		[pega, {labios: 'habla', animo: 1, ojos: 1.36, pupila: 1.0, ceja: [3.2, 0], manoI: [-41, -96], manoD: [42, -100], formaI: 'palma', formaD: 'palma', frenteI: true, frenteD: true, kManos: 1.35, kCabeza: 1.62, cuello: [0, 13], cabeza: 0.05, mira: [0, 0.05], rubor: 0.9, pieI: [-13, 0, 0], pieD: [13, 0, 0]}],
-		[tQ - 0.12, {labios: 'habla', animo: -0.1, ojos: 0.86, pupila: 0.9, ceja: [0.2, 0.6], manoI: [-34, -58], manoD: [15, -80], formaI: 'relajada', formaD: 'relajada', frenteD: true, kManos: 1.1, kCabeza: 1.14, cuello: [0, 1], cabeza: -0.13, mira: [-0.1, 0.05], rubor: 0.6}],
-		[ps[ps.length - 1].inicio, {labios: 'habla', animo: 0.35, ojos: 0.92, pupila: 0.9, ceja: [1.7, 0.8], manoI: [-34, -58], manoD: [16, -79], formaI: 'relajada', formaD: 'relajada', frenteD: true, kManos: 1.1, kCabeza: 1.12, cuello: [0, 1], cabeza: 0.13, mira: [0.35, 0.02], rubor: 0.6}],
+		[tQ - 0.12, {labios: 'habla', animo: -0.1, ojos: 0.86, pupila: 0.9, ceja: [0.2, 0.6], manoI: [-34, -58], manoD: [35, -88], formaI: 'relajada', formaD: 'palma', frenteD: true, giroD: -0.3, codoD: [47, -62], kManos: 1.16, kCabeza: 1.14, cuello: [0, 1], cabeza: -0.13, mira: [-0.1, 0.05], rubor: 0.6}],
+		[ps[ps.length - 1].inicio, {labios: 'habla', animo: 0.35, ojos: 0.92, pupila: 0.9, ceja: [1.7, 0.8], manoI: [-34, -58], manoD: [36, -87], formaI: 'relajada', formaD: 'palma', frenteD: true, giroD: -0.34, codoD: [48, -61], kManos: 1.16, kCabeza: 1.12, cuello: [0, 1], cabeza: 0.13, mira: [0.35, 0.02], rubor: 0.6}],
 	];
 	const q = {...vivo(actua(t, ks, 2.4, 9), t, {semilla: 33, parpadea: t > tQ}), abre: T.boca('W', t)};
 	const c = actor('w1', v, q, p, ejes(v, p, 0.7), {tinta: '#8f7cf0', k: 0.16, izq: '#46d8ff', der: '#ff4fb8', orillas: 0.7, arriba: '#dcefff', kArriba: 0.4}, {hondo: 0.2});
