@@ -134,7 +134,7 @@ export function orilla(t: number, T: Tiempos, D: any): Cuadro {
 			[tVe - 0.1, {...cuelga, manoD: [40, -118], formaD: 'abierta', frenteD: true, labios: 'mueca', ojos: 1.28, pupila: 0.42, ceja: [3.2, -1], cabeza: -0.16, tronco: 0.06, mira: [-0.5, -0.9], antena: '#ff5a6a', senal: 0.34, pieI: [-18, -5, 0.9], pieD: [18, -10, -1]}],
 			[tG - 0.03, {...cuelga, manoI: [-38, -138], manoD: [38, -136], formaI: 'abierta', formaD: 'abierta', labios: 'grito', ojos: 1.35, pupila: 0.42, ceja: [3.4, -1], mira: [0, 0], antena: '#ff5a6a', senal: 0, kManos: 1.3}],
 		];
-	let q = vivo(actua(t, ks), t, {semilla: 5, parpadea: !macro && t > 0.4 && t < tNc - 0.2});
+	let q = vivo(actua(t, ks), t, {semilla: 5, parpadea: !macro && t > tCae + 0.2 && t < tNc - 0.2});
 	// patalea todo el tiempo
 	const pat = Math.sin(t * 7.4) * (t > tNc ? 1.6 : 1);
 	q = {...q, abre: T.boca('W', t), pieI: [q.pieI![0] + pat * 2.2, q.pieI![1] + pat * 2.6, q.pieI![2] + pat * 0.12], pieD: [q.pieD![0] + pat * 2.0, q.pieD![1] - pat * 3.0, q.pieD![2] + pat * 0.14], cadera: [pat * 0.8 + tiembla(t, 2, 9), 0], pelo: [(q.pelo?.[0] ?? 0) + zum * 260, (q.pelo?.[1] ?? 0)], cordon: [(q.cordon?.[0] ?? 0) - pat * 0.6, 0]};

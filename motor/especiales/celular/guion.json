@@ -1,16 +1,16 @@
 [
- {"id": "desliza", "q": "W", "texto": "¡No *deslices*! ¡Si deslizas, me *caigo*!", "actua": "[shouting, panicked] ¡No deslices! ¡Si deslizas, me caigo!"},
- {"id": "colgado", "q": "W", "texto": "Estoy colgado *adentro* de tu celular. Mira para abajo… ¡Esa *ciudad* es tu *teléfono*!", "actua": "[nervous, out of breath] Estoy colgado adentro de tu celular. Mira para abajo... [amazed] ¡Esa ciudad es tu teléfono!"},
- {"id": "mensaje", "q": "T", "texto": "Mensaje nuevo… de tu *ex*.", "actua": "[calm, robotic] Mensaje nuevo... de tu ex."},
- {"id": "ex", "q": "W", "texto": "¿Tu ex? ¡No le *contestes*! ¡No, no, no, no!", "actua": "[suspicious] ¿Tu ex? [alarmed] ¡No le contestes! [panicked] ¡No, no, no, no!"},
- {"id": "grito", "q": "W", "texto": "¡Aaaaaah!", "actua": "[screaming, falling] ¡Aaaaaaaaaaah!"},
+ {"id": "desliza", "q": "W", "texto": "¡No *deslices*! ¡Si deslizas, me *caigo*!", "actua": "[panicked] ¡No deslices! ¡Si deslizas, me caigo!"},
+ {"id": "colgado", "q": "W", "texto": "Estoy colgado *adentro* de tu celular. Mira para abajo… ¡Esa *ciudad* es tu *teléfono*!", "actua": "[panting] Estoy colgado adentro de tu celular. Mira para abajo... [amazed] ¡Esa ciudad es tu teléfono!"},
+ {"id": "mensaje", "q": "T", "texto": "Mensaje nuevo… de tu *ex*.", "actua": "[robotic] Mensaje nuevo... de tu ex."},
+ {"id": "ex", "q": "W", "texto": "¿Tu ex? ¡No le *contestes*! ¡No, no, no, no!", "actua": "[suspicious] ¿Tu ex? [panicked] ¡No le contestes! ¡No, no, no, no!"},
+ {"id": "grito", "q": "W", "texto": "¡Aaaaaah!", "actua": "[screaming] ¡Aaaaaaah!"},
  {"id": "bocina", "q": "W", "texto": "¡Uf! Caí en la *bocina*. Este tambor es mi voz… ¡y cada vez que hablo, *brinco*! ¡Ay! ¡Ay! ¡Aaay!", "actua": "[relieved] ¡Uf! Caí en la bocina. [curious] Este tambor es mi voz... [laughing] ¡y cada vez que hablo, brinco! ¡Ay! ¡Ay! [shouting] ¡Aaay!"},
  {"id": "chip", "q": "W", "texto": "¡Púchica! Ese es el *chip*. Es del tamaño de tu uña… y tiene *miles* de *millones* de interruptores.", "actua": "[amazed] ¡Púchica! Ese es el chip. Es del tamaño de tu uña... [in awe] y tiene miles de millones de interruptores."},
- {"id": "oro", "q": "W", "texto": "¿Eso es *oro*? ¡Es oro de *verdad*! ¡Soy *rico*!", "actua": "[curious] ¿Eso es oro? [excited] ¡Es oro de verdad! [ecstatic, laughing] ¡Soy rico!"},
- {"id": "miligramos", "q": "T", "texto": "Son treinta y cuatro *miligramos*.", "actua": "[calm, robotic] Son treinta y cuatro miligramos."},
- {"id": "pobre", "q": "W", "texto": "Soy *pobre*.", "actua": "[sad, deadpan] Soy pobre."},
- {"id": "inclina", "q": "W", "texto": "¡Oye! ¡No me *inclines*! ¡Que no me *inclines*!", "actua": "[startled] ¡Oye! [panicked] ¡No me inclines! [shouting] ¡Que no me inclines!"},
- {"id": "veo", "q": "W", "texto": "¡Te *veo*! …Qué cerca tienes la *cara*.", "actua": "[excited] ¡Te veo! [flatly, awkward] Qué cerca tienes la cara."},
+ {"id": "oro", "q": "W", "texto": "¿Eso es *oro*? ¡Es oro de *verdad*! ¡Soy *rico*!", "actua": "[curious] ¿Eso es oro? [excited] ¡Es oro de verdad! [laughing] ¡Soy rico!"},
+ {"id": "miligramos", "q": "T", "texto": "Son treinta y cuatro *miligramos*.", "actua": "[robotic] Son treinta y cuatro miligramos."},
+ {"id": "pobre", "q": "W", "texto": "Soy *pobre*.", "actua": "[deadpan] Soy pobre."},
+ {"id": "inclina", "q": "W", "texto": "¡Oye! ¡No me *inclines*! ¡Que no me *inclines*!", "actua": "[panicked] ¡Oye! ¡No me inclines! [shouting] ¡Que no me inclines!"},
+ {"id": "veo", "q": "W", "texto": "¡Te *veo*! …Qué cerca tienes la *cara*.", "actua": "[excited] ¡Te veo! [awkward] Qué cerca tienes la cara."},
  {"id": "salir", "q": "W", "texto": "¡Ya sé cómo salir! *Mándame* a otro celular. ¡*Rápido*!", "actua": "[excited] ¡Ya sé cómo salir! Mándame a otro celular. [urgent] ¡Rápido!"},
- {"id": "otro", "q": "W", "texto": "¡Lo *logré*! …¿Otro celular?", "actua": "[triumphant] ¡Lo logré! [confused, worried] ¿Otro celular?"}
+ {"id": "otro", "q": "W", "texto": "¡Lo *logré*! …¿Otro celular?", "actua": "[triumphant] ¡Lo logré! [worried] ¿Otro celular?"}
 ]

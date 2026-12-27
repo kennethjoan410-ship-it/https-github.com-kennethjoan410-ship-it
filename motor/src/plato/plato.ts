@@ -34,7 +34,7 @@ export type Escena = {
 	carteles?: Cartel[];
 	/** sombra de contacto en el suelo: x, y, altura del suelo y radio */
 	suelo?: [number, number, number, number];
-	bocina?: {c: [number, number]; r: number; empuje: number; onda: number; ondas: number; fase: number; anillo: number; color: RGB};
+	bocina?: {c: [number, number]; r: number; empuje: number; onda: number; ondas: number; fase: number; anillo: number; color: RGB; /** cuánto brilla la orilla, de 0 a 1 */ aro?: number};
 	mueve?: V3;
 	interruptores?: Interruptores;
 	piso?: boolean;
@@ -302,6 +302,7 @@ export class Plato {
 		g.uniform4f(u.uBoc, b?.c[0] ?? 0, b?.c[1] ?? 0, b?.r ?? 1, b?.empuje ?? 0);
 		g.uniform4f(u.uOnda, b?.onda ?? 0, b?.ondas ?? 0, b?.fase ?? 0, b?.anillo ?? 0);
 		g.uniform3fv(u.uAnillo, b?.color ?? [0, 0, 0]);
+		g.uniform4f(u.uAro, b?.c[0] ?? 0, b?.c[1] ?? 0, b?.r ?? 1, b?.aro ?? 1);
 		g.uniform3fv(u.uMueve, e.mueve ?? [0, 0, 0]);
 		g.uniform3f(u.uTrae, 0, 0, 0);
 		const lp = new Float32Array(16);

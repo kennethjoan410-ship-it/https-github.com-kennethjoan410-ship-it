@@ -275,10 +275,10 @@ q = pulsos(tNc, nos[0], 176)
 for i, t in enumerate(q[1:-1]):
 	bajo(t, 45, 0.12, -5, 1200)
 for i, t in enumerate(nos):
-	golpe_acorde(t, [m + i for m in (57, 60, 64, 69)], 0.2, 1 + 0.6 * i)
-	bajo(t, 33 + i, 0.2, 0)
+	golpe_acorde(t, [m + i for m in (57, 60, 64, 69)], 0.16, -3 + 0.5 * i)
+	bajo(t, 33 + i, 0.16, -3)
 	tum(t)
-	suma('bateria', t, caja(), -11)
+	suma('bateria', t, caja(), -15)
 # 5. se cae
 suma('aire', nos[-1] + 0.1, sube(max(0.3, C_ - nos[-1] - 0.1), 400, 5000), -16)
 d = B_ - C_

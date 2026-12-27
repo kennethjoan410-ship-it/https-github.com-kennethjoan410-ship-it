@@ -40,7 +40,7 @@ void main(){
 export const FS_MUNDO = `#version 300 es
 precision highp float; precision highp int;
 in vec3 vP; in vec3 vN; flat in vec3 vC; in vec3 vL; flat in vec4 vM; in float vK;
-uniform vec3 uCam; uniform float uTope,uT; uniform samplerCube uEnv; uniform vec4 uOnda; uniform vec3 uAnillo;
+uniform vec3 uCam; uniform float uTope,uT; uniform samplerCube uEnv; uniform vec4 uOnda; uniform vec3 uAnillo; uniform vec4 uAro; // orilla de la bocina: centro, hasta dónde llega y cuánto brilla
 uniform vec4 uLuzP[4]; uniform vec3 uLuzC[4];
 uniform vec4 uSuelo; // sombra de contacto: x, y, z del suelo, radio
 ${LIN}${NIEBLA}${CARTA}${PRENDE}
@@ -49,6 +49,7 @@ void main(){
   float fr; float pr=prende(vP.xy,fr);
   vec3 N=normalize(vN),V=uCam-vP; float d=length(V); V/=d; float nv=dot(N,V); if(nv<0.){N=-N;nv=-nv;}
   vec3 base=lin(vC); vec3 L=vL*vL*uTope*(pr+fr*.8); float ro=vM.x,me=vM.y,em=vM.z*vM.z*40.*(pr*pr+fr); int tipo=int(vM.w*255.+.5);
+  if(uAro.w<1.){ float r=length(vP.xy-uAro.xy),k=mix(uAro.w,1.,smoothstep(uAro.z+3.2,uAro.z+3.8,r)); em*=k; L*=mix(1.,k,smoothstep(uAro.z-.6,uAro.z,r)); }
   vec3 vivo=vec3(0.);
   for(int i=0;i<4;i++){ if(uLuzP[i].w<=0.)continue; vec3 q=uLuzP[i].xyz-vP; float r2=dot(q,q); q*=inversesqrt(r2);
     float at=1./(1.+r2/(uLuzP[i].w*uLuzP[i].w)); at*=at; float nl=max(dot(N,q),0.)*.85+.15; L+=uLuzC[i]*at*nl;

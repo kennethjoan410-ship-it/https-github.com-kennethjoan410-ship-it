@@ -59,7 +59,8 @@ export function bocina(t: number, T: Tiempos, D: any): Cuadro {
 		[y1, [2.1, 24.0, 2.9], [0, 29.4, 4.0], 62, 0.02],
 		[yL + 0.02, [2.4, 23.2, 2.9], [0, 29.4, 4.0], 64, -0.03],
 	]);
-	if (!ult) ojo = {...ojo, a: mas(ojo.a, [0, 0, 1], 0.44 * z * lleva(t, tI + 0.3, tI + 0.5))};
+	// la cámara lo sigue a medias en los brincos chicos y más en los grandes, para que nunca se meta detrás del rótulo
+	if (!ult) ojo = {...ojo, a: mas(ojo.a, [0, 0, 1], (z - 0.62 * (1 - Math.exp(-z / 1.05))) * lleva(t, tI + 0.3, tI + 0.5))};
 	ojo = pulso(ojo, t, 1, [[tI, 0.2, 0.13], ...S.slice(1).map((q) => [q.t, 0.014 + 0.022 * q.h] as [number, number])]);
 	const kE = lerp(0.45, 1, lleva(va, 0, 0.5));
 	let B: V3 | null = null;
@@ -103,7 +104,7 @@ export function bocina(t: number, T: Tiempos, D: any): Cuadro {
 	});
 	const e = base(t, {
 		ojo, reflejo: [0, 27, 4], cartas: [c], suelo: [p[0], p[1], 2.2, 1.0],
-		bocina: BOC({empuje, onda: 0.02 + 0.06 * late, ondas: 20, fase: t * 46, anillo: clamp(w * 2.6), color: [0.1, 0.7 + 0.5 * late, 1.2 + 0.6 * late].map((k) => k * lerp(0.56, 0.05, clamp((w * 2.6) / 0.3))) as [number, number, number]}),
+		bocina: BOC({empuje, aro: 0.34, onda: 0.02 + 0.06 * late, ondas: 20, fase: t * 46, anillo: clamp(w * 2.6), color: [0.1, 0.7 + 0.5 * late, 1.2 + 0.6 * late].map((k) => k * lerp(0.56, 0.05, clamp((w * 2.6) / 0.3))) as [number, number, number]}),
 		foco: [largo(resta(p, ojo.de)), 0.3], croma: 0.004 * golpe(t, tI, 0.2),
 		lucecitas: [...paquetes(t, v, D.pistas, 110, 1), ...ondas, ...polvo(t, v, 80, 6, 0.012, 0.8), ...chispas(t, tI + 0.03, [0, 29.4, 2.4], 46, 12, CIAN, {dura: 0.62, tam: 0.03, sube: 4}), ...S.slice(1).flatMap((q2) => chispas(t, q2.t, [0, 29.4, 2.3], 10, 3 + q2.h * 3, CIAN, {dura: 0.45, tam: 0.03, sube: 2}))],
 	});
