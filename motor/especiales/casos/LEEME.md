@@ -123,3 +123,17 @@ node 4_video.mjs --caso caso4 --portada --crf 22  # final
 - La máquina de escribir, el papel que se rompe, el olfateo y el SLUUURP se hacen con números en `3_mezcla.py`; no usan sonidos de la biblioteca.
 - En los acercamientos, si una mano grande sostiene algo adelante, el personaje de atrás enseña solo la otra; si no, parece que tiene tres manos.
 - Para que no canse la vista: nada grande y claro debe prenderse y apagarse más de 3 veces por segundo. La comida cae por lo oscuro y se ilumina al llegar al piso, y las hojas del calendario se hacen chiquitas al volar.
+
+## El hackeo del banco (`hackeo/`): guion y prueba de voces
+
+La cuenta **Doña Tinta** (`src/cine/impresora.ts`), la impresora del piso 10; el virus chiquito está en `src/cine/bicho.ts`.
+El guion con sus fuentes está en `hackeo/GUION.md` y la escena del interrogatorio en `src/casos/hackeo/`.
+
+```
+node hackeo/cuadros.mjs <modulo.ts> <funcion> <datos.json> <salida.mp4> --segundos 27.5 --hilos 4   # video mudo, sin Remotion
+node hackeo/cuadros.mjs <modulo.ts> <funcion> <datos.json> <tira.jpg> --tiempos 1,2.5,4             # fotos sueltas
+python3 -B hackeo/prueba_sonido.py <muestras.json> <salida.wav> <voz1.wav> [voz2.wav]               # voz + música + efectos
+```
+
+- La cabeza de Doña Tinta se levanta poquito al hablar (`abertura`, máximo 12.7 cm): si sube más, cansa la vista en los acercamientos.
+- Cada hilo de `cuadros.mjs` abre su propio navegador; con uno solo compartido, tres ventanas tardan casi lo mismo que una.

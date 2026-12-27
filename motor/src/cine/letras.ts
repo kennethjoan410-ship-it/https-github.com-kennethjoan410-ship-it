@@ -11,7 +11,7 @@ const TINTA = '#0d0a18';
 export type Voz = 'I' | 'M' | 'A' | 'D';
 export type Palabra = {texto: string; inicio: number; fin: number; linea: number; enfasis: boolean; q: string};
 /** color de la palabra que se está diciendo, según quién habla */
-export const COLOR: Record<string, string> = {I: '#ffe9ad', M: '#cfb0ff', A: '#9fd4ff', D: '#a9ee9a'};
+export const COLOR: Record<string, string> = {I: '#ffe9ad', M: '#cfb0ff', A: '#9fd4ff', D: '#a9ee9a', T: '#ffb0d2'};
 
 const limpio = (x: X) => {
 	x.setTransform(1, 0, 0, 1, 0, 0);
