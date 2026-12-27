@@ -1,6 +1,6 @@
 # Guion: «Este motor va a explotar 11,000 veces» (55 segundos)
 
-Estado: voz grabada y sonido listo; falta sacar el video final.
+Estado: listo. El video es `motor_v8_por_dentro.mp4` y la portada `miniatura.jpg`.
 
 - **DC** = Don Chepe (sus frases ya están grabadas) · **T** = Tavo, el aprendiz nuevo · **L** = Lupe (ya grabada, opcional).
 - Un contador va subiendo de 0 a 11,000: el motor va SIEMPRE a 3,320 vueltas por minuto y llega a 11,000 en el segundo 49.7, justo cuando Tavo dice «¡Once mil!». Ahí lo apagan. Cuando se ve en cámara lenta, el contador no se frena: cuenta explosiones de verdad.
