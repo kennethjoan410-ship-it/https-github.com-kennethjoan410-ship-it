@@ -107,12 +107,12 @@ precision highp float; layout(location=0) in vec2 q; layout(location=1) in vec4 
 uniform mat4 uPV; uniform vec3 uR,uU,uCam; ${NIEBLA} out vec2 vQ; out vec3 vC; out float vS;
 void main(){ // a: punto y tamaño; b: hacia dónde se estira y cuánto; c: color y dureza
   vec3 P=a.xyz; float s=a.w; vec3 dir=b.xyz; float l=length(dir)*b.w; vQ=q; vS=c.w;
-  if(l>.001){ vec3 e=normalize(dir),v=normalize(uCam-P); vec3 lado=normalize(cross(e,v)); P+=e*q.x*(l*.5+s)+lado*q.y*s; }
+  if(l>.001){ vec3 e=normalize(dir),v=normalize(uCam-P); vec3 lado=normalize(cross(e,v)); P+=e*q.x*(c.w<0.?l:l*.5+s)+lado*q.y*s; } // dureza negativa: pedazo de aro, que se funde con el que sigue
   else P+=uR*q.x*s+uU*q.y*s;
   float d=length(uCam-P); vC=c.rgb*(1.-cuantaNiebla(uCam,P,d)); gl_Position=uPV*vec4(P,1.); }`;
 export const FS_LUCES = `#version 300 es
 precision highp float; in vec2 vQ; in vec3 vC; in float vS; out vec4 o;
-void main(){float r=dot(vQ,vQ);if(r>1.)discard;float k=1.-r;o=vec4(vC*mix(k*k,smoothstep(0.,.5,k),vS),0.);}`;
+void main(){if(vS<0.){float k=1.-vQ.y*vQ.y;o=vec4(vC*mix(k*k,smoothstep(0.,.5,k),-vS)*(1.-abs(vQ.x)),0.);return;}float r=dot(vQ,vQ);if(r>1.)discard;float k=1.-r;o=vec4(vC*mix(k*k,smoothstep(0.,.5,k),vS),0.);}`;
 
 // ------------------------------------------------ letreros y dibujos que dan luz propia adentro del lugar
 export const VS_CARTEL = `#version 300 es

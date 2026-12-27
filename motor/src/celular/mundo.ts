@@ -172,7 +172,7 @@ export function aro(p: V3, n: V3, r: number, grueso: number, c: RGB, fuerza = 1,
 		const q = r + (onda ? onda(a) : 0);
 		const w = mas(mas(p, A, Math.cos(a) * q), B, Math.sin(a) * q);
 		const d = mas([A[0] * -Math.sin(a), A[1] * -Math.sin(a), A[2] * -Math.sin(a)], B, Math.cos(a));
-		l.push([...w, grueso, ...d, q * paso * 0.96, c[0] * fuerza, c[1] * fuerza, c[2] * fuerza, 0.35]);
+		l.push([...w, grueso, ...d, q * paso, c[0] * fuerza * 0.74, c[1] * fuerza * 0.74, c[2] * fuerza * 0.74, -0.35]);
 	}
 	return l;
 }

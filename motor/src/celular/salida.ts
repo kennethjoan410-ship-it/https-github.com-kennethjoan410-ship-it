@@ -1,6 +1,6 @@
 import {golpe, resorte} from '../cine/actua';
 import {clamp, lerp, radial, ruta, type X} from '../cine/pincel';
-import type {Escena, Lucecita} from '../plato/plato';
+import type {Cartel, Escena, Lucecita} from '../plato/plato';
 import {aPantalla, largo, mas, resta, type V3, vista} from '../plato/vista';
 import {actor, actua, ejes, vivo} from './actor';
 import {acelera, type Cuadro, frena, lleva, pulso, type Tiempos, v3, viaja} from './base';
@@ -112,6 +112,72 @@ function destello(x: X, t: number) {
 // ------------------------------------------------------------------ la azotea y la antena
 const TECHO: V3 = [-21.9, 24.4, 47.42];
 const PUNTA: V3 = [-24.2, 28.0, 53.96];
+const AN: V3 = [-24.2, 28.0, 47.4];
+/** el piso mojado: la antena y el cielo morado se ven de cabeza, borrosos, como en un charco */
+let charco: HTMLCanvasElement | null = null;
+let brillo: HTMLCanvasElement | null = null;
+function mojado(t: number, de: V3, fuerza: number): Cartel[] {
+	if (!charco) {
+		const m = 130; // puntos por metro
+		charco = document.createElement('canvas');
+		[charco.width, charco.height] = [4 * m, 7 * m];
+		const x = charco.getContext('2d')!;
+		x.globalCompositeOperation = 'lighter';
+		x.lineCap = 'round';
+		const mastil = x.createLinearGradient(0, 0, 0, 6.4 * m);
+		mastil.addColorStop(0, 'rgba(190,170,255,0)');
+		mastil.addColorStop(0.1, 'rgba(190,170,255,.55)');
+		mastil.addColorStop(1, 'rgba(120,110,255,0)');
+		x.filter = 'blur(9px)';
+		x.fillStyle = mastil;
+		x.beginPath();
+		x.moveTo(1.76 * m, 0);
+		x.lineTo(2.24 * m, 0);
+		x.lineTo(2.06 * m, 6.4 * m);
+		x.lineTo(1.94 * m, 6.4 * m);
+		x.fill();
+		for (const [z, r, k, col] of [[2.3, 1.15, 0.36, '40,215,255'], [3.5, 0.85, 0.46, '255,70,190'], [4.6, 0.58, 0.54, '255,200,70']] as [number, number, number, string][]) {
+			for (const [ancho, alfa, nube] of [[0.62, 0.3, 26], [0.26, 0.8, 5 + z * 2.4]]) {
+				x.filter = `blur(${nube}px)`;
+				x.strokeStyle = `rgba(${col},${alfa})`;
+				x.lineWidth = ancho * m;
+				x.beginPath();
+				x.ellipse(2 * m, z * m, r * m, r * k * m, 0, 0, Math.PI * 2);
+				x.stroke();
+			}
+		}
+		// el agua corta la luz en rayitas acostadas
+		x.filter = 'none';
+		x.globalCompositeOperation = 'destination-out';
+		for (let i = 0; i < 150; i++) {
+			const a = (i * 0.6180339) % 1;
+			const y = (i / 150) ** 0.9 * charco.height;
+			x.fillStyle = `rgba(0,0,0,${0.18 + 0.34 * ((i * 0.7548) % 1)})`;
+			x.beginPath();
+			x.ellipse(a * charco.width, y, (0.35 + 0.8 * ((i * 0.5698) % 1)) * m, (0.012 + 0.03 * (y / charco.height)) * m, 0, 0, Math.PI * 2);
+			x.fill();
+		}
+		brillo = document.createElement('canvas');
+		[brillo.width, brillo.height] = [64, 256];
+		const b = brillo.getContext('2d')!;
+		const g = b.createLinearGradient(0, 0, 0, 256);
+		g.addColorStop(0, 'rgba(150,80,255,0)');
+		g.addColorStop(0.03, 'rgba(170,96,255,.85)');
+		g.addColorStop(0.14, 'rgba(96,52,214,.5)');
+		g.addColorStop(0.5, 'rgba(40,30,140,.24)');
+		g.addColorStop(1, 'rgba(20,20,90,0)');
+		b.fillStyle = g;
+		b.fillRect(0, 0, 64, 256);
+	}
+	const n: V3 = [AN[0] - de[0], AN[1] - de[1], 0];
+	const l = Math.hypot(n[0], n[1]);
+	const a: V3 = [n[1] / l, -n[0] / l, 0];
+	const vivo = 1 + 0.12 * Math.sin(t * 5.2);
+	return [
+		{c: brillo!, p: [AN[0] + (n[0] / l) * 1.6, AN[1] + (n[1] / l) * 1.6, AN[2]], a, b: [0, 0, 1], caja: [-16, -7, 32, 7], brilla: 0.5 * fuerza, suma: true, fijo: true, encima: true},
+		{c: charco, p: AN, a, b: [0, 0, 1], caja: [-2, -7, 4, 7], brilla: 0.95 * fuerza * vivo, suma: true, fijo: true, encima: true},
+	];
+}
 export function azotea(t: number, T: Tiempos, D: any, tA: number, tB: number): Cuadro {
 	const ps = T.pals('salir');
 	const [t0, tMa, tOt, tRa, tF] = [ps[0].inicio, T.pal('salir', 'mandame'), T.pal('salir', 'otro'), T.pal('salir', 'rapido'), T.fin('salir')];
@@ -145,12 +211,17 @@ export function azotea(t: number, T: Tiempos, D: any, tA: number, tB: number): C
 		const k = (t * 0.9 + i / 4) % 1;
 		return aro([PUNTA[0], PUNTA[1], PUNTA[2] + 0.2], [0.1, -0.35, 1], 0.4 + k * 7, 0.05, i % 2 ? ROSA : CIAN, 3 * (1 - k) ** 2, 60);
 	}).flat();
+	// la señal también corre por el piso
+	const ondas = Array.from({length: 3}, (_, i) => {
+		const k = (t * 0.55 + i / 3) % 1;
+		return aro([AN[0], AN[1], 47.47], [0, 0, 1], 1.5 + k * 7.5, 0.03 + 0.03 * k, i % 2 ? ROSA : CIAN, 1.5 * Math.min(1, k * 6) * (1 - k) ** 1.5, 72);
+	}).flat();
 	const pops = tF + 0.16 + (tB - tF - 0.16) * 0.8;
 	const e: Escena = {
 		ojo, t, grupos: ['ciudad', 'borde', 'antena'], niebla: NOCHE, reflejo: [-22, 22, 51], cartas: [c], suelo: sube > 0.02 ? undefined : [p[0], p[1], 47.4, 0.8], bocina: BOC({fase: t * 4, anillo: (t * 0.5) % 1}),
-		techo: 80, expone: 1.12, brillo: 1.0, tono: [1.1, 1.05, 0.002, 0.42], foco: [largo(resta(p, ojo.de)), 0.3], carteles: anuncios(t),
+		techo: 80, expone: 1.12, brillo: 1.0, tono: [1.1, 1.05, 0.002, 0.42], foco: [largo(resta(p, ojo.de)), 0.3], carteles: [...anuncios(t), ...mojado(t, ojo.de, 1)],
 		lucecitas: [
-			...paquetes(t, v, D.pistas, 150, 1), ...polvo(t, v, 80, 4, 0.01, 0.9), ...anillos,
+			...paquetes(t, v, D.pistas, 150, 1), ...polvo(t, v, 80, 4, 0.01, 0.9), ...anillos, ...ondas,
 			...Array.from({length: 9}, (_, i): Lucecita[] => (luz > 0 ? chispas(t, tF + 0.04 + i * 0.045, mas(p, [0, 0, 1], 0.5 + (i % 3) * 0.4), 16, 4, i % 2 ? [0.06, 0.4, 0.6] : [0.3, 0.42, 0.5], {dura: 0.55, tam: 0.014, sube: 4, cae: -6, semilla: i}) : [])).flat(),
 			...chispas(t, pops, PUNTA, 120, 14, [0.7, 0.95, 1], {dura: 0.6, tam: 0.06}),
 		],
