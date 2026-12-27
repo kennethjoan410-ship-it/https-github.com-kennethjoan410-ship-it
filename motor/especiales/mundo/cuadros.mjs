@@ -1,5 +1,5 @@
 // Saca los cuadros de una obra que pasa en el plató 3D (WebGL + dibujo 2D), con varias ventanas a la vez:
-//   node cuadros.mjs <obra.ts> <datos.json|-> <carpeta del mundo> <salida.mp4|.jpg> [--segundos 10] [--desde 0] [--hilos 4] [--tiempos 0,1.5,3] [--ancho 1080] [--columnas 6] [--muestras 4] [--cada 1]
+//   node cuadros.mjs <obra.ts> <datos.json|-> <carpeta del mundo> <salida.mp4|.jpg> [--segundos 10] [--desde 0] [--hilos 4] [--tiempos 0,1.5,3] [--ancho 1080] [--alto 1920] [--columnas 6] [--muestras 4] [--cada 1]
 // La obra exporta  prepara(dir, muestras) → Promise  y  pinta(ctx, t, datos).
 // Con .jpg hace una tira con los segundos pedidos; con .mp4 hace el video sin sonido a 30 cuadros por segundo.
 import {spawn} from 'node:child_process';
@@ -44,14 +44,14 @@ async function ventana(n) {
 	await pag.goto('http://plato.local/');
 	await pag.evaluate(() => Promise.all([...document.fonts].map((f) => f.load())));
 	await pag.addScriptTag({content: r.outputFiles[0].text});
-	await pag.evaluate(async ([D, an, mu]) => {
+	await pag.evaluate(async ([D, an, mu, al]) => {
 		window.D = D;
 		const c = (window.C = document.createElement('canvas'));
-		c.width = 1080; c.height = 1920;
+		c.width = 1080; c.height = al;
 		const o = (window.O = document.createElement('canvas'));
-		o.width = an; o.height = Math.round((an * 16) / 9);
+		o.width = an; o.height = Math.round((an * al) / 1080);
 		await window.PREPARA('http://plato.local', mu);
-	}, [D, ancho, Number(op('muestras', 4))]);
+	}, [D, ancho, Number(op('muestras', 4)), Number(op('alto', 1920))]);
 	if (!arranque) arranque = Date.now() - a;
 	while (sigue < tiempos.length && !falla) {
 		// que nadie se adelante demasiado: los cuadros se guardan hasta que les toca
