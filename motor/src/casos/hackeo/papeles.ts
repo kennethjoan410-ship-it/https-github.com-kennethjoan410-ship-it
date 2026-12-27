@@ -171,9 +171,10 @@ export function monitor(x: X, q: Correo = {}) {
 		if (falla > 0) {
 			c.fillStyle = con('#7a2be0', 0.55 * falla);
 			c.fillRect(-w / 2, -h / 2, w, h);
-			const r = azar(Math.floor(t * 18) + 3);
+			// las rayas ruedan despacio, como tele vieja: brincar muchas veces por segundo cansa la vista
+			const r = azar(Math.floor(t * 2.5) + 3);
 			for (let i = 0; i < 16; i++) {
-				const yy = -h / 2 + r() * h;
+				const yy = -h / 2 + ((r() * h + t * (120 + 160 * r())) % h);
 				c.fillStyle = con(['#ff6fc7', '#39e6ff', '#ffffff', '#2a0f66'][i % 4], 0.5 * falla);
 				c.fillRect(-w / 2 + (r() - 0.5) * 300, yy, w * (0.4 + r()), 6 + r() * 26);
 			}

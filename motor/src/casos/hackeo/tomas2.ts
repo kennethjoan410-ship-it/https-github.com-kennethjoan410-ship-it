@@ -139,7 +139,7 @@ export function toma6(x: X, t: number, k: Kit) {
 	const cam = new Camara(cx + sx, cy + sy, cz, sg);
 	pon(x, cam, oficina());
 	const llega = resorte(t - E.unCorreo + 0.12, 1.5, 6.5);
-	const falla = clamp(paso(t, E.adentro - 0.05, E.adentro + 0.2) * (0.55 + 0.45 * Math.sin(t * 37)) + paso(t, E.abrio + 0.15, E.adentro) * 0.25);
+	const falla = clamp(paso(t, E.adentro - 0.05, E.adentro + 0.2) * (0.7 + 0.3 * Math.sin(t * 14)) + paso(t, E.abrio + 0.15, E.adentro) * 0.25);
 	const aprieta = paso(t, E.abrio + 0.04, E.abrio + 0.1) * (1 - paso(t, E.abrio + 0.16, E.abrio + 0.26));
 	const guina = paso(t, E.aqui, E.aqui + 0.07) * (1 - paso(t, E.aqui + 0.3, E.aqui + 0.38));
 	const MY = 770;
@@ -149,7 +149,7 @@ export function toma6(x: X, t: number, k: Kit) {
 		piso(c, 540, MY + 556, 320, 30, 0.7, '#2a1010');
 		c.save();
 		c.translate(540, MY);
-		c.rotate(0.012 * Math.sin(t * 60) * clamp(falla * 1.4) + 0.05 * golpe(t, sale, 0.16));
+		c.rotate(0.007 * Math.sin(t * 34) * clamp(falla * 1.4) + 0.05 * golpe(t, sale, 0.16));
 		monitor(c, {
 			t,
 			llega: t < E.unCorreo - 0.12 ? 0 : llega,
@@ -456,7 +456,15 @@ export function toma9(x: X, t: number, k: Kit) {
 			c.restore();
 			// letrero que cae y se mece
 			const q = t - cuelga[i];
-			if (q > 0) en(c, 250, lerp(-420, -44, resorte(q, 1.9, 8)), 3.9, (p) => cerrado(p, 0.22 * Math.sin(q * 9) * Math.exp(-2.4 * q) + 0.02 * Math.sin(t * 2 + i)));
+			if (q > 0) {
+				// entra por el borde de su propia ventana, sin pasar encima de la de arriba
+				c.save();
+				c.beginPath();
+				c.rect(-540, -186, 1080, 460);
+				c.clip();
+				en(c, 250, lerp(-420, -44, resorte(q, 1.9, 8)), 3.9, (p) => cerrado(p, 0.22 * Math.sin(q * 9) * Math.exp(-2.4 * q) + 0.02 * Math.sin(t * 2 + i)));
+				c.restore();
+			}
 			// teléfono que nadie contesta
 			const s = suena * clamp((t - E.nadie + 0.1 - i * 0.05) * 12);
 			en(c, 330, 156, 2.7, (p) => {
