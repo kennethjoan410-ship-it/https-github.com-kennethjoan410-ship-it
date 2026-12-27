@@ -1,0 +1,25 @@
+# Efectos de sonido de «No deslices».
+# Son de la biblioteca de efectos de vidIQ, así que los audios no se guardan en el repositorio.
+# Para volver a mezclar: busca cada uno en la biblioteca, bájalo por su número (la segunda columna)
+# y guárdalo como motor/public/reel/celular/sfx/<nombre>.wav
+# Los demás (tambor de la bocina, brincos, dedos que se despegan, neones, cámara, rayos…) los fabrica 3_mezcla.py.
+
+aire1       whoosh-dry-paper-air-flick-1027
+brillo1     ding-appearance-sparkle-0012
+brillo2     ding-magic-dust-transition-0015
+brillo3     ding-crystal-twinkle-0013
+falla       glitch-digital-cut-14981
+foco2       foley-camera-focus-motor-12326
+maquina     fun-slot-machine-spinning-12220
+mensaje     ding-text-message-chime-01
+oro1        ding-gold-coin-glint-reward-jackpot-14050
+oro2        ding-gold-coin-glint-reward-jackpot-14051
+pasa1       whoosh-sliding-trailer-whoosh-12031
+raspa1      foley-frantic-metal-scraping-15833
+silba1      fun-wobbly-falling-whistle-12941
+toque1      boom-glass-plate-knock-impact-tight-14202
+toque2      boom-glass-plate-knock-impact-tight-14203
+toque3      click-stylus-tap-on-glass-0229
+viento1     foley-wind-tunnel-shutdown-downlifter-long-fall-13858
+viento2     foley-wind-tunnel-shutdown-downlifter-long-fall-13859
+zumba       foley-power-line-electric-hum-12700
