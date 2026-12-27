@@ -17,11 +17,13 @@ Es el primer reel con personajes dibujados en 2D adentro de un mundo en 3D con s
    `node especiales/mundo/cuadros.mjs src/celular/obra.ts public/reel/celular/tiempos.json <mundo> mudo.mp4 --segundos <duración>`
    Para un borrador rápido: `--cada 2 --ancho 720 --muestras 2`. Para ver fotos sueltas: salida `.jpg` y `--tiempos 0,1.5,3`.
 6. **La portada:** lo mismo con `src/celular/portada.ts`, `-` en lugar de los tiempos, y `--tiempos 0 --columnas 1`.
+7. **El fondo de pantalla:** igual que la portada, con `src/celular/fondo.ts` y `--alto 2400`.
 
 ## Qué hay en cada lugar
 
 - `src/plato/`: el plató, el motor nuevo. Dibuja el mundo con WebGL y pone a los personajes adentro, a la distancia que les toca: enfoque, brillo de neón, reflejos, neblina y fondo barrido cuando la cámara corre.
 - `src/celular/wilfi.ts`: el personaje. `actor.ts` le pone la luz del lugar donde está.
 - `src/celular/orilla.ts`, `ciudad.ts` y `salida.ts`: las escenas. `obra.ts` las junta.
+- `especiales/casos/estudio.py`, `mezclar(…, palabras=…, cuida=5)`: baja la música y los efectos solo en las palabras donde la voz no les gana por 5 dB.
 - `src/celular/desliz.ts`: el truco del principio y del final. Toda la imagen se desliza como si alguien pasara al siguiente video, se asoma Memo y regresa.
 - `especiales/mundo/taller.py`: las herramientas para construir otros mundos.
