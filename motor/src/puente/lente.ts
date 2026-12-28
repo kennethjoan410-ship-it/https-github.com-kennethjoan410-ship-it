@@ -606,6 +606,7 @@ export class Lente {
 				g.uniform2f(u.uTan, v!.tx, v!.ty);
 				g.uniform2f(u.uPx, 1 / this.w, 1 / this.h);
 				g.uniform1f(u.uDes, des ? 1 : 0);
+				if (des) g.uniform4f(u.uFoco, e.foco!.d, e.foco!.f, e.foco!.tope ?? 40, 0);
 				g.uniform1f(u.uBarre, e.hacia ? (e.barre ?? 1) : 0);
 				g.uniformMatrix4fv(u.uPV2, false, vista(e.hacia ?? e.ojo!, this.w, this.h).pv);
 			});

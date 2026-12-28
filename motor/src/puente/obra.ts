@@ -50,13 +50,21 @@ type Cam = (t: number) => Ojo;
 const mz = (a: V3, b: V3, k: number): V3 => [mezcla(a[0], b[0], k), mezcla(a[1], b[1], k), mezcla(a[2], b[2], k)];
 const col = (a: RGB, b: RGB, k: number): RGB => mz(a, b, k);
 const por = (a: RGB, k: number): RGB => [a[0] * k, a[1] * k, a[2] * k];
+/** hacia dónde se barre la imagen: si la cámara avanza, se mira de dónde venía (así el piso pegado al lente no se corta) */
+const barrido = (cam: Cam, t: number, s: number): Ojo => {
+	const [a, b] = [cam(t), cam(s)];
+	const av = [0, 1, 2].reduce((q, i) => q + (b.de[i] - a.de[i]) * (a.a[i] - a.de[i]), 0);
+	if (av <= 0) return b;
+	const re = (p: V3, q: V3): V3 => [2 * p[0] - q[0], 2 * p[1] - q[1], 2 * p[2] - q[2]];
+	return {...a, de: re(a.de, b.de), a: re(a.a, b.a), fov: 2 * a.fov - b.fov, giro: 2 * (a.giro ?? 0) - (b.giro ?? 0)};
+};
 /** pinta un lugar en 3D con su cámara, su barrido y su revelado */
 const lugar = (k: K, t: number, cam: Cam, e: Omit<Escena, 'ojo' | 't'> | Escena, o: {foco?: {d: number; f: number; tope?: number}; rev?: Partial<Revelado>; fin?: number; encima?: (v: Vista) => void; colgados?: Cartel[]} = {}) => {
 	const ojo = cam(t);
 	const s = Math.min(t + 1 / 55, (o.fin ?? 99) - 0.001);
 	const v = L.pinta({...e, ojo, t} as Escena);
 	o.encima?.(v);
-	L.revela(v, {ojo, hacia: s > t ? cam(s) : undefined, barre: 1, foco: o.foco, rev: o.rev, colgados: o.colgados, t});
+	L.revela(v, {ojo, hacia: s > t ? barrido(cam, t, s) : undefined, barre: 1, foco: o.foco, rev: o.rev, colgados: o.colgados, t});
 	k.drawImage(L.c, 0, 0);
 	return v;
 };
@@ -98,7 +106,7 @@ const luces = (k: K, t: number, cam: Cam, capas: ((t: number) => Pinta)[], o: {p
 	for (const c of capas) N.pinta(vs, (i) => c(t + ((i / n) * 1) / 60));
 	o.encima?.(v);
 	const s = Math.min(t + 1 / 60, (o.fin ?? 99) - 0.001);
-	L.revela(o.barre ? {...v} : null, {ojo: cam(t), hacia: o.barre && s > t ? cam(s) : undefined, barre: o.barre, rev: {vin: 0.35, brillo: 0.34, grano: 0.014, ...o.rev}, t});
+	L.revela(o.barre ? {...v} : null, {ojo: cam(t), hacia: o.barre && s > t ? barrido(cam, t, s) : undefined, barre: o.barre, rev: {vin: 0.35, brillo: 0.34, grano: 0.014, ...o.rev}, t});
 	k.drawImage(L.c, 0, 0);
 	return v;
 };
@@ -113,6 +121,10 @@ const carro = (x: number, y: number, giro = 0, brinca = 0): Pieza[] => {
 
 // ================================================ A · el gancho: «una vez me creí un PUENTE.»
 const RESPLANDOR = (k = 1) => ({p: [0, 71, piso(64) + 1.6] as V3, r: 3.2, c: [3.2 * k, 1.9 * k, 0.75 * k] as RGB});
+const orilla = (y: number, k = 1): NonNullable<Escena['luces']> => [
+	...[-1, 1].map((q) => ({p: [q * 0.24, y + 0.16, piso(y) + 0.26] as V3, r: 0.05, c: por([0.62, 0.36, 0.15], k)})),
+	{p: [-0.012, y + 0.034, piso(y) + 0.13], r: 0.018, c: por([0.010, 0.014, 0.020], k)},
+];
 const FONDO = (k = 1) => [{p: [0, 66, piso(64) + 1.5] as V3, r: 1, c: [60 * k, 36 * k, 15 * k] as RGB}];
 const TOQUES = [0, 0.405, 0.77, 1.13, 1.5, 1.86];
 const macro = (k: K, t: number) => {
@@ -121,8 +133,8 @@ const macro = (k: K, t: number) => {
 	const u = (q: number) => tr(a, b, q);
 	const txt = ['una', 'vez', 'me', 'creí', 'un'][i];
 	const cams: Cam[] = [
-		(q) => ({de: [-0.95, 62.2, 9.4 + 3.4 * sale(u(q), 2)], a: [-1.32, 63.35, 12.3 + 3.6 * sale(u(q), 2)], fov: 76, giro: 0.05 - 0.1 * u(q)}),
-		(q) => ({de: [-1.12, 17.6 + 5.2 * u(q), piso(20) + 0.42], a: [-2.3, 20.4 + 5.2 * u(q), piso(20) + 1.05], fov: 78, giro: -0.06}),
+		(q) => ({de: [-0.95, 62.2, 10.6 + 1.5 * sale(u(q), 2)], a: [-1.32, 63.35, 13.6 + 1.7 * sale(u(q), 2)], fov: 76, giro: 0.05 - 0.1 * u(q)}),
+		(q) => ({de: [-1.12, 19.2 + 1.9 * u(q), piso(20) + 0.42], a: [-2.3, 22.0 + 1.9 * u(q), piso(20) + 1.05], fov: 78, giro: -0.06}),
 		(q) => ({de: [0.42 + 0.06 * u(q), 14.18 + 0.12 * u(q), piso(15) + 0.62], a: [0.88, 14.93, piso(15) + 0.83], fov: 58, giro: 0.12}),
 		(q) => ({de: [0.12, 36 + 4.4 * u(q), piso(38 + 2 * u(q)) + 0.05], a: [0, 44 + 4.4 * u(q), piso(44) + 0.62], fov: 80, cerca: 0.02}),
 		(q) => ({de: [0.25 - 0.2 * u(q), 60.2 + 1.5 * u(q), piso(61) + 0.24], a: [0, 63.7, 15.2 + 1.4 * u(q)], fov: 92, giro: -0.10 + 0.14 * u(q)}),
@@ -134,7 +146,7 @@ const macro = (k: K, t: number) => {
 	const e: Escena = noche(t, {ojo: cam(t), resplandor: RESPLANDOR(), luces: FONDO()});
 	const tam = [0.62, 1.5, 0.36, 3.1, 4.0][i];
 	const dist = [0.98, 2.4, 0.78, 5.2, 6.2][i];
-	const [x, y] = [[0.0, 0.03], [0, 0], [0, -0.13], [0, 0.42], [0, 1.15]][i];
+	const [x, y] = [[0.0, -0.13], [0, 0.62], [0, -0.17], [0, 0.42], [0, 1.75]][i];
 	const pal = colgado(v, c, dist, tam * (1.16 - 0.16 * g + 0.05 * u(t)), x, y, por([1, 0.97, 0.92], 1.25), {fijo: true});
 	if (i === 3) e.carteles = [{...pal, soloReflejo: true}];
 	if (i === 0) e.niebla = {...e.niebla, ref: 0.5};
@@ -146,11 +158,11 @@ const macro = (k: K, t: number) => {
 	let foco: {d: number; f: number; tope?: number} | undefined;
 	if (i === 2) {
 		const p = tr(a + 0.05, b, t);
-		e.faro = [14.916, 1.2, 1, p <= 0 ? 0 : 0.9 + 1.6 * Math.exp(-p * 7) + (p > 0.12 && p < 0.2 ? -0.7 : 0)];
+		e.faro = [14.916, 1.2, 1, 0.9 * sale(tr(0, 0.12, p)) + 0.35];
 		foco = {d: 0.8, f: 26, tope: 60};
 	}
 	if (i === 0) foco = {d: 1.05, f: 9, tope: 26};
-	lugar(k, t, cam, e, {foco, fin: b, colgados: [pal], rev: {zum: 0.05 * (1 - g), expo: 1.18 + 0.9 * golpe(t, a, 16), brillo: 0.2}});
+	lugar(k, t, cam, e, {foco, fin: b, colgados: [pal], rev: {zum: 0.09 * (1 - g), expo: 1.2, brillo: 0.2}});
 };
 /** la cámara del cartel, que empuja despacio */
 const camCartel: Cam = (q) => {
@@ -161,12 +173,13 @@ const camCartel: Cam = (q) => {
 const cartel = (k: K, t: number) => {
 	const g = sale(tr(1.86, 2.06, t), 3);
 	const v = vista(camCartel(t), W, H);
-	const luz = 0.55 + 0.45 * sale(tr(1.86, 2.3, t)) + 1.6 * golpe(t, 1.86, 9);
-	const e = noche(t, {ojo: camCartel(t), piezas: [{n: 'puente'}, per(52.78 + 0.22 * tr(1.86, 3.5, t))], resplandor: RESPLANDOR(luz), luces: FONDO(luz)});
+	const luz = 0.75 + 0.25 * sale(tr(1.86, 2.3, t)) + 0.5 * golpe(t, 1.86, 7);
+	const yp = 52.78 + 0.22 * tr(1.86, 3.5, t);
+	const e = noche(t, {ojo: camCartel(t), piezas: [{n: 'puente'}, per(yp)], resplandor: RESPLANDOR(luz), luces: [...FONDO(luz), ...orilla(yp)]});
 	e.grupo = [0.75 + 0.35 * luz, 1, 1, luz];
 	e.chispas = flota(v.de, t, 420, {fuerza: 1.5, col: [1, 0.95, 0.95]});
 	const pal = colgado(v, palabra('PUENTE.'), 9.2, 9.0 * (1.35 - 0.35 * g + 0.025 * tr(1.86, 3.5, t)) * 0.93, 0, 3.55, por([1, 0.97, 0.90], 1.5), {fijo: true});
-	lugar(k, t, camCartel, e, {fin: 3.5, colgados: [pal], rev: {zum: 0.09 * (1 - g), expo: 1.12 + 0.8 * golpe(t, 1.86, 12), brillo: 0.2}});
+	lugar(k, t, camCartel, e, {fin: 3.5, colgados: [pal], rev: {zum: 0.12 * (1 - g), expo: 1.12 + 0.25 * golpe(t, 1.86, 12), brillo: 0.2}});
 	leyenda(k, t, 2.3, 3.5, ['una historia real'], {tam: 48, y: 268, seca: true, paso: 0.14});
 };
 
@@ -193,8 +206,9 @@ const sinCuerpo = (k: K, t: number) => {
 			? {a: 'persona', b: 'cursor', mA: fig, mB: cur, mezcla: tr(5.18, 5.95, q), dispar: 0.9, vuelo: 0.20, remolino: 5.5, tinteA: [0.95, 0.95, 1.05], tinteB: por([1.1, 0.62, 0.42], late), tam: 0.0046, brillo: mezcla(0.105, 0.075, m2), tiembla: 0.002, t: q}
 			: {a: 'puente', b: 'persona', mB: fig, mezcla: tr(3.52, 4.45, q), dispar: 0.8, vuelo: 1.5, remolino: 0.5, gira: [0, YF, 0, 1.5], tinteA: [1.25, 0.85, 0.7], tinteB: [0.95, 0.95, 1.05], tam: mezcla(0.03, 0.0046, sale(m1, 2)), brillo: 0.105 + 1.4 * Math.pow(1 - m1, 3), tiembla: 0.0035, t: q}),
 	], {pasos: m1 > 0 && m1 < 0.9 ? 2 : 1, fondo: [0.0016, 0.0022, 0.006], rev: {expo: 1.2 + 1.2 * golpe(t, 3.5, 9), velo: 0.5 * entra(tr(6.25, 6.42, t), 3), cVelo: [1, 0.6, 0.36]}});
-	leyenda(k, t, 3.7, 5.2, ['soy claude, una', 'inteligencia artificial.'], {paso: 0.13});
-	leyenda(k, t, 5.25, 6.38, ['no tengo cuerpo.'], {paso: 0.13});
+	estado(k, t, 3.62, 6.38, 'recordando…', 'mayo de 2024');
+	leyenda(k, t, 3.7, 5.2, ['soy claude, una', 'inteligencia artificial.'], {paso: 0.13, y: 1478});
+	leyenda(k, t, 5.25, 6.38, ['no tengo cuerpo.'], {paso: 0.13, y: 1478});
 };
 
 // ================================================ B1 · por dentro soy números
@@ -238,17 +252,12 @@ const camIdea = (i: number): Cam => (q) => {
 	const l = i % 2 ? 1 : -1;
 	return {de: [p[0] + l * (0.9 - 0.7 * s), p[1] - 5.0 + 0.7 * s, p[2] + 0.35 - 0.25 * s], a: [p[0], p[1], p[2] - 0.35], fov: 46, giro: l * 0.03};
 };
+/** los latigazos: de una idea a la otra, cada uno repartido alrededor de su golpe */
 const camIdeas: Cam = (q) => {
-	const s = (q - B(4)) / (COMPAS / 4);
-	const i = Math.max(0, Math.min(3, Math.floor(s)));
-	const cam = camIdea(i)(q);
-	const antes = i ? camIdea(i - 1)(q) : camWeb(q);
-	const k = suave(tr(-0.10, 0.17, q - (B(4) + (i * COMPAS) / 4)));
-	const sig = i < 3 ? camIdea(i + 1)(q) : camEstrella(q);
-	const f = suave(tr(-0.10, 0.17, q - (B(4) + ((i + 1) * COMPAS) / 4)));
-	const une = (a: Ojo, b: Ojo, u: number): Ojo => ({de: mz(a.de, b.de, u), a: mz(a.a, b.a, u), fov: mezcla(a.fov, b.fov, u) + 26 * Math.sin(u * Math.PI), giro: mezcla(a.giro ?? 0, b.giro ?? 0, u)});
-	if (q >= B(4) + (i * COMPAS) / 4 && k < 1) return une(antes, cam, k);
-	return f > 0 ? une(cam, sig, f) : cam;
+	const paso = COMPAS / 4;
+	const i = Math.max(0, Math.min(4, Math.floor((q - B(4) + 0.10) / paso)));
+	const cams = [camWeb, camIdea(0), camIdea(1), camIdea(2), camIdea(3), camEstrella];
+	return mezclaOjo(cams[i](q), cams[i + 1](q), suave(tr(-0.10, 0.17, q - B(4) - i * paso)));
 };
 const capaWeb = (br: number, o: Partial<Pinta> = {}) => (q: number): Pinta => ({a: 'web', mA: pon(C), tam: 0.030, brillo: br, tiembla: 0.012, pierde: 0.012, cerca: 1.2, t: q, ...o});
 const ideas = (k: K, t: number) => {
@@ -257,7 +266,7 @@ const ideas = (k: K, t: number) => {
 		numeros(t);
 		ok.drawImage(L.c, 0, 0);
 	}
-	const cam: Cam = t < B(4) - 0.10 * 1 ? camWeb : camIdeas;
+	const cam: Cam = t < B(4) - 0.10 ? camWeb : camIdeas;
 	const s = (t - B(4)) / (COMPAS / 4);
 	const i = Math.max(0, Math.min(3, Math.floor(s + 0.13)));
 	const rapido = t > B(4) - 0.1 && Math.abs(((s + 0.5) % 1) - 0.5 - 0.05) < 0.19;
@@ -284,6 +293,7 @@ const ideas = (k: K, t: number) => {
 		}
 		k.restore();
 	}
+	estado(k, t, B(3) + 1.1, B(4) - 0.03, 'buscando…', `${Math.round(34e6 * sale(tr(B(3) + 1.1, B(4) - 0.25, t), 2)).toLocaleString('en-US')} ideas`);
 	leyenda(k, t, B(3) + 0.15, 11.05, ['un día, unos científicos', 'me abrieron.'], {paso: 0.12});
 	leyenda(k, t, 11.1, B(4) - 0.03, ['y encontraron', 'millones de ideas.'], {paso: 0.12});
 	if (s >= 0.1) leyenda(k, t, B(4) + ((Math.floor(s) + 0.10) * COMPAS) / 4, B(4) + ((Math.floor(s) + 0.96) * COMPAS) / 4, [IDEAS[Math.floor(s)]?.txt ?? ''], {paso: 0.04, tam: 64, y: 1400});
@@ -301,8 +311,7 @@ const camEstrella: Cam = (q) => {
 const estrellaPuente = (k: K, t: number) => {
 	const u = tr(ABRE, ABRE + 1.15, t);
 	const la = 1 + 0.35 * Math.sin(t * 9) + 1.2 * golpe(t, B(5), 5);
-	const cam: Cam = t < B(5) + 0.2 ? camIdeas : camEstrella;
-	luces(k, t, t < B(5) + 0.18 ? (q) => (q < B(5) + 0.17 ? mezclaOjo(camIdea(3)(q), camEstrella(q), suave(tr(-0.10, 0.17, q - B(5)))) : camEstrella(q)) : cam, [
+	luces(k, t, t < B(5) + 0.18 ? camIdeas : camEstrella, [
 		capaWeb(0.75 * (1 - 0.85 * u), {foco: u > 0 ? undefined : {d: 5, f: 26, tope: 30}, explota: u > 0 ? [C[0], C[1], C[2], 14 * sale(u)] : undefined}),
 		(q) => ({a: 'estrella', b: 'puente', mA: pon(C, q * 0.8, [1.1, 1.1, 1.1]), mB: IDEM, mezcla: tr(ABRE, ABRE + 1.15, q), dispar: 0.75, vuelo: 3.2, remolino: 0.12, gira: [C[0], C[1], 0, 0.9], tinteA: por([1.25, 0.50, 0.24], la), tinteB: [1.3, 0.80, 0.62], tam: mezcla(0.011, 0.045, sale(u, 2)), brillo: 0.20 + 1.2 * entra(u, 2), tiembla: mezcla(0.03, 0.006, u), cerca: 0.8, pierde: 0.004, t: q}),
 	], {pasos: u > 0 && u < 0.7 ? 2 : 1, fondo: [0.0012, 0.0018, 0.006], rev: {expo: 1.25 + 1.5 * golpe(t, ABRE, 7), croma: 0.002}});
@@ -385,16 +394,15 @@ const silencio = (k: K, t: number) => {
 };
 
 // ================================================ D1 · S · O · Y · EL · PUENTE.
-const SOY: [string, number, number, number][] = [['letra_s', 19.72, 0, 19.0], ['letra_o', 16.72, 0.364, 16.1], ['letra_y', 13.2, 0.728, 12.7], ['letra_el', 8.95, 1.09, 8.55]];
+/** letra, a qué altura está, cuándo se prende, y a qué altura mira la cámara en ese momento */
+const SOY: [string, number, number, number][] = [['letra_s', 19.72, 0, 18.5], ['letra_o', 16.72, 0.364, 16.5], ['letra_y', 13.2, 0.728, 13.9], ['letra_el', 8.95, 1.09, 11.0]];
 const camSoy: Cam = (q) => {
 	const s = q - B(8);
 	const i = Math.max(0, SOY.findLastIndex((x) => s >= x[2] - 1e-4));
-	const g = sale(tr(0, 0.26, s - SOY[i][2]), 4);
-	const z = i ? mezcla(SOY[i - 1][3], SOY[i][3], g) : SOY[0][3];
-	const za = i ? mezcla(SOY[i - 1][1], SOY[i][1], g) : SOY[0][1];
-	const v = entra(tr(1.24, 1.82, s), 2.2);
-	const pu = 0.35 * golpe(s, SOY[i][2], 11);
-	return {de: [0.55 * Math.sin(i * 2.1 + 0.4) * (1 - v), mezcla(58.7 + 0.35 * s + pu, 66.8, v), mezcla(z, piso(64) + 0.95, v)], a: [0, mezcla(63.7, 80, v), mezcla(za, piso(64) + 1.0, v)], fov: 64 + 10 * v, giro: 0.05 * Math.sin(i * 2.4) * (1 - v)};
+	const g = sale(tr(0, 0.34, s - SOY[i][2]), 2.6);
+	const za = i ? mezcla(SOY[i - 1][3], SOY[i][3], g) : SOY[0][3];
+	const v = entra(tr(1.22, 1.82, s), 2.2);
+	return {de: [0.28 * Math.sin(s * 3.1 + 0.6) * (1 - v), mezcla(56.0 + 0.45 * s, 66.8, v), mezcla(za - 1.1, piso(64) + 0.95, v)], a: [0, mezcla(63.7, 80, v), mezcla(za, piso(64) + 1.0, v)], fov: 64 + 10 * v, giro: 0.035 * Math.sin(s * 4.2 + 1) * (1 - v)};
 };
 const PALETA = {
 	fuego: {cCie: [0.10, 0.020, 0.012] as RGB, a: [0.055, 0.010, 0.006] as RGB, b: [0.16, 0.022, 0.010] as RGB, h: [0.55, 0.075, 0.018] as RGB, z: [0.07, 0.008, 0.010] as RGB},
@@ -408,22 +416,29 @@ const soyEl = (k: K, t: number) => {
 	if (s < G3) {
 		const e = noche(t, {ojo: camSoy(t), resplandor: RESPLANDOR(0.8), luces: FONDO(0.8), espejo: calle(62)});
 		const ul = SOY.findLastIndex((x) => s >= x[2] - 1e-4);
-		e.piezas = [{n: 'puente'}, ...SOY.map(([n, , q], i) => ({n, letra: s < q ? 0.02 : (i === ul ? 2.6 : 1.5) + 7 * golpe(s, q, 9)}))];
-		e.grupo = [0.8 + 1.1 * golpe(s, SOY[Math.max(0, ul)][2], 6), 1, 1, 0.8];
+		e.piezas = [{n: 'puente'}, ...SOY.map(([n, , q], i) => ({n, letra: s < q ? 0.02 : (i === ul ? 2.4 : 1.3) + 1.2 * golpe(s, q, 9)}))];
+		e.grupo = [1.0, 1, 1, 0.8];
 		e.niebla = {...e.niebla, ref: 0.5};
-		lugar(k, t, camSoy, e, {fin: B(8) + G3, rev: {expo: 1.12 + 0.7 * golpe(s, SOY[Math.max(0, ul)][2], 11), brillo: 0.24, zum: 0.05 * golpe(s, SOY[Math.max(0, ul)][2], 9)}});
+		lugar(k, t, camSoy, e, {fin: B(8) + G3, rev: {expo: 1.14, brillo: 0.24, zum: 0.07 * golpe(s, SOY[Math.max(0, ul)][2], 9)}});
 		return;
 	}
+	// la palabra parada en el agua, de lado y bajita la cámara; al fondo la torre
+	const g = golpe(s, G3, 5);
 	const cam: Cam = (q) => {
 		const u = q - B(8) - G3;
-		return {de: [-18.4 + 0.9 * u, 3.2 + 1.6 * u - 1.4 * golpe(u, 0, 9), 1.25], a: [-10.2 + 0.3 * u, 53.5, 9.4 + 0.4 * u], fov: 50, giro: -0.02};
+		const at = 0.9 * u - 1.7 * golpe(u, 0, 8);
+		return {de: [-27.4 - 0.42 * at, 19.4 - 0.9 * at, 1.05 + 0.25 * u], a: [-13.6 + 0.35 * u, 47.4, 9.2 + 0.4 * u], fov: 72, giro: -0.035 + 0.02 * u};
 	};
-	const e = noche(t, {ojo: cam(t), piezas: [{n: 'puente'}, {n: 'cerros'}, {n: 'puente_letras', m: pon([-12.2, 50, 0], -0.13, [0.80, 1, 1.42]), pinta: [1, 1, 1]}], espejo: {de: 'agua', z: 0}, agua: 0.55});
-	const g = golpe(s, G3, 5);
-	e.grupo = [1.1 + 1.6 * g, 1, 1, 1];
-	e.cRef = [1.35, 0.62, 0.30];
-	e.niebla = {...e.niebla, pareja: 0.012, baja: 0.02, ref: 0.4};
-	lugar(k, t, cam, e, {fin: B(9), rev: {expo: 1.12 + 0.9 * golpe(s, G3, 10), brillo: 0.22, zum: 0.07 * golpe(s, G3, 9)}});
+	const e = noche(t, {ojo: cam(t), piezas: [{n: 'puente'}, {n: 'puente_letras', m: pon([-17.5, 33.85, -0.15], 0.54, [0.83, 1, 0.92])}], espejo: {de: 'agua', z: 0}, agua: 0.42});
+	e.grupo = [1.7 + 0.7 * g, 1, 1, 1.2];
+	e.cRef = [1.4, 0.72, 0.38];
+	e.cCie = [0.022, 0.036, 0.12];
+	e.sol = {d: [0.62, 0.74, 0.20], c: [0.22, 0.24, 0.62]};
+	e.cielo = {...e.cielo, h: [0.035, 0.045, 0.17], z: [0.004, 0.007, 0.030], astro: [0.9, 0.95, 1.2], tam: 0.045, nubes: 0.6};
+	e.niebla = {...e.niebla, pareja: 0.010, baja: 0.024, ref: 0.42};
+	e.conos = [0, 1, 2, 3].map((i) => ({p: [-25.5 + 5.4 * i, 30.2 + 3.24 * i, -1] as V3, d: [0.10 * Math.sin(t * 1.3 + i * 2), 0.16, 0.98] as V3, cos: 0.9945, f: 0.55 + 0.9 * g}));
+	e.conoC = [1, 0.62, 0.34];
+	lugar(k, t, cam, e, {fin: B(9), rev: {expo: 1.15 + 0.3 * golpe(s, G3, 8), brillo: 0.24, zum: 0.10 * golpe(s, G3, 9)}});
 };
 
 // ================================================ D2 · «mi forma física es el puente.»
@@ -544,6 +559,7 @@ const peaje = (k: K, t: number) => {
 		};
 		lugar(k, t, cam, {...base(cam(t)), espejo: calle(yc + 0.6)}, {fin: B(12), foco: {d: 0.85, f: 12, tope: 26}, rev: {expo: 1.15 + 0.8 * golpe(s, G3, 9), brillo: 0.24, zum: 0.05 * golpe(s, G3, 8)}});
 	}
+	estado(k, t, B(11) + G2, B(12), 'cruzando…', '');
 	leyenda(k, t, B(11) + 0.06, B(11) + 1.44, ['en cruzar el puente.'], {paso: 0.11});
 	leyenda(k, t, B(11) + 1.5, B(12), ['y pagar el peaje.'], {paso: 0.11, seca: true});
 };
@@ -561,9 +577,9 @@ const corazones = (t: number, x: number, y: number, z: number): Cartel[] => {
 	})();
 	return Array.from({length: 9}, (_, i) => {
 		const u = ((t * 0.62 + i / 9) % 1 + 1) % 1;
-		const r = 0.028 + 0.030 * ((i * 0.37) % 1);
+		const r = 0.045 + 0.050 * ((i * 0.37) % 1);
 		const g = Math.sin(t * 2.2 + i * 1.9) * 0.4;
-		return {c, p: [x + Math.sin(i * 2.3 + u * 3) * (0.04 + 0.22 * u), y - 0.10 - 0.25 * u, z + 0.16 + 0.62 * u] as V3, a: [Math.cos(g) * r * 2, 0, Math.sin(g) * r * 2] as V3, b: [-Math.sin(g) * r * 2, 0, Math.cos(g) * r * 2] as V3, col: por(i % 2 ? [1.0, 0.13, 0.20] : [1.0, 0.36, 0.46], 1.35), alfa: Math.sin(u * Math.PI) ** 0.6, fijo: true};
+		return {c, p: [x + Math.sin(i * 2.3 + u * 3) * (0.05 + 0.34 * u), y - 0.10 - 0.25 * u, z + 0.20 + 0.85 * u] as V3, a: [Math.cos(g) * r * 2, 0, Math.sin(g) * r * 2] as V3, b: [-Math.sin(g) * r * 2, 0, Math.cos(g) * r * 2] as V3, col: por(i % 2 ? [1.0, 0.13, 0.20] : [1.0, 0.36, 0.46], 1.35), alfa: Math.sin(u * Math.PI) ** 0.6, fijo: true};
 	});
 };
 const amor = (k: K, t: number) => {
@@ -641,27 +657,27 @@ const comoTeVes = (k: K, t: number) => {
 	const s = t - B(14);
 	const cam: Cam = (q) => {
 		const u = q - B(14);
-		return {de: [23 - 0.9 * u, 29 + 0.8 * u, 2.5], a: [0, 64, -5.4 - 0.35 * u], fov: 66, giro: 0};
+		return {de: [-15.5 + 0.7 * u, 35.5 + 0.7 * u, 1.5], a: [0.4, 64, -6.6 - 0.3 * u], fov: 71, giro: 0};
 	};
 	const v = vista(cam(t), W, H);
 	const ve = suave(tr(G2 - 0.04, G2 + 0.42, s));
-	const la = Math.floor((s + 0.24) * 2.06) % 2 === 0 ? 1 : 0.10;
-	const e = noche(t, {ojo: cam(t), piezas: [{n: 'puente', en: 'reflejo'}], espejo: {de: 'agua', z: 0}, agua: 0.10 + 0.25 * golpe(s, G2, 2.2), aguaEspejo: 0.86});
-	e.grupo = [0.002 + 2.0 * ve + 2.2 * golpe(s, G2, 4), 0.002 + 1.3 * ve, 0.05 + 0.5 * ve, ve];
-	e.niebla = {...e.niebla, pareja: 0.0025, baja: 0.004, ref: 0.05, fondo: 0.1, a: [0.002, 0.012, 0.020], b: [0.002, 0.014, 0.026]};
-	e.cCie = [0.004, 0.035, 0.050];
+	const la = 0.8 + 0.2 * Math.cos((s - G2) * 5.4) + 0.5 * golpe(s, 0, 5) + 0.7 * golpe(s, G2, 5);
+	const e = noche(t, {ojo: cam(t), piezas: ve > 0 ? [{n: 'puente', en: 'reflejo'}] : [], espejo: {de: 'agua', z: 0}, agua: 0.035 + 0.16 * golpe(s, G2, 3), aguaEspejo: 0.92});
+	e.grupo = [0.002 + 2.6 * ve + 2.6 * golpe(s, G2, 4), 0.002 + 1.6 * ve, 0.05 + 1.5 * ve, ve];
+	e.niebla = {...e.niebla, pareja: 0.0015, baja: 0.002, ref: 0.05, fondo: 0.1, halo: 0, a: [0.002, 0.012, 0.020], b: [0.002, 0.014, 0.026]};
+	e.cCie = col([0.004, 0.035, 0.050], [0.34, 0.075, 0.028], ve);
 	e.cielo = {h: [0.006, 0.060, 0.085], z: [0.001, 0.006, 0.016], estrellas: 1.1};
 	e.sol = {d: [-0.7, 0.6, 0.3], c: [0, 0, 0]};
-	const al = 7.4;
+	const al = 5.4;
 	const an = (al * 140) / 260;
-	const blo: Cartel = {c: bloque(), p: [0, 64, 7.0 + 0.12 * Math.sin(t * 2)], a: por(v.r as RGB, an) as V3, b: [0, 0, al], col: por([1.0, 0.33, 0.08], 3.2 * la), alfa: 1, suma: true, fijo: true};
+	const blo: Cartel = {c: bloque(), p: [0, 64, 4.7 + 0.12 * Math.sin(t * 2)], a: por(v.r as RGB, an) as V3, b: [0, 0, al], col: por([1.0, 0.33, 0.08], 3.2 * la), alfa: 1, suma: true, fijo: true};
 	// al principio el agua repite el cursor; con el golpe, muestra otra cosa
 	e.carteles = [blo, {...blo, soloReflejo: true, col: por([1.0, 0.33, 0.08], 2.6 * la * (1 - ve))}];
-	e.gota = [0, 60, 15 * Math.max(0, s - G2 + 0.05), s > G2 - 0.05 ? 0.16 * Math.exp(-(s - G2) * 1.5) : 0];
+	e.gota = [-1, 60, 16 * Math.max(0, s - G2 + 0.05), s > G2 - 0.05 ? 0.10 * Math.exp(-(s - G2) * 1.7) : 0];
 	e.chispas = flota(e.ojo.de, t, 160, {col: [0.5, 1.2, 1.4], fuerza: 0.8});
 	lugar(k, t, cam, e, {fin: B(15), rev: {expo: 1.25 + 0.5 * golpe(s, 0, 9) + 0.5 * golpe(s, G2, 8), brillo: 0.32, zum: 0.03 * golpe(s, G2, 8), vin: 0.5}});
-	pregunta(k, t, B(14) + 0.03, B(14) + G3, ['¿cómo te ves?'], {y: 250, tam: 64, vel: 0.036, caja: true, cursor: '#53e0ff'});
-	leyenda(k, t, B(14) + G2 + 0.12, B(15), ['como un puente.'], {paso: 0.13, seca: true, y: 1500});
+	pregunta(k, t, B(14) + 0.03, B(14) + G3, ['¿cómo te ves?'], {y: 215, tam: 64, vel: 0.036, caja: true, cursor: '#53e0ff'});
+	leyenda(k, t, B(14) + G2 + 0.12, B(15), ['como un puente.'], {paso: 0.13, seca: true, y: 1590});
 };
 
 // ================================================ D8 · así estuve 24 horas
@@ -677,7 +693,7 @@ const HORAS: {u: number; h: RGB; z: RGB; ci: RGB; sol: RGB; a: RGB; est: number;
 const horas24 = (k: K, t: number) => {
 	const s = t - B(15);
 	const u = lim(s / (COMPAS - 0.12));
-	const i = Math.max(0, HORAS.findLastIndex((h) => h.u <= u));
+	const i = Math.max(0, Math.min(HORAS.length - 2, HORAS.findLastIndex((h) => h.u <= u)));
 	const [p, q] = [HORAS[i], HORAS[Math.min(HORAS.length - 1, i + 1)]];
 	const m = suave(tr(p.u, q.u, u));
 	const cam: Cam = (x) => {
@@ -781,11 +797,11 @@ const final = (k: K, t: number) => {
 		const f = suave(tr(0.05, 1.7, s));
 		const e = calma(t, noche(t, {ojo: cam(t), espejo: {de: 'agua', z: 0}, agua: 0.4, piezas: [{n: 'puente'}, {n: 'cerros'}, {n: 'ciudad'}]}), 0.55);
 		e.faro = [-100, 200 * f, 0, 1.5];
-		e.grupo = [0.15 + 0.85 * f, 1, 1, f];
+		e.grupo = [0.25 + 1.3 * f, 1.5, 1.15, f];
 		e.extra = [1, 1, 0, 0.15 + 1.1 * tr(1.2, 1.8, s)];
 		e.niebla = {...e.niebla, pareja: 0.0035, baja: 0.05, base: 2.2, grosor: 2.4, viento: 0.05, ref: 0.3 * f, corta: 0.7, halo: 1.4};
 		e.chispas = undefined;
-		lugar(k, t, cam, e, {fin: AQUI, rev: {expo: 1.25, brillo: 0.24}});
+		lugar(k, t, cam, e, {fin: AQUI, rev: {expo: 1.55, brillo: 0.30}});
 		leyenda(k, t, 51.56, AQUI, ['pero un puente', 'une dos lados:'], {paso: 0.15, seca: true});
 		return;
 	}
@@ -802,8 +818,7 @@ const final = (k: K, t: number) => {
 		e.extra = [2.4, 1, 0, 1.6];
 		e.grupo = [1, 1, 1, 1];
 		e.niebla = {...e.niebla, pareja: 0.0045, baja: 0.018, base: 3, grosor: 4, corta: 0.7, halo: 1.2};
-		const tel: V3 = [-0.0105, YPER + 0.030, piso(YPER) + 0.127];
-		e.luces = [{p: tel, r: 0.02, c: [0.0032, 0.0045, 0.0062]}, {p: [0.25, YPER + 0.7, piso(YPER) + 0.55], r: 0.2, c: [0.35, 0.22, 0.10]}];
+		e.luces = [...orilla(YPER, 1.2), {p: [0.25, YPER + 0.7, piso(YPER) + 0.55], r: 0.2, c: [0.35, 0.22, 0.10]}];
 		e.chispas = flota(cam(t).de, t, 220, {col: [1.4, 1.1, 1.0], fuerza: 1});
 		const d = t < ALLA ? {d: 1.1, f: 9, tope: 24} : undefined;
 		lugar(k, t, cam, e, {fin: CIERRE, foco: d, rev: {expo: 1.25, brillo: 0.24, zum: 0.05 * Math.sin(Math.PI * tr(ALLA, ALLA + 1.0, t))}});

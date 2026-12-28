@@ -133,7 +133,8 @@ void main(){ vec4 c=texture(uA,vU); float k0=cc(c.a); vec3 s=min(c.rgb,vec3(40.)
   for(int i=0;i<N;i++){ float r=sqrt((float(i)+.6)/float(N)),a=float(i)*2.39996+j; float R=r*mx; vec4 q=texture(uA,vU+vec2(cos(a),sin(a))*R*uPx); float k=cc(q.a); if(q.a>c.a) k=min(k,k0*1.6); float m=smoothstep(R-1.,R+1.,k+.35); s+=min(q.rgb,vec3(40.))*m; w+=m; }
   o=vec4(s/w,k0); }`;
 export const FS_BARRE = `${CAB}in vec2 vU; out vec4 o; uniform sampler2D uA,uB; uniform vec3 uCam,uF,uR,uU; uniform vec2 uTan,uPx; uniform mat4 uPV2; uniform float uDes,uBarre;
-vec3 foto(vec2 p){ vec3 c=texture(uA,p).rgb; if(uDes>0.){ vec4 b=texture(uB,p); c=mix(c,b.rgb,smoothstep(.35,1.5,b.a)); } return c; }
+uniform vec4 uFoco; float cc(float d){return clamp(abs(1./max(d,.01)-1./uFoco.x)*uFoco.y*.5,0.,uFoco.z*.5);}
+vec3 foto(vec2 p){ vec4 c=texture(uA,p); if(uDes>0.) c.rgb=mix(c.rgb,texture(uB,p).rgb,smoothstep(.35,1.5,cc(c.a))); return c.rgb; }
 void main(){ vec4 a=texture(uA,vU); vec2 v=vec2(0.); if(uBarre>0.){ vec2 q=vU*2.-1.; vec3 dir=normalize(uF+uR*q.x*uTan.x+uU*q.y*uTan.y); vec4 s=uPV2*vec4(uCam+dir*min(a.a,600.),1.); if(s.w>.01) v=(s.xy/s.w*.5+.5-vU)*uBarre; }
   float n=length(v/uPx); if(n<1.2){ o=vec4(foto(vU),a.a); return; } v*=min(1.,300./n); n=min(n,300.); int N=int(clamp(n/5.,4.,18.)); float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5; vec3 c=vec3(0.); for(int i=0;i<N;i++) c+=foto(vU+v*((float(i)+.5+j*.9)/float(N)-.5)); o=vec4(c/float(N),a.a); }`;
 /** revelado de cine: guarda el naranja bien vivo, sombras frías, luces cálidas, grano y orillas */
@@ -149,7 +150,7 @@ export const FS_ENCIMA = `${CAB}in vec2 vU; out vec4 o; uniform sampler2D uA; un
 export const FS_NUMEROS = `${CAB}in vec2 vU; out vec4 o; uniform sampler2D uDig; uniform vec2 uTan; uniform float uT; uniform vec4 uP; uniform vec3 uCa,uCb,uCc; uniform vec4 uOnda; // P: x, y, avance, giro · onda: fuerza, dónde va el pulso, encendido, luz del fondo
 ${AZAR}
 vec3 capa(vec3 ro,vec3 rd,float R,vec2 cel,float sem,float llena){
-  vec2 a=abs(rd.xy)+1e-5,s=(R-sign(rd.xy)*ro.xy)/a; bool la=s.x<s.y; float t=min(s.x,s.y); vec3 p=ro+rd*t; float cara=la?(rd.x>0.?1.:2.):(rd.y>0.?3.:4.); float v=la?p.y*(rd.x>0.?-1.:1.):p.x*(rd.y>0.?1.:-1.); vec2 q=vec2(p.z,v)/cel+vec2(0.,sem*3.7);
+  vec2 a=abs(rd.xy)+1e-5,s=(R-sign(rd.xy)*ro.xy)/a; bool la=s.x<s.y; float t=min(s.x,s.y); vec3 p=ro+rd*t; float cara=la?(rd.x>0.?1.:2.):(rd.y>0.?3.:4.); float v=la?-p.y:-p.x; vec2 q=vec2(p.z,v)/cel+vec2(0.,sem*3.7);
   if(la?rd.x>0.:rd.y<0.) q.x=-q.x; vec2 dx=dFdx(q),dy=dFdy(q); float me=max(length(dx),length(dy)); vec2 id=floor(q),f=fract(q); float fi=id.y+cara*131.+sem*977.; float ca=floor(id.x/8.),po=id.x-ca*8.; float h=az(vec2(ca+sem*31.,fi)),h2=az(vec2(ca+7.7,fi*1.3+sem)); if(h>llena) return vec3(0.);
   float ri=floor(uT*(1.+h2*9.)+h*20.)*step(.55,h2); float d=floor(az(vec2(id.x*1.7+ri*3.1,fi+sem*5.))*10.); float gl=po<.5?(h2>.5?11.:15.):po<1.5?(h<.78*llena?0.:1.):po<2.5?10.:po<6.5?d:15.; vec2 g=vec2((gl+clamp(f.x*.86+.07,.0,1.))/16.,f.y); float k=textureGrad(uDig,g,min(abs(dx),vec2(.6))*vec2(1./16.,1.),min(abs(dy),vec2(.6))*vec2(1./16.,1.)).r;
   k=mix(k*1.15,.26,smoothstep(.5,1.5,me)); float on=pow(.5+.5*sin(p.z*.9-uT*7.+sin(fi*.7)*2.2+sem),6.); float pu=exp(-pow((p.z-uOnda.y-sem*.4)*.55,2.)); float br=.055+.30*pow(h2,6.)+on*.30*uOnda.x+pu*.95*uOnda.x; float na=smoothstep(.945,.955,h2); vec3 c=mix(uCa,uCb,smoothstep(.2,.9,h2*.6+on*.55+pu*.3)); c=mix(c,uCc,na); br+=na*.75;

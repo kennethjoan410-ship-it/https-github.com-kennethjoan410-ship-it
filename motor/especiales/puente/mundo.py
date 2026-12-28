@@ -127,7 +127,7 @@ if toca('puente_letras'):
     modelo.PASO = .5; antes = list(E.collection.objects); o = texto('PUENTE.', ttf, 13.6, 1.5, .05, BLANCA, NARANJA); c = np.array([v.co for v in o.data.vertices]); print('PUENTE. mide', np.round(c.min(0), 2), np.round(c.max(0), 2)); o.location = (0, 0, .25 - c[:, 2].min()); an = c[:, 0].max() - c[:, 0].min(); al = c[:, 2].max() - c[:, 2].min()
     L = [((x, 2.2, al * .32), (.10, .10, al * .64), None) for x in np.linspace(-an * .46, an * .46, 9)] + [((x, 1.5, al * .5), (.08, 1.6, .08), None) for x in np.linspace(-an * .46, an * .46, 9)] + [((0, 2.2, al * z), (an, .08, .08), None) for z in (.2, .42, .64)] + [((0, .6, .12), (an * 1.04, 4.2, .26), None)]
     cajas('andamio', L, NARANJA); o = grupo(antes); o.name = 'puente_letras'; esconde([o]); quita_luces(); cielo(1.); hornea(o, 'l2', 24); cielo(0.)
-    for x in np.linspace(-an * .45, an * .45, 7): luz('SPOT', (x, -5.2, .5), 5200, (1, 1, 1), .15, (x, 0, al * .62), 1.35, .9)
+    for x in np.linspace(-an * .45, an * .45, 7): luz('SPOT', (x, -8.5, -1.6), 9000, (1, 1, 1), .4, (x, 0, al * .55), 1.75, 1.)
     hornea(o, 'l0', MUESTRAS); quita_luces()
     for x in np.linspace(-an * .5, an * .5, 5): luz('SPOT', (x, 9, al * .5), 9000, (1, 1, 1), .5, (x, 0, al * .7), 1.5, .9)
     hornea(o, 'l3', MUESTRAS); quita_luces(); g, _ = guarda(o, 'puente_letras'); datos['grupos']['puente_letras'] = g; datos['letras'] = {'ancho': float(an), 'alto': float(al)}
@@ -155,7 +155,7 @@ if toca('carro'):
     modelo.PASO = .05; antes = list(E.collection.objects)
     baja = lambda P: P * np.stack([1 - .10 * np.clip(P[..., 2] / .07, 0, 1) ** 2, np.ones(P.shape[:-1]), np.ones(P.shape[:-1])], -1)
     super_('casco', (.098, .235, .058), .55, .62, (0, 0, .086), CARRO, 64, 36, baja); super_('faldon', (.092, .205, .02), .5, .6, (0, 0, .046), LLANTA, 48, 14)
-    super_('cabina', (.082, .128, .064), .62, .72, (0, -.022, .142), CARRO, 56, 36); super_('vidrio_f', (.070, .118, .046), .6, .74, (0, -.012, .150), VIDRIO, 48, 28); super_('vidrio_l', (.0845, .085, .038), .5, .62, (0, -.022, .152), VIDRIO, 48, 24); super_('vidrio_a', (.066, .122, .040), .55, .74, (0, -.034, .152), VIDRIO, 48, 24)
+    super_('cabina', (.082, .128, .064), .62, .72, (0, -.022, .142), CARRO, 56, 36); super_('vidrio_f', (.0745, .126, .047), .6, .72, (0, -.0075, .150), VIDRIO, 64, 40); super_('vidrio_l', (.0845, .085, .038), .5, .62, (0, -.022, .152), VIDRIO, 48, 24); super_('vidrio_a', (.066, .122, .040), .55, .74, (0, -.034, .152), VIDRIO, 48, 24)
     super_('techo', (.074, .108, .018), .7, .74, (0, -.022, .192), CREMA, 48, 18)
     for s in (-1, 1):
         for y in (-.142, .142): super_('salpicadera', (.034, .066, .050), .8, .9, (s * .082, y, .066), CREMA, 32, 20)
