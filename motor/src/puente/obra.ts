@@ -260,7 +260,7 @@ const camIdeas: Cam = (q) => {
 	return mezclaOjo(cams[i](q), cams[i + 1](q), suave(tr(-0.10, 0.17, q - B(4) - i * paso)));
 };
 const capaWeb = (br: number, o: Partial<Pinta> = {}) => (q: number): Pinta => ({a: 'web', mA: pon(C), tam: 0.030, brillo: br, tiembla: 0.012, pierde: 0.012, cerca: 1.2, t: q, ...o});
-/** durante el latigazo las figuras bajan su luz: así no parpadean al cruzar la pantalla */
+/** durante el latigazo las figuras bajan su luz: con varias pasadas las lucecitas se juntan y brillarían el doble */
 const latigo = (q: number) => {
 	const x = (q - B(4)) / (COMPAS / 4);
 	return 1 - 0.72 * Math.max(0, 1 - Math.abs(((x + 0.5) % 1) - 0.5 - 0.04) / 0.24);
@@ -276,7 +276,7 @@ const ideas = (k: K, t: number) => {
 	const i = Math.max(0, Math.min(3, Math.floor(s + 0.13)));
 	const rapido = t > B(4) - 0.1 && Math.abs(((s + 0.5) % 1) - 0.5 - 0.05) < 0.19;
 	const capas = [capaWeb(t < B(4) ? 1.7 : 1.0, {foco: t < B(4) ? undefined : {d: 5, f: 30, tope: 34}})];
-	if (t > B(4) - 0.12) for (const j of [i - 1, i]) if (j >= 0) capas.push((q) => ({a: IDEAS[j].n, mA: pon(en(IDEAS[j].p), 0.5 * Math.sin((q - B(4)) * 1.6 + j)), tam: 0.013, brillo: 0.42 * latigo(q), tiembla: 0.006, riega: 0.05 * Math.exp(-Math.max(0, q - (B(4) + (j * COMPAS) / 4) + 0.05) * 9), n: 110000, tinteA: IDEAS[j].tin, t: q}));
+	if (t > B(4) - 0.12) for (const j of [i - 1, i]) if (j >= 0) capas.push((q) => ({a: IDEAS[j].n, mA: pon(en(IDEAS[j].p), 0.5 * Math.sin((q - B(4)) * 1.6 + j)), tam: 0.013, brillo: 0.42 * latigo(q) * (rapido ? 0.5 : 1), tiembla: 0.006, riega: 0.05 * Math.exp(-Math.max(0, q - (B(4) + (j * COMPAS) / 4) + 0.05) * 9), n: 110000, tinteA: IDEAS[j].tin, t: q}));
 	luces(k, t, cam, capas, {pasos: rapido ? 4 : 1, barre: rapido ? 1 : 0, fondo: [0.0012, 0.0018, 0.006], rev: {expo: 1.25, croma: 0.002}});
 	if (abre) {
 		// la pared de números se abre como dos puertas de luz
