@@ -9,7 +9,7 @@ TORRE, ALTO, LADO = 64.0, 22.7, 34.3          # torres a ±640 m, 227 m de alto,
 XC = 1.37                                      # cables a 13.7 m del centro
 piso = lambda y: 7.95 - 0.62 * min(1.0, abs(y) / TORRE) ** 2 if abs(y) <= TORRE else 7.33 - (abs(y) - TORRE) * 0.012
 TRAMO0 = -TORRE - LADO
-suelo = lambda y: piso(TRAMO0 + (int((y - TRAMO0) / 1.524) + .5) * 1.524)      # la calle va por tramos rectos
+suelo = piso                                   # la calle va por tramos rectos, cada uno con su inclinación
 def cable(y):
     a = abs(y)
     if a <= TORRE: return 8.32 + (ALTO + .12 - 8.32) * (a / TORRE) ** 2
@@ -124,15 +124,15 @@ def arma(agua=True):
     yy = np.arange(-TORRE - LADO, TORRE + LADO, 1.524)
     A, B, C, R, V, M = [], [], [], [], [], []
     for y in yy:
-        z = piso(y + .76); A.append(((0, y + .76, z - .05), (1.92, 1.53, .1), None))
+        z = (piso(y) + piso(y + 1.524)) / 2; m = (piso(y + 1.524) - piso(y)) / 1.524; r = Euler((math.atan(m), 0, 0)).to_matrix(); A.append(((0, y + .762, z - .05), (1.92, 1.53, .1), r))
         for s in (-1, 1):
-            B.append(((s * 1.17, y + .76, z - .02), (.42, 1.53, .09), None))
-            R.append(((s * .975, y + .76, z + .055), (.03, 1.53, .035), None)); R.append(((s * 1.5, y + .76, z + .135), (.024, 1.53, .02), None)); R.append(((s * 1.5, y + .76, z + .02), (.02, 1.53, .02), None))
-            for k in range(12): R.append(((s * 1.5, y + .0635 + k * .127, z + .075), (.011, .011, .12), None))
-            V.append(((s * XC, y + .76, z - .16), (.09, 1.53, .1), None)); V.append(((s * XC, y + .76, z - .84), (.09, 1.53, .1), None)); V.append(((s * XC, y, z - .5), (.06, .07, .7), None))
-            q = math.atan2(.7, 1.524) * (1 if round(y / 1.524) % 2 else -1); V.append(((s * XC, y + .76, z - .5), (.05, 1.68, .06), Euler((q, 0, 0)).to_matrix()))
+            B.append(((s * 1.17, y + .762, z - .02), (.42, 1.53, .09), r))
+            R.append(((s * .975, y + .762, z + .055), (.03, 1.53, .035), r)); R.append(((s * 1.5, y + .762, z + .135), (.024, 1.53, .02), r)); R.append(((s * 1.5, y + .762, z + .02), (.02, 1.53, .02), r))
+            for k in range(12): R.append(((s * 1.5, y + .0635 + k * .127, z + m * (.0635 + k * .127 - .762) + .075), (.011, .011, .12), None))
+            V.append(((s * XC, y + .762, z - .16), (.09, 1.53, .1), r)); V.append(((s * XC, y + .762, z - .84), (.09, 1.53, .1), r)); V.append(((s * XC, y, z - .5), (.06, .07, .7), None))
+            q = math.atan2(.7, 1.524) * (1 if round(y / 1.524) % 2 else -1); V.append(((s * XC, y + .762, z - .5), (.05, 1.68, .06), Euler((q, 0, 0)).to_matrix()))
         V.append(((0, y, z - .2), (2.8, .07, .16), None)); V.append(((0, y, z - .84), (2.8, .06, .08), None))
-        for x in (-.60, -.21, .21, .60): C.append(((x, y + .4, z + .003), (.012, .46, .004), None))
+        for x in (-.60, -.21, .21, .60): C.append(((x, y + .4, z + m * (.4 - .762) + .003), (.012, .46, .004), r))
     cajas('calle', A, ASFALTO); cajas('acera', B, ACERA); cajas('baranda', R, NARANJA); cajas('viga', V, NARANJA); cajas('rayas', C, PINTURA)
 
     # ---------------------------------------------------------------- faroles

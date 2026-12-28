@@ -5,6 +5,7 @@ import {largo, mas, norma, resta, vista, type Ojo, type V3, type Vista} from '..
    el desenfoque de lente, el barrido de cámara y el revelado. Cada escena solo dice qué hay y qué luz lleva. */
 export type RGB = [number, number, number];
 export type Mat = Float32Array;
+export type Pieza = Escena['piezas'][number];
 export const IDEM: Mat = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 /** mueve, gira (alrededor de z y luego de x) y estira una pieza */
 export const pon = (p: V3, gz = 0, e: V3 = [1, 1, 1], gx = 0, gy = 0): Mat => {
@@ -14,10 +15,10 @@ export const pon = (p: V3, gz = 0, e: V3 = [1, 1, 1], gx = 0, gy = 0): Mat => {
 	return new Float32Array([a[0] * e[0], a[1] * e[0], a[2] * e[0], 0, b[0] * e[1], b[1] * e[1], b[2] * e[1], 0, d[0] * e[2], d[1] * e[2], d[2] * e[2], 0, p[0], p[1], p[2], 1]);
 };
 export type Luz = {p: V3; r?: number; c: RGB; d?: V3; cono?: number};
-export type Cartel = {c: HTMLCanvasElement; p: V3; a: V3; b: V3; col: RGB; alfa?: number; suma?: boolean; fijo?: boolean; niebla?: number};
+export type Cartel = {c: HTMLCanvasElement; p: V3; a: V3; b: V3; col: RGB; alfa?: number; suma?: boolean; fijo?: boolean; niebla?: number; encima?: boolean; refleja?: boolean; soloReflejo?: boolean};
 export type Escena = {
 	ojo: Ojo; hacia?: Ojo; barre?: number;
-	piezas: {n: string; m?: Mat; letra?: number; pinta?: RGB}[];
+	piezas: {n: string; m?: Mat; letra?: number; pinta?: RGB; en?: 'lugar' | 'reflejo'}[]; // en: solo se ve en un lado del espejo
 	/** fuerza de: reflectores, faroles, cielo y luz del portal */
 	grupo: [number, number, number, number];
 	cRef?: RGB; cFar?: RGB; cCie: RGB; cSue?: RGB; cFon?: RGB;
@@ -25,16 +26,19 @@ export type Escena = {
 	faro?: [number, number, number, number];
 	luces?: Luz[];
 	extra?: [number, number, number, number];
-	niebla: {pareja: number; baja: number; base: number; grosor: number; ruido?: number; viento?: number; ref?: number; fondo?: number; a: RGB; b: RGB};
+	niebla: {pareja: number; baja: number; base: number; grosor: number; ruido?: number; viento?: number; ref?: number; fondo?: number; a: RGB; b: RGB; corta?: number; halo?: number}; // corta: qué tan rápido se apaga el halo de los faroles
 	conos?: {p: V3; d: V3; cos: number; f: number}[]; conoC?: RGB;
 	resplandor?: {p: V3; r: number; c: RGB};
 	cielo: {h: RGB; z: RGB; astro?: RGB; estrellas?: number; tam?: number; nubes?: number; giro?: number};
 	/** qué hace de espejo: la calle o el agua, y a qué altura */
-	espejo?: {de: 'calle' | 'agua'; z: number};
-	agua?: number; gota?: [number, number, number, number];
+	espejo?: {de: 'calle' | 'agua'; z: number; y?: number; m?: number}; // m: inclinación de la calle en y
+	agua?: number; gota?: [number, number, number, number]; aguaEspejo?: number; // aguaEspejo: 0 agua normal, 1 espejo perfecto
 	mojado?: number;
 	foco?: {d: number; f: number; tope?: number};
 	chispas?: Float32Array;
+	reflejaChispas?: boolean;
+	/** columnas de luz en el piso: cuánto bajan, cuánto suben, ancho y tope de brillo */
+	estira?: [number, number, number, number];
 	carteles?: Cartel[];
 	rev?: Partial<Revelado>;
 	t: number;
@@ -115,7 +119,7 @@ export class Lente {
 		g.getExtension('EXT_color_buffer_half_float');
 		g.getExtension('OES_texture_float_linear');
 		g.getExtension('EXT_float_blend');
-		for (const [n, v, f] of [['pieza', T.VS_PIEZA, T.FS_PIEZA], ['agua', T.VS_AGUA, T.FS_AGUA], ['niebla', T.VS_TODO, T.FS_NIEBLA], ['suave', T.VS_TODO, T.FS_SUAVE], ['junta', T.VS_TODO, T.FS_JUNTA], ['chispa', T.VS_CHISPA, T.FS_CHISPA], ['cartel', T.VS_CARTEL, T.FS_CARTEL], ['chico', T.VS_TODO, T.FS_CHICO], ['sube', T.VS_TODO, T.FS_SUBE], ['lente', T.VS_TODO, T.FS_LENTE], ['barre', T.VS_TODO, T.FS_BARRE], ['final', T.VS_TODO, T.FS_FINAL]]) this.P[n] = programa(g, v, f, n);
+		for (const [n, v, f] of [['pieza', T.VS_PIEZA, T.FS_PIEZA], ['agua', T.VS_AGUA, T.FS_AGUA], ['niebla', T.VS_TODO, T.FS_NIEBLA], ['suave', T.VS_TODO, T.FS_SUAVE], ['estira', T.VS_TODO, T.FS_ESTIRA], ['suavev', T.VS_TODO, T.FS_SUAVEV], ['encima', T.VS_TODO, T.FS_ENCIMA], ['numeros', T.VS_TODO, T.FS_NUMEROS], ['junta', T.VS_TODO, T.FS_JUNTA], ['chispa', T.VS_CHISPA, T.FS_CHISPA], ['cartel', T.VS_CARTEL, T.FS_CARTEL], ['chico', T.VS_TODO, T.FS_CHICO], ['sube', T.VS_TODO, T.FS_SUBE], ['lente', T.VS_TODO, T.FS_LENTE], ['barre', T.VS_TODO, T.FS_BARRE], ['final', T.VS_TODO, T.FS_FINAL]]) this.P[n] = programa(g, v, f, n);
 		this.vacio = g.createVertexArray()!;
 		const m = (k: number) => [Math.ceil(w / k), Math.ceil(h / k)] as const;
 		this.H.a = this.hoja(...m(1)); // imagen con distancia
@@ -131,6 +135,8 @@ export class Lente {
 			this.H['g' + k] = this.hoja(...m(k));
 			this.H['s' + k] = this.hoja(...m(k));
 		}
+		this.H.v = this.hoja(Math.ceil(w / 4), Math.ceil(h / 6)); // reflejo estirado
+		this.H.v2 = this.hoja(Math.ceil(w / 4), Math.ceil(h / 6));
 		this.H.r = this.hoja(Math.ceil(w / 32), Math.ceil(h / 4));
 		this.msaa = this.muestras(muestras, w, h).f;
 		this.msaa2 = this.muestras(2, this.H.e.w, this.H.e.h);
@@ -275,16 +281,16 @@ export class Lente {
 		g.uniform3fv(u.uSolC, e.sol?.c ?? [0, 0, 0]);
 		g.uniform4fv(u.uFaro, e.faro ?? [0, 999, 0, 1]);
 	}
-	/** todas las piezas. z: altura del espejo cuando se pinta el reflejo */
-	private piezas(pv: Float32Array, v: Vista, e: Escena, z?: number) {
+	/** todas las piezas. pl: el plano del espejo cuando se pinta el reflejo; de: la cámara reflejada */
+	private piezas(pv: Float32Array, v: Vista, e: Escena, pl?: [number, number, number, number], de?: V3) {
 		const g = this.g;
-		const chico = z !== undefined;
+		const chico = pl !== undefined;
 		const u = this.usa('pieza');
 		g.uniformMatrix4fv(u.uPV, false, pv);
-		g.uniform3fv(u.uCam, chico ? [v.de[0], v.de[1], 2 * z - v.de[2]] : v.de);
+		g.uniform3fv(u.uCam, de ?? v.de);
 		g.uniform1f(u.uTope, this.datos.tope);
 		g.uniform1f(u.uT, e.t);
-		g.uniform1f(u.uCorte, chico ? z - 0.004 : -999);
+		g.uniform4fv(u.uCorte, pl ?? [0, 0, 1, 999]);
 		g.uniform1f(u.uMojado, e.mojado ?? 1);
 		g.uniform1f(u.uChico, chico ? 1 : 0);
 		g.uniform4fv(u.uExtra, e.extra ?? [1, 1, 0, 1]);
@@ -304,10 +310,11 @@ export class Lente {
 		g.uniform3fv(u.uNieC, n.a);
 		this.pone(u.uEsp, 0, chico ? this.H.d4.t : this.H.e.t);
 		this.pone(u.uTexto, 1, this.tTexto);
+		this.pone(u.uEst, 2, chico ? this.H.d4.t : this.H.v.t);
 		const fuera = v.planos;
 		for (const q of e.piezas) {
 			const gr = this.grupos.get(q.n);
-			if (!gr) continue;
+			if (!gr || (q.en && (q.en === 'reflejo') !== chico)) continue;
 			g.uniformMatrix4fv(u.uMo, false, q.m ?? IDEM);
 			g.uniform1f(u.uLetra, q.letra ?? 0);
 			g.uniform3fv(u.uPinta, q.pinta ?? [1, 1, 1]);
@@ -360,32 +367,61 @@ export class Lente {
 		g.disable(g.BLEND);
 		// ---- reflejo: el mismo lugar visto a través del espejo
 		if (e.espejo) {
-			const z = e.espejo.z;
-			const m = new Float32Array(v.pv);
+			// el espejo puede ir inclinado: la calle sube y baja
+			const pe = e.espejo.m ?? 0;
+			const l = Math.hypot(1, pe);
+			const n: V3 = [0, -pe / l, 1 / l];
+			const d = -(n[1] * (e.espejo.y ?? 0) + n[2] * e.espejo.z);
+			const voltea = (p: V3, w = 1): V3 => {
+				const k = 2 * (n[1] * p[1] + n[2] * p[2] + d * w);
+				return [p[0], p[1] - k * n[1], p[2] - k * n[2]];
+			};
+			const m = new Float32Array(16);
+			const [ey, ez] = [voltea([0, 1, 0], 0), voltea([0, 0, 1], 0)];
+			const eo = voltea([0, 0, 0]);
 			for (let i = 0; i < 4; i++) {
-				m[12 + i] = v.pv[12 + i] + 2 * z * v.pv[8 + i];
-				m[8 + i] = -v.pv[8 + i];
+				m[i] = v.pv[i];
+				m[4 + i] = v.pv[4 + i] * ey[1] + v.pv[8 + i] * ey[2];
+				m[8 + i] = v.pv[4 + i] * ez[1] + v.pv[8 + i] * ez[2];
+				m[12 + i] = v.pv[4 + i] * eo[1] + v.pv[8 + i] * eo[2] + v.pv[12 + i];
 			}
+			const deE = voltea(v.de);
 			g.bindFramebuffer(g.FRAMEBUFFER, this.msaa2.f);
 			g.viewport(0, 0, H.e.w, H.e.h);
 			g.enable(g.DEPTH_TEST);
 			g.depthMask(true);
 			g.clearColor(0, 0, 0, 800);
 			g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT);
-			this.piezas(m, v, e, z);
+			this.piezas(m, v, e, [n[0], n[1], n[2], d + 0.004], deE);
 			g.disable(g.DEPTH_TEST);
 			g.bindFramebuffer(g.READ_FRAMEBUFFER, this.msaa2.f);
 			g.bindFramebuffer(g.DRAW_FRAMEBUFFER, H.m.f);
 			g.blitFramebuffer(0, 0, H.e.w, H.e.h, 0, 0, H.e.w, H.e.h, g.COLOR_BUFFER_BIT, g.NEAREST);
 			// cielo del reflejo y luces
-			const esp: Vista = {...v, f: [v.f[0], v.f[1], -v.f[2]], r: [v.r[0], v.r[1], -v.r[2]], u: [v.u[0], v.u[1], -v.u[2]], de: [v.de[0], v.de[1], 2 * z - v.de[2]], pv: m};
+			const esp: Vista = {...v, f: voltea(v.f, 0), r: voltea(v.r, 0), u: voltea(v.u, 0), de: deE, pv: m};
 			this.junta(H.m, H.e, esp, e, true);
 			g.bindFramebuffer(g.FRAMEBUFFER, H.e.f);
 			g.viewport(0, 0, H.e.w, H.e.h);
 			const vv: Vista = {...esp, pv: m};
 			this.chispas(this.focos(v, e), vv, e, [10, 0, 0], H.e, H.m.t);
+			if (e.resplandor) this.chispas(new Float32Array([...e.resplandor.p, e.resplandor.r * 0.8, ...e.resplandor.c.map((q) => q * 0.9), 0]), {...vv}, {...e, niebla: {...e.niebla, pareja: 0, baja: 0}}, [10, 0, 0], H.e, H.m.t);
+			if (e.chispas && e.reflejaChispas) this.chispas(e.chispas, vv, e, [10, 0, 0], H.e, H.m.t);
+			const re = (e.carteles ?? []).filter((k) => k.refleja || k.soloReflejo);
+			if (re.length) this.letreros(re, m, vv.de, H.e, H.m.t);
+			g.activeTexture(g.TEXTURE0);
 			g.bindTexture(g.TEXTURE_2D, H.e.t);
 			g.generateMipmap(g.TEXTURE_2D);
+			if (e.espejo.de === 'calle') {
+				const [baja, sube, ancho, tope] = e.estira ?? [0.3, 0.07, 0.012, 14];
+				this.pase('estira', H.v2, (u) => {
+					this.pone(u.uA, 0, H.e.t);
+					g.uniform4f(u.uK, baja, sube, ancho, tope);
+				});
+				this.pase('suavev', H.v, (u) => {
+					this.pone(u.uA, 0, H.v2.t);
+					g.uniform2f(u.uPx, 1 / H.v.w, 1 / H.v.h);
+				});
+			}
 		}
 		// ---- el lugar
 		g.bindFramebuffer(g.FRAMEBUFFER, this.msaa);
@@ -403,6 +439,7 @@ export class Lente {
 			g.uniform1f(u.uOla, e.agua);
 			g.uniform2f(u.uPx, 1 / this.w, 1 / this.h);
 			g.uniform4fv(u.uGota, e.gota ?? [0, 0, 0, 0]);
+			g.uniform1f(u.uRefl, e.aguaEspejo ?? 0);
 			this.luces(u, e);
 			this.pone(u.uEsp, 0, H.e.t);
 			g.bindVertexArray(this.cuad);
@@ -420,38 +457,42 @@ export class Lente {
 		this.nieblaDe(v, e);
 		this.junta(H.a, H.b, v, e, false);
 		// ---- letreros, faroles y chispas
-		if (e.carteles?.length) {
-			g.enable(g.BLEND);
-			for (const k of e.carteles) {
-				const t = this.lienzo(k.c, !k.fijo || !this.tex.has(k.c));
-				const u = this.usa('cartel');
-				g.bindFramebuffer(g.FRAMEBUFFER, H.b.f);
-				g.viewport(0, 0, this.w, this.h);
-				g.uniformMatrix4fv(u.uPV, false, v.pv);
-				g.uniform3fv(u.uCam, v.de);
-				g.uniform3fv(u.uP, k.p);
-				g.uniform3fv(u.uA, k.a);
-				g.uniform3fv(u.uB, k.b);
-				g.uniform3fv(u.uCol, k.col);
-				g.uniform4f(u.uQ, k.alfa ?? 1, k.suma ? 0 : 1, k.niebla ?? 0, 0);
-				g.uniform2f(u.uPx, 1 / this.w, 1 / this.h);
-				this.pone(u.uTex, 5, t);
-				this.pone(u.uDis, 6, H.a.t);
-				g.blendFuncSeparate(g.ONE, g.ONE_MINUS_SRC_ALPHA, g.ZERO, g.ONE);
-				g.bindVertexArray(this.cuad);
-				g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
-			}
-			g.disable(g.BLEND);
-		}
+		const van = (e.carteles ?? []).filter((q) => !q.soloReflejo);
+		if (van.length) this.letreros(van, v.pv, v.de, H.b, H.a.t);
 		const F: [number, number, number] = e.foco ? [e.foco.d, e.foco.f, e.foco.tope ?? 40] : [10, 0, 0];
 		g.bindFramebuffer(g.FRAMEBUFFER, H.b.f);
 		g.viewport(0, 0, this.w, this.h);
-		this.chispas(this.focos(v, e), v, e, F, H.b, H.a.t);
+		if (e.piezas.some((q) => q.n === 'puente' && q.en !== 'reflejo')) this.chispas(this.focos(v, e), v, e, F, H.b, H.a.t);
 		if (e.chispas) {
 			g.bindFramebuffer(g.FRAMEBUFFER, H.b.f);
 			this.chispas(e.chispas, v, e, F, H.b, H.a.t);
 		}
 		return v;
+	}
+	/** dibujos con luz propia parados en el lugar */
+	letreros(cs: Cartel[], pv: Float32Array, de: V3, h: Hoja, dis: WebGLTexture) {
+		const g = this.g;
+		g.enable(g.BLEND);
+		for (const k of cs) {
+			const t = this.lienzo(k.c, (!k.fijo && dis === this.H.a.t) || !this.tex.has(k.c));
+			const u = this.usa('cartel');
+			g.bindFramebuffer(g.FRAMEBUFFER, h.f);
+			g.viewport(0, 0, h.w, h.h);
+			g.uniformMatrix4fv(u.uPV, false, pv);
+			g.uniform3fv(u.uCam, de);
+			g.uniform3fv(u.uP, k.p);
+			g.uniform3fv(u.uA, k.a);
+			g.uniform3fv(u.uB, k.b);
+			g.uniform3fv(u.uCol, k.col);
+			g.uniform4f(u.uQ, k.alfa ?? 1, k.suma ? 0 : 1, k.niebla ?? 0, k.encima ? 1 : 0);
+			g.uniform2f(u.uPx, 1 / h.w, 1 / h.h);
+			this.pone(u.uTex, 5, t);
+			this.pone(u.uDis, 6, dis);
+			g.blendFuncSeparate(g.ONE, g.ONE_MINUS_SRC_ALPHA, g.ZERO, g.ONE);
+			g.bindVertexArray(this.cuad);
+			g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
+		}
+		g.disable(g.BLEND);
 	}
 	private baja(a: Hoja, b: Hoja, corte = 0) {
 		this.pase('chico', b, (u) => {
@@ -496,6 +537,7 @@ export class Lente {
 			g.uniform4fv(u.uCono, C);
 			g.uniform4fv(u.uConoD, D);
 			g.uniform3fv(u.uConoC, e.conoC ?? [1, 0.85, 0.6]);
+			g.uniform2f(u.uBri, n.corta ?? 0.5, n.halo ?? 1);
 			g.uniform4f(u.uGlo, ...(e.resplandor?.p ?? ([0, 0, 0] as V3)), e.resplandor?.r ?? 0);
 			g.uniform3fv(u.uGloC, e.resplandor?.c ?? [0, 0, 0]);
 		});
@@ -526,8 +568,20 @@ export class Lente {
 			g.uniform4f(u.uCie, c.estrellas ?? 0, c.tam ?? 0.02, c.nubes ?? 0, c.giro ?? 0);
 		});
 	}
+	/** suma un dibujo de pantalla completa a la imagen, antes del brillo: así las letras alumbran de verdad */
+	encima(c: HTMLCanvasElement, k = 1, tapa = 1, tinte: RGB = [1, 1, 1]) {
+		const g = this.g;
+		const t = this.lienzo(c);
+		g.enable(g.BLEND);
+		g.blendFuncSeparate(g.ONE, g.ONE_MINUS_SRC_ALPHA, g.ZERO, g.ONE);
+		this.pase('encima', this.H.b, (u) => {
+			this.pone(u.uA, 0, t);
+			g.uniform4f(u.uK, tinte[0] * k, tinte[1] * k, tinte[2] * k, tapa);
+		});
+		g.disable(g.BLEND);
+	}
 	/** lo que se hace después de pintar: lente, barrido, brillo y revelado. Sirve igual para las escenas de puras lucecitas (dejan su imagen en H.b) */
-	revela(v: Vista | null, e: {ojo?: Ojo; hacia?: Ojo; barre?: number; foco?: {d: number; f: number; tope?: number}; rev?: Partial<Revelado>; t: number}) {
+	revela(v: Vista | null, e: {ojo?: Ojo; hacia?: Ojo; barre?: number; foco?: {d: number; f: number; tope?: number}; rev?: Partial<Revelado>; colgados?: Cartel[]; t: number}) {
 		const g = this.g;
 		const H = this.H;
 		const R = {...REV, ...e.rev};
@@ -557,6 +611,8 @@ export class Lente {
 			});
 			de = H.c;
 		}
+		// palabras que viajan con la cámara: van después del barrido, para que salgan nítidas
+		if (v && e.colgados?.length) this.letreros(e.colgados, v.pv, v.de, de, H.a.t);
 		// ---- brillo: baja y sube por tamaños
 		this.baja(de, H.m, 0);
 		this.baja(H.m, H.g4, 0.85);

@@ -1,6 +1,6 @@
 /* La cámara del plató, en metros: X a la derecha, Y hacia el fondo y Z hacia arriba. */
 export type V3 = [number, number, number];
-export type Ojo = {de: V3; a: V3; /** alto de lo que se ve, en grados */ fov: number; /** ladeo en radianes */ giro?: number; arriba?: V3};
+export type Ojo = {de: V3; a: V3; /** alto de lo que se ve, en grados */ fov: number; /** ladeo en radianes */ giro?: number; arriba?: V3; /** desde dónde se empieza a ver (para tomas muy de cerca) */ cerca?: number};
 
 export const mas = (a: V3, b: V3, k = 1): V3 => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
 export const resta = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -27,8 +27,9 @@ export function vista(o: Ojo, w: number, h: number): Vista {
 	}
 	const ty = Math.tan((o.fov * Math.PI) / 360);
 	const tx = (ty * w) / h;
-	const A = (LEJOS + CERCA) / (LEJOS - CERCA);
-	const B = (2 * LEJOS * CERCA) / (LEJOS - CERCA);
+	const ce = o.cerca ?? CERCA;
+	const A = (LEJOS + ce) / (LEJOS - ce);
+	const B = (2 * LEJOS * ce) / (LEJOS - ce);
 	const [dr, du, df] = [punto(r, o.de), punto(u, o.de), punto(f, o.de)];
 	const pv = new Float32Array([
 		r[0] / tx, u[0] / ty, f[0] * A, f[0],

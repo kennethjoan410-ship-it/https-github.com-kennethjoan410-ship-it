@@ -11,8 +11,8 @@ OUT, MUESTRAS = os.path.abspath(sys.argv[1]), int(sys.argv[2])
 SOLO = sys.argv[3].split(',') if len(sys.argv) > 3 else None
 os.makedirs(OUT, exist_ok=True); T0 = time.time(); MOTOR = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 TOPE = 6.; CELDA = 16.
-# tipo: 0 nada · 1 foco de farol · 2 baliza · 3 letra que se prende · 4 pantalla del teléfono · 5 asfalto mojado · 6 calavera del carro · 7 faro del carro · 8 letrero · 9 edificio de letras · 10 vidrio · 11 semáforo · 12 pintura naranja con remaches
-TIPOS = {'foco': 1, 'rojo': 2, 'letra': 3, 'pantalla': 4, 'asfalto': 5, 'calavera': 6, 'faro': 7, 'letrero': 8, 'edificio': 9, 'vidrio': 10, 'semaforo': 11, 'naranja': 12}
+# tipo: 0 nada · 1 foco de farol · 2 baliza · 3 letra que se prende · 4 pantalla del teléfono · 5 asfalto mojado · 6 calavera del carro · 7 faro del carro · 8 letrero · 9 edificio de letras · 10 vidrio · 11 semáforo · 12 pintura naranja con remaches · 15 acera · 16 rayas de la calle (la calle no sale en su propio reflejo)
+TIPOS = {'foco': 1, 'rojo': 2, 'letra': 3, 'pantalla': 4, 'asfalto': 5, 'calavera': 6, 'faro': 7, 'letrero': 8, 'edificio': 9, 'vidrio': 10, 'semaforo': 11, 'naranja': 12, 'acera': 15, 'pintura': 16}
 BLANCA = mat('blanca', (.80, .77, .70), .42); LETRA = mat('letra', (1, .86, .62), .4); CARRO = mat('carro', (.72, .045, .03), .16); CREMA = mat('crema', (.80, .70, .52), .25); CROMO = mat('cromo', (.75, .75, .78), .12, 1.); VIDRIO = mat('vidrio', (.02, .025, .035), .05)
 LLANTA = mat('llanta', (.018, .018, .02), .7); CALAVERA = mat('calavera', (1, .06, .05), .3); FARO = mat('faro', (1, .9, .7), .3); LETRERO = mat('letrero', (1, .75, .35), .4); CASETA = mat('caseta', (.55, .50, .42), .5); FRANJA = mat('franja', (.72, .05, .035), .45); SEMAFORO = mat('semaforo', (.25, 1, .45), .4)
 CERRO = mat('cerro', (.05, .055, .05), .9); EDIFICIO = mat('edificio', (.03, .03, .04), .4)
