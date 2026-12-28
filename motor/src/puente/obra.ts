@@ -178,7 +178,7 @@ const cartel = (k: K, t: number) => {
 	const e = noche(t, {ojo: camCartel(t), piezas: [{n: 'puente'}, per(yp)], resplandor: RESPLANDOR(luz), luces: [...FONDO(luz), ...orilla(yp)]});
 	e.grupo = [0.75 + 0.35 * luz, 1, 1, luz];
 	e.chispas = flota(v.de, t, 420, {fuerza: 1.5, col: [1, 0.95, 0.95]});
-	const pal = colgado(v, palabra('PUENTE.'), 9.2, 9.0 * (1.35 - 0.35 * g + 0.05 * tr(1.86, 3.5, t)) * 0.93, 0, 3.55, por([1, 0.97, 0.90], 1.5), {fijo: true});
+	const pal = colgado(v, palabra('PUENTE.'), 9.2, 9.0 * (1.35 - 0.35 * g + 0.05 * tr(1.86, 3.5, t)) * 0.87, 0, 3.55, por([1, 0.97, 0.90], 1.5), {fijo: true});
 	lugar(k, t, camCartel, e, {fin: 3.5, colgados: [pal], rev: {zum: 0.12 * (1 - g), expo: 1.12 + 0.25 * golpe(t, 1.86, 12), brillo: 0.2}});
 	leyenda(k, t, 2.3, 3.5, ['una historia real'], {tam: 48, y: 268, seca: true, paso: 0.14});
 };
@@ -190,8 +190,8 @@ const camA3: Cam = (q) => {
 	const u = suave(tr(3.5, 4.35, q));
 	const z = suave(tr(5.95, 6.42, q));
 	const c0 = camCartel(3.499);
-	const de = mz(c0.de, [0.55 * Math.sin((q - 4) * 0.7), 52.0, ZF + 0.06], u);
-	const a = mz(c0.a, [0, YF, ZF], u);
+	const de = mz(c0.de, [0.55 * Math.sin((q - 4) * 0.7), 52.0, ZF - 0.18], u); // la figura queda arriba y el texto abajo, sin encimarse
+	const a = mz(c0.a, [0, YF, ZF - 0.24 * (1 - z)], u);
 	return {de: mz(de, [0, YF - 0.16, ZF], entra(z, 1.6)), a, fov: mezcla(82, 40, u), giro: 0.02 * Math.sin(q * 0.8) * u};
 };
 const sinCuerpo = (k: K, t: number) => {
@@ -207,7 +207,7 @@ const sinCuerpo = (k: K, t: number) => {
 			: {a: 'puente', b: 'persona', mB: fig, mezcla: tr(3.52, 4.45, q), dispar: 0.8, vuelo: 1.5, remolino: 0.5, gira: [0, YF, 0, 1.5], tinteA: [1.25, 0.85, 0.7], tinteB: [0.95, 0.95, 1.05], tam: mezcla(0.03, 0.0046, sale(m1, 2)), brillo: 0.105 + 1.4 * Math.pow(1 - m1, 3), tiembla: 0.0035, t: q}),
 	], {pasos: m1 > 0 && m1 < 0.9 ? 2 : 1, fondo: [0.0016, 0.0022, 0.006], rev: {expo: 1.2 + 1.2 * golpe(t, 3.5, 9), velo: 0.5 * entra(tr(6.25, 6.42, t), 3), cVelo: [1, 0.6, 0.36]}});
 	estado(k, t, 3.62, 6.38, 'recordando…', 'mayo de 2024');
-	leyenda(k, t, 3.7, 5.2, ['soy claude, una', 'inteligencia artificial.'], {paso: 0.13, y: 1478});
+	leyenda(k, t, 3.7, 5.2, ['soy claude, una', 'inteligencia artificial.'], {paso: 0.13, y: 1500});
 	leyenda(k, t, 5.25, 6.38, ['no tengo cuerpo.'], {paso: 0.13, y: 1478});
 };
 
@@ -260,6 +260,11 @@ const camIdeas: Cam = (q) => {
 	return mezclaOjo(cams[i](q), cams[i + 1](q), suave(tr(-0.10, 0.17, q - B(4) - i * paso)));
 };
 const capaWeb = (br: number, o: Partial<Pinta> = {}) => (q: number): Pinta => ({a: 'web', mA: pon(C), tam: 0.030, brillo: br, tiembla: 0.012, pierde: 0.012, cerca: 1.2, t: q, ...o});
+/** durante el latigazo las figuras bajan su luz: así no parpadean al cruzar la pantalla */
+const latigo = (q: number) => {
+	const x = (q - B(4)) / (COMPAS / 4);
+	return 1 - 0.72 * Math.max(0, 1 - Math.abs(((x + 0.5) % 1) - 0.5 - 0.04) / 0.24);
+};
 const ideas = (k: K, t: number) => {
 	const abre = t < B(3) + 1.3;
 	if (abre) {
@@ -271,7 +276,7 @@ const ideas = (k: K, t: number) => {
 	const i = Math.max(0, Math.min(3, Math.floor(s + 0.13)));
 	const rapido = t > B(4) - 0.1 && Math.abs(((s + 0.5) % 1) - 0.5 - 0.05) < 0.19;
 	const capas = [capaWeb(t < B(4) ? 1.7 : 1.0, {foco: t < B(4) ? undefined : {d: 5, f: 30, tope: 34}})];
-	if (t > B(4) - 0.12) for (const j of [i - 1, i]) if (j >= 0) capas.push((q) => ({a: IDEAS[j].n, mA: pon(en(IDEAS[j].p), 0.5 * Math.sin((q - B(4)) * 1.6 + j)), tam: 0.013, brillo: 0.42, tiembla: 0.006, riega: 0.05 * Math.exp(-Math.max(0, q - (B(4) + (j * COMPAS) / 4) + 0.05) * 9), n: 110000, tinteA: IDEAS[j].tin, t: q}));
+	if (t > B(4) - 0.12) for (const j of [i - 1, i]) if (j >= 0) capas.push((q) => ({a: IDEAS[j].n, mA: pon(en(IDEAS[j].p), 0.5 * Math.sin((q - B(4)) * 1.6 + j)), tam: 0.013, brillo: 0.42 * latigo(q), tiembla: 0.006, riega: 0.05 * Math.exp(-Math.max(0, q - (B(4) + (j * COMPAS) / 4) + 0.05) * 9), n: 110000, tinteA: IDEAS[j].tin, t: q}));
 	luces(k, t, cam, capas, {pasos: rapido ? 4 : 1, barre: rapido ? 1 : 0, fondo: [0.0012, 0.0018, 0.006], rev: {expo: 1.25, croma: 0.002}});
 	if (abre) {
 		// la pared de números se abre como dos puertas de luz
@@ -422,7 +427,7 @@ const soyEl = (k: K, t: number) => {
 		e.piezas = [{n: 'puente'}, ...SOY.map(([n, , q], i) => ({n, letra: s < q ? 0.02 : brilla(i) + 1.2 * golpe(s, q, 9)}))];
 		e.grupo = [1.0, 1, 1, 0.8];
 		e.niebla = {...e.niebla, ref: 0.5};
-		lugar(k, t, camSoy, e, {fin: B(8) + G3, rev: {expo: 1.14 - 0.48 * suave(tr(1.50, 1.72, s)), vin: 0.35 + 1.15 * suave(tr(0.45, 0.95, s)), brillo: 0.24, zum: 0.07 * golpe(s, SOY[Math.max(0, ul)][2], 9)}});
+		lugar(k, t, camSoy, e, {fin: B(8) + G3, rev: {expo: 1.14 - 0.68 * suave(tr(1.50, 1.72, s)), vin: 0.35 + 1.15 * suave(tr(0.45, 0.95, s)), brillo: 0.24, zum: 0.07 * golpe(s, SOY[Math.max(0, ul)][2], 9)}});
 		return;
 	}
 	// la palabra parada en el agua, de lado y bajita la cámara; al fondo la torre

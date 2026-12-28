@@ -27,7 +27,7 @@ ETIQUETAS (YouTube Studio → Más opciones → Etiquetas)
 inteligencia artificial, ia, claude, golden gate, golden gate claude, puente, historia real, como piensa una ia, por dentro de una ia, ciencia, tecnologia, curiosidades, datos curiosos, edit, animacion 3d, me crei un puente
 
 PORTADA
-portada.jpg (está en esta misma carpeta). Si al subir el Short la app te deja elegir la portada desde tu galería, usa esa imagen.
+portada.jpg (está en esta misma carpeta). Si al subir el Short la app te deja elegir la portada desde tu galería, usa esa imagen. Si solo te deja escoger un cuadro del video, escoge el segundo 3, donde se lee «PUENTE.»
 
 LA CANCIÓN (léelo antes de publicar)
 El video lleva el sonido del video que mandaste, y esa canción tiene dueño.
