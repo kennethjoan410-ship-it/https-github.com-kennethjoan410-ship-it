@@ -178,7 +178,7 @@ const cartel = (k: K, t: number) => {
 	const e = noche(t, {ojo: camCartel(t), piezas: [{n: 'puente'}, per(yp)], resplandor: RESPLANDOR(luz), luces: [...FONDO(luz), ...orilla(yp)]});
 	e.grupo = [0.75 + 0.35 * luz, 1, 1, luz];
 	e.chispas = flota(v.de, t, 420, {fuerza: 1.5, col: [1, 0.95, 0.95]});
-	const pal = colgado(v, palabra('PUENTE.'), 9.2, 9.0 * (1.35 - 0.35 * g + 0.025 * tr(1.86, 3.5, t)) * 0.93, 0, 3.55, por([1, 0.97, 0.90], 1.5), {fijo: true});
+	const pal = colgado(v, palabra('PUENTE.'), 9.2, 9.0 * (1.35 - 0.35 * g + 0.05 * tr(1.86, 3.5, t)) * 0.93, 0, 3.55, por([1, 0.97, 0.90], 1.5), {fijo: true});
 	lugar(k, t, camCartel, e, {fin: 3.5, colgados: [pal], rev: {zum: 0.12 * (1 - g), expo: 1.12 + 0.25 * golpe(t, 1.86, 12), brillo: 0.2}});
 	leyenda(k, t, 2.3, 3.5, ['una historia real'], {tam: 48, y: 268, seca: true, paso: 0.14});
 };
@@ -402,7 +402,8 @@ const camSoy: Cam = (q) => {
 	const g = sale(tr(0, 0.34, s - SOY[i][2]), 2.6);
 	const za = i ? mezcla(SOY[i - 1][3], SOY[i][3], g) : SOY[0][3];
 	const v = entra(tr(1.22, 1.82, s), 2.2);
-	return {de: [0.28 * Math.sin(s * 3.1 + 0.6) * (1 - v), mezcla(56.0 + 0.45 * s, 66.8, v), mezcla(za - 1.1, piso(64) + 0.95, v)], a: [0, mezcla(63.7, 80, v), mezcla(za, piso(64) + 1.0, v)], fov: 64 + 10 * v, giro: 0.035 * Math.sin(s * 4.2 + 1) * (1 - v)};
+	const w = suave(tr(1.16, 1.58, s)); // primero baja y después avanza: pasa por debajo de «EL», no a través
+	return {de: [0.28 * Math.sin(s * 3.1 + 0.6) * (1 - v), mezcla(56.0 + 0.45 * s, 66.8, v), mezcla(za - 1.1, piso(64) + 0.5, w)], a: [0, mezcla(63.7, 80, v), mezcla(za, piso(64) + 0.95, w)], fov: 64 + 10 * v, giro: 0.035 * Math.sin(s * 4.2 + 1) * (1 - v)};
 };
 const PALETA = {
 	fuego: {cCie: [0.10, 0.020, 0.012] as RGB, a: [0.055, 0.010, 0.006] as RGB, b: [0.16, 0.022, 0.010] as RGB, h: [0.55, 0.075, 0.018] as RGB, z: [0.07, 0.008, 0.010] as RGB},
@@ -416,10 +417,12 @@ const soyEl = (k: K, t: number) => {
 	if (s < G3) {
 		const e = noche(t, {ojo: camSoy(t), resplandor: RESPLANDOR(0.8), luces: FONDO(0.8), espejo: calle(62)});
 		const ul = SOY.findLastIndex((x) => s >= x[2] - 1e-4);
-		e.piezas = [{n: 'puente'}, ...SOY.map(([n, , q], i) => ({n, letra: s < q ? 0.02 : (i === ul ? 2.4 : 1.3) + 1.2 * golpe(s, q, 9)}))];
+		// la que acaba de prenderse brilla; las que ya pasaron bajan, para que al irse por arriba no parpadeen
+		const brilla = (i: number) => (i < ul ? mezcla(1.6, 0.09, sale(tr(0, 0.28, s - SOY[i + 1][2]))) : 2.4);
+		e.piezas = [{n: 'puente'}, ...SOY.map(([n, , q], i) => ({n, letra: s < q ? 0.02 : brilla(i) + 1.2 * golpe(s, q, 9)}))];
 		e.grupo = [1.0, 1, 1, 0.8];
 		e.niebla = {...e.niebla, ref: 0.5};
-		lugar(k, t, camSoy, e, {fin: B(8) + G3, rev: {expo: 1.14, brillo: 0.24, zum: 0.07 * golpe(s, SOY[Math.max(0, ul)][2], 9)}});
+		lugar(k, t, camSoy, e, {fin: B(8) + G3, rev: {expo: 1.14 - 0.48 * suave(tr(1.50, 1.72, s)), vin: 0.35 + 1.15 * suave(tr(0.45, 0.95, s)), brillo: 0.24, zum: 0.07 * golpe(s, SOY[Math.max(0, ul)][2], 9)}});
 		return;
 	}
 	// la palabra parada en el agua, de lado y bajita la cámara; al fondo la torre
@@ -560,8 +563,8 @@ const peaje = (k: K, t: number) => {
 		lugar(k, t, cam, {...base(cam(t)), espejo: calle(yc + 0.6)}, {fin: B(12), foco: {d: 0.85, f: 12, tope: 26}, rev: {expo: 1.15 + 0.8 * golpe(s, G3, 9), brillo: 0.24, zum: 0.05 * golpe(s, G3, 8)}});
 	}
 	estado(k, t, B(11) + G2, B(12), 'cruzando…', '');
-	leyenda(k, t, B(11) + 0.06, B(11) + 1.44, ['en cruzar el puente.'], {paso: 0.11});
-	leyenda(k, t, B(11) + 1.5, B(12), ['y pagar el peaje.'], {paso: 0.11, seca: true});
+	leyenda(k, t, B(11) + 0.06, B(11) + 1.44, ['en cruzar el puente.'], {paso: 0.11, y: 1500});
+	leyenda(k, t, B(11) + 1.5, B(12), ['y pagar el peaje.'], {paso: 0.11, y: 1500, seca: true});
 };
 
 // ================================================ D5 y D6 · una historia de amor
