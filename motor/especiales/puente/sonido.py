@@ -155,6 +155,7 @@ teclea(B(7) + .34, '¿cuál es tu' + 'forma física?', .054, -15)
 
 # ---------------- D1 · S, O, Y, EL: se prenden. PUENTE.
 for i, q in enumerate((0, .364, .728, 1.09)): pon(B(8) + q, clunk(78 - 7 * i, .7), -9 + .7 * i); pon(B(8) + q + .01, zumbido(.4, 116, [(0, 1), (.05, .2), (.08, .8), (.4, 0)]), -23)
+pon(B(8) + 1.30, barre(.50, 280, 3000, 1.1, [(0, 0), (.30, .45), (.38, 1), (.50, .1)]), -14, sale=.05)   # la cámara pasa por debajo de «EL»
 zum(B(8) + G3, -12, .8); pon(B(8) + G3, s('sub'), -9); pon(B(8) + G3, acero(55, 2.0, 1.8), -13); pon(B(8) + G3 + .06, aire(1.0, 260, 2200, [(0, 0), (.25, 1), (1.0, 0)]), -20, mueve=(-.5, .5))
 
 # ---------------- D2 · volar por la calle, bajar por el cable, salir de la niebla
