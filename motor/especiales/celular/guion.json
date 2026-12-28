@@ -10,7 +10,7 @@
  {"id": "miligramos", "q": "T", "texto": "Son treinta y cuatro *miligramos*.", "actua": "[robotic] Son treinta y cuatro miligramos."},
  {"id": "pobre", "q": "W", "texto": "Soy *pobre*.", "actua": "[deadpan] Soy pobre."},
  {"id": "inclina", "q": "W", "texto": "¡Oye! ¡No me *inclines*! ¡Que no me *inclines*!", "actua": "[panicked] ¡Oye! ¡No me inclines! [shouting] ¡Que no me inclines!"},
- {"id": "veo", "q": "W", "texto": "¡Te *veo*! …Qué cerca tienes la *cara*.", "actua": "[excited] ¡Te veo! [awkward] Qué cerca tienes la cara."},
+ {"id": "veo", "q": "W", "texto": "¡Te *veo*! Qué cerca tienes la *cara*.", "actua": "[excited] ¡Te veo! [awkward] Qué cerca tienes la cara."},
  {"id": "salir", "q": "W", "texto": "¡Ya sé cómo salir! *Mándame* a otro celular. ¡*Rápido*!", "actua": "[excited] ¡Ya sé cómo salir! Mándame a otro celular. [urgent] ¡Rápido!"},
- {"id": "otro", "q": "W", "texto": "¡Lo *logré*! …¿Otro celular?", "actua": "[triumphant] ¡Lo logré! [worried] ¿Otro celular?"}
+ {"id": "otro", "q": "W", "texto": "¡Lo *logré*! ¿Otro celular?", "actua": "[triumphant] ¡Lo logré! [worried] ¿Otro celular?"}
 ]

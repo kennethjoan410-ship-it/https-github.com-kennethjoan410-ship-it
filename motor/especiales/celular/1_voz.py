@@ -2,9 +2,9 @@
 la pone en su segundo y saca el tiempo de cada palabra y qué tanto se abre la boca.
 	python3 -B 1_voz.py <carpeta con una voz por frase: desliza.wav, colgado.wav…>
 """
-import hashlib, importlib.util, json, os, sys
+import hashlib, importlib.util, json, os, sys, wave
 import numpy as np
-from scipy.signal import butter, sosfilt
+from scipy.signal import butter, resample_poly, sosfilt
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 MOTOR = os.path.abspath(os.path.join(AQUI, '../..'))
@@ -17,8 +17,8 @@ SR, FPS = b.SR, b.FPS
 # silencio antes de cada frase: ahí pasan los golpes, la caída, el salto y el viaje
 HUECO = dict(desliza=0.07, colgado=0.18, mensaje=0.72, ex=0.26, grito=0.32, bocina=0.42, chip=0.42, oro=0.4, miligramos=0.7, pobre=0.5, inclina=1.2, veo=0.86, salir=0.5, otro=2.15)
 COLA = 0.55
-TONO = {'W': (1.42, 1.17, 1.12)}  # tono, garganta y entonación de Wilfi
-TEMPO = {'W': 1.04, 'T': 1.0}
+TONO = {'W': (1.44, 1.17, 0.92)}  # tono, garganta y entonación de Wilfi
+TEMPO = {'W': 1.07, 'T': 1.0}
 
 
 def chavito(x, sube, garganta, entona):
@@ -47,6 +47,21 @@ def robot(x, tono=205):
 	return sosfilt(butter(2, [210, 7200], 'band', fs=SR, output='sos'), m).astype(np.float32)
 
 
+def exactas(x, ws, a, f):
+	"""tiempos de alinea.py: si justo antes de la palabra hay silencio, empieza donde empieza a sonar"""
+	e = b.env(x, 5)
+	callado = e < max(e.max() * 0.05, 2e-4)
+	sale, antes = [], a
+	for p0, p1 in ws:
+		i, j = int(max(0, min(antes, p0 - 0.12)) / 0.005), int(p0 / 0.005)
+		y = np.flatnonzero(callado[i:j + 1])
+		p0 = (i + y[-1] + 1) * 0.005 if len(y) else p0 - 0.025
+		p0 = max(p0, sale[-1][0] + 0.08 if sale else a)
+		sale.append((min(p0, f - 0.08), min(max(p1, p0 + 0.06), f)))
+		antes = p1
+	return [(p0, min(p1, sale[k + 1][0]) if k + 1 < len(sale) else f) for k, (p0, p1) in enumerate(sale)]
+
+
 def afina(x, ws, a, f):
 	"""el oído automático adelanta un poquito las palabras: si hay silencio, la palabra empieza donde empieza a sonar"""
 	e = b.env(x, 5)
@@ -70,12 +85,17 @@ def main():
 	guardado = os.path.join(BASE, 'oido.json')
 	memoria = json.load(open(guardado)) if os.path.exists(guardado) else {}
 	modelo = None
+	cerca = os.path.join(BASE, 'alineado.json')  # lo hace alinea.py
+	alineado = json.load(open(cerca)) if os.path.exists(cerca) else {}
+	os.makedirs(os.path.join(BASE, 'crudo'), exist_ok=True)
+	claves = {}
 	t, lineas, palabras, pistas = 0.0, [], [], {'W': [], 'T': []}
 	for i, l in enumerate(G):
 		q, o = l['q'], extra.get(l['id'], {})
 		x = b.leer(os.path.join(voces, l['id'] + '.wav'))
-		clave = hashlib.sha1(x.tobytes() + repr((TONO, TEMPO, o)).encode()).hexdigest()
+		clave = hashlib.sha1(x.tobytes() + repr(('crudo2', TEMPO, o)).encode()).hexdigest()
 		x = b.suave(b.estirar(b.sin_pausas(x), o.get('tempo', TEMPO[q])))
+		crudo = x  # así la entiende mejor quien mide las palabras: sin efectos (los efectos no mueven los tiempos)
 		f0 = 0
 		if q in TONO:
 			x, f0 = chavito(x, *o.get('tono', TONO[q]))
@@ -84,15 +104,27 @@ def main():
 		x = b.nivelar(x, -17 + o.get('db', 0))
 		a, f = b.orillas(x)
 		limpias = [p.replace('*', '') for p in l['texto'].split()]
+		claves[l['id']] = clave
+		corto = resample_poly(crudo, 1, SR // 16000)
+		with wave.open(os.path.join(BASE, 'crudo', l['id'] + '.wav'), 'wb') as w:
+			w.setnchannels(1), w.setsampwidth(2), w.setframerate(16000)
+			w.writeframes((np.clip(corto, -1, 1) * 32767).astype('<i2').tobytes())
 		if clave not in memoria:
 			if modelo is None:
 				from faster_whisper import WhisperModel
 				modelo = WhisperModel('small', device='cpu', compute_type='int8')
-			segs, _ = modelo.transcribe(np.concatenate([x[::3], np.zeros(8000, np.float32)]), language='es', word_timestamps=True, initial_prompt=' '.join(limpias))
-			memoria[clave] = [(w.word.strip(), float(w.start), float(w.end)) for s2 in segs for w in s2.words]
+			y = np.concatenate([np.zeros(4000, np.float32), corto.astype(np.float32), np.zeros(8000, np.float32)])
+			mejor = []
+			for pista in (' '.join(limpias), None):  # con la pista del guion a veces se salta la primera oración: ahí vuelve a oír sin pista
+				if len(mejor) >= 0.8 * len(limpias):
+					break
+				segs, _ = modelo.transcribe(y, language='es', word_timestamps=True, initial_prompt=pista)
+				oye = [(w.word.strip(), float(w.start) - 0.25, float(w.end) - 0.25) for s2 in segs for w in s2.words]
+				mejor = oye if len(oye) > len(mejor) else mejor
+			memoria[clave] = mejor
 			json.dump(memoria, open(guardado, 'w'))
 		oidas = memoria[clave]
-		ws = afina(x, o.get('palabras') or tiempos(limpias, oidas, a, f), a, f)
+		ws = exactas(crudo, alineado[clave], a, f) if clave in alineado else afina(x, o.get('palabras') or tiempos(limpias, oidas, a, f), a, f)
 		ini = t + o.get('hueco', HUECO[l['id']]) - a
 		if l['id'] == 'chip':  # el último «ay» necesita su vuelo completo
 			ini = max(ini, [p for p in palabras if p['linea'] == i - 1][-1]['inicio'] + 1.06 - a)
@@ -102,6 +134,7 @@ def main():
 		lineas.append({'id': l['id'], 'q': q, 'inicio': round(ini + a, 3), 'fin': round(ini + f, 3), 'texto': ' '.join(limpias)})
 		t = ini + f
 		print(f"{l['id']:10s} {q} {ini + a:6.2f}–{t:6.2f} ({f - a:.2f} s) tono {f0:.0f}  " + ' '.join(f'{w}@{p0 + ini:.2f}' for w, (p0, _) in zip(limpias, ws)) + '   OYE: ' + ' '.join(w[0] for w in oidas))
+	json.dump(claves, open(os.path.join(BASE, 'crudo/claves.json'), 'w'))
 	dur = round(round((t + COLA) * FPS) / FPS, 4)
 	total = int(np.ceil(dur * FPS)) + 1
 	sale = {'duracion': dur, 'lineas': lineas, 'palabras': palabras}

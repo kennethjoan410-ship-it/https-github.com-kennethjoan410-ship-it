@@ -9,6 +9,8 @@ Es el primer reel con personajes dibujados en 2D adentro de un mundo en 3D con s
    `python -B especiales/mundo/celular.py <mundo> --muestras 160 --piso 1024`
 2. **La voz.** Una grabación por frase de `guion.json` (`desliza.wav`, `colgado.wav`…) en una carpeta:
    `python3 -B especiales/celular/1_voz.py <carpeta de voces>`
+   Si en esa carpeta hay un `ajustes.json`, cada frase puede llevar lo suyo: `{"pobre": {"tono": [2.0, 1.17, 1.0], "tempo": 1.07}}` (tono, garganta, entonación).
+   Para tiempos exactos por palabra: `python -B especiales/celular/alinea.py <carpeta del modelo>` (gratis y sin internet; compara el sonido con el guion letra por letra) y se corre `1_voz.py` otra vez.
 3. **En qué segundo pasa cada cosa:**
    `node especiales/celular/eventos.mjs public/reel/celular/tiempos.json <mundo>/mundo.json > public/reel/celular/eventos.json`
 4. **La música y la mezcla.** Los sonidos sueltos están en `sonidos.txt`.
