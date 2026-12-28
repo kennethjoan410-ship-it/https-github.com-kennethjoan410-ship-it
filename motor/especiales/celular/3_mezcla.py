@@ -216,8 +216,11 @@ for i, k in enumerate((0.26, 0.5, 0.72)):
 	poner(t, rayo(0.16, 1400 + 260 * i, 500), -26, -0.6 * (-1) ** i)
 
 # ---------------------------------------------------------------- 3. la bocina: la membrana es un tambor
-poner(B_, cuero(33, 1.1), -6, pista=G)
-poner(B_, caja_grave(0.6, 50), -8, pista=G)
+# golpe fuerte pero corto: la cola se apaga antes de «Caí»
+corta = np.linspace(1, 0, int(0.36 * SR)) ** 1.5
+for son, vol in ((cuero(33, 1.1), -6), (caja_grave(0.6, 50), -8)):
+	n = min(len(son), int(0.52 * SR)); son = np.array(son[:n]); son[-len(corta):] *= corta if son.ndim == 1 else corta[:, None]
+	poner(B_, son, vol, pista=G)
 ef(B_ + 0.02, 'brillo1', -21)
 PENTA = (45, 48, 50, 52, 55, 57)
 for i, (t, h) in enumerate(E['saltos'][1:]):
@@ -337,7 +340,7 @@ VOZ = 'equalizer=f=240:t=q:w=1:g=-2,equalizer=f=3000:t=q:w=1.1:g=2.5,highshelf=f
 CLIMAS.update({
 	'normal': {'tono': VOZ, 'cuartos': ((0.5, -23, 21),)},
 	'cae': {'tono': VOZ, 'cuartos': ((1.3, -13, 22),), 'repite': ((0, 0.16, -17),)},
-	'tambor': {'tono': VOZ + ',equalizer=f=520:t=q:w=1.4:g=3', 'cuartos': ((0.32, -14, 23),)},
+	'tambor': {'tono': VOZ + ',equalizer=f=520:t=q:w=1.4:g=1,equalizer=f=2600:t=q:w=1:g=2.5', 'cuartos': ((0.28, -18, 23),)},
 	'chip': {'tono': VOZ, 'cuartos': ((1.1, -20, 24),)},
 	'tubo': {'tono': VOZ + ',equalizer=f=900:t=q:w=1.2:g=3', 'cuartos': ((0.24, -11.5, 25),)},
 	'azotea': {'tono': VOZ, 'cuartos': ((0.9, -21, 26),), 'repite': ((0, 0.31, -26),)},

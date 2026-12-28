@@ -110,7 +110,7 @@ barre(C, RUTA, fuera[::-1], 'oro2')
 for q in (-1.87, 1.87): barre(C, RUTA, [(q - .07, 1.63), (q - .07, 1.7), (q + .07, 1.7), (q + .07, 1.63)], 'corre3')
 for i in range(8, 140, 13):
     x, y, z = RUTA[i]
-    if z > 1.6: cilindro(C, .22, z, (x, y, z / 2), 'cobre', lados=16, b=0); cilindro(C, .6, .2, (x, y, .1), 'oro2', lados=24)
+    if z > 1.6: cilindro(C, .22, z - .16, (x, y, z / 2 - .08), 'cobre', lados=16, b=0); cilindro(C, .6, .2, (x, y, .1), 'oro2', lados=24)
 PINES = []
 for f, yy in enumerate((44.5, 57.5)):
     for i in range(13):

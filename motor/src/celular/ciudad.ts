@@ -1,8 +1,8 @@
 import {golpe, paso, pose, resorte, tiembla} from '../cine/actua';
 import {ALTA} from '../cine/letras';
-import {clamp, lerp, lineal, type X} from '../cine/pincel';
+import {azar, clamp, lerp, lineal, type X} from '../cine/pincel';
 import type {Escena, Lucecita} from '../plato/plato';
-import {largo, mas, resta, type V3, vista} from '../plato/vista';
+import {cruz, largo, mas, norma, resta, type V3, vista} from '../plato/vista';
 import {actor, actua, ejes, vivo} from './actor';
 import {acelera, type Cuadro, frena, lleva, pulso, type Tiempos, v3, viaja} from './base';
 import {AMBAR, anuncios, aro, chispas, CIAN, FUENTE, limpio, paquetes, polvo, rayas, ROSA, rotulo, tapa, vozTel} from './mundo';
@@ -15,7 +15,8 @@ type Ks = [number, PoseW][];
 const base = (t: number, o: Partial<Escena> & Pick<Escena, 'ojo' | 'reflejo'>): Escena => ({t, grupos: ['ciudad', 'borde'], niebla: NOCHE, expone: 1.12, brillo: 1.0, tono: [1.1, 1.05, 0.002, 0.42], techo: 80, bocina: BOC({fase: t * 4, anillo: (t * 0.5) % 1}), carteles: anuncios(t), ...o});
 
 // ------------------------------------------------------------------ la bocina
-type Salto = {t: number; h: number};
+/** f: qué tan fuerte brilla el tambor en ese brinco */
+type Salto = {t: number; h: number; f: number};
 let guardado: {de: unknown; s: Salto[]; ays: number[]; fin: number} | null = null;
 /** cada palabra que dice mueve el tambor y lo avienta */
 export function saltos(T: Tiempos) {
@@ -24,7 +25,9 @@ export function saltos(T: Tiempos) {
 	const ays = ps.filter((p) => /^¡?a+y/i.test(p.texto)).map((p) => p.inicio);
 	const ts = [T.ini('bocina') - 0.14];
 	for (const p of ps) if (p.inicio > ts[0] + 0.5 && p.inicio - ts[ts.length - 1] >= (ays.includes(p.inicio) ? 0.3 : 0.21)) ts.push(p.inicio + 0.02);
-	const s = ts.map((t, i) => ({t, h: Math.min(2.5, 5.4 * ((ts[i + 1] ?? t + 1) - t) ** 2)}));
+	const s = ts.map((t, i) => ({t, h: Math.min(2.5, 5.4 * ((ts[i + 1] ?? t + 1) - t) ** 2), f: 0.14}));
+	// cuida la vista: aunque hable rápido, el tambor solo da destellos fuertes en los brincos más altos, y nunca a menos de 0.45 s uno de otro
+	for (const q of [...s].sort((a, b) => b.h - a.h)) if (!s.some((o) => o.f === 1 && Math.abs(o.t - q.t) < 0.45)) q.f = 1;
 	// el último «ay» lo manda volando hasta la cámara; ahí se corta
 	guardado = {de: T.d, s, ays, fin: Math.min(ays[ays.length - 1] + 0.74, T.ini('chip') - 0.3)};
 	return guardado;
@@ -94,19 +97,19 @@ export function bocina(t: number, T: Tiempos, D: any): Cuadro {
 		manoI: [q.manoI![0] + 3 * Math.sin(t * 19) * sale, q.manoI![1] - vv * 14], manoD: [q.manoD![0] + 3 * Math.cos(t * 18) * sale, q.manoD![1] - vv * 14],
 		pelo: [(q.pelo?.[0] ?? 0), (q.pelo?.[1] ?? 0) + vv * 8], cordon: [(q.cordon?.[0] ?? 0), vv * 11], cuello: [(q.cuello?.[0] ?? 0), (q.cuello?.[1] ?? 0) + 5 * toca],
 	};
-	const late = Math.exp(-w / 0.16);
+	const late = Math.exp(-w / 0.16) * lerp(0.5, 1, a.f);
 	if (ult) q = {...q, abre: Math.max(q.abre ?? 0, lleva(va, 0.2, 0.6)), kCabeza: 1 + 0.25 * va, cabeza: 0};
 	const c = actor('w1', v, q, p, ejes(v, p, kE), {...LUZ_NOCHE, abajo: '#22c8ff', kAbajo: 0.34 + 0.4 * late}, {hondo: 0.25, ...(va > 0.8 ? {caja: [-52, -172, 52, -52] as [number, number, number, number]} : {})});
 	const ondas = S.slice(0, i + 1).flatMap((q2, j) => {
 		const k = t - q2.t;
 		if (k > 0.75) return [];
-		return aro([0, 30, 2.45 + k * 1.4], [0, 0, 1], 2.9 + k * (12 + 3 * q2.h), 0.03 + 0.016 * q2.h, j % 2 ? ROSA : CIAN, (1.3 + 0.5 * q2.h) * Math.exp(-k * 6) * clamp(k / 0.05), 84);
+		return aro([0, 30, 2.45 + k * 1.4], [0, 0, 1], 2.9 + k * (12 + 3 * q2.h), 0.03 + 0.016 * q2.h, j % 2 ? ROSA : CIAN, (1.3 + 0.5 * q2.h) * lerp(0.4, 1, q2.f) * Math.exp(-k * 6) * clamp(k / 0.05), 84);
 	});
 	const e = base(t, {
 		ojo, reflejo: [0, 27, 4], cartas: [c], suelo: [p[0], p[1], 2.2, 1.0],
-		bocina: BOC({empuje, aro: 0.34, onda: 0.02 + 0.06 * late, ondas: 20, fase: t * 46, anillo: clamp(w * 2.6), color: [0.1, 0.7 + 0.5 * late, 1.2 + 0.6 * late].map((k) => k * lerp(0.56, 0.05, clamp((w * 2.6) / 0.3))) as [number, number, number]}),
+		bocina: BOC({empuje, aro: 0.34, onda: 0.02 + 0.06 * late, ondas: 20, fase: t * 46, anillo: clamp(w * 2.6), color: [0.1, 0.7 + 0.5 * late, 1.2 + 0.6 * late].map((k) => k * a.f * lerp(0.5, 0.05, clamp((w * 2.6) / 0.3))) as [number, number, number]}),
 		foco: [largo(resta(p, ojo.de)), 0.3], croma: 0.004 * golpe(t, tI, 0.2),
-		lucecitas: [...paquetes(t, v, D.pistas, 110, 1), ...ondas, ...polvo(t, v, 80, 6, 0.012, 0.8), ...chispas(t, tI + 0.03, [0, 29.4, 2.4], 46, 12, CIAN, {dura: 0.62, tam: 0.03, sube: 4}), ...S.slice(1).flatMap((q2) => chispas(t, q2.t, [0, 29.4, 2.3], 10, 3 + q2.h * 3, CIAN, {dura: 0.45, tam: 0.03, sube: 2}))],
+		lucecitas: [...paquetes(t, v, D.pistas, 110, 1), ...ondas, ...polvo(t, v, 80, 6, 0.012, 0.8), ...chispas(t, tI + 0.03, [0, 29.4, 2.4], 46, 12, CIAN, {dura: 0.62, tam: 0.03, sube: 4}), ...S.slice(1).flatMap((q2) => chispas(t, q2.t, [0, 29.4, 2.3], q2.f === 1 ? 10 : 5, 3 + q2.h * 3, CIAN, {dura: 0.45, tam: q2.f === 1 ? 0.026 : 0.016, sube: 2}))],
 	});
 	return {e, abre: ult ? 0.026 : 0.02, sobre: (x) => rotulo(x, t, tE + 0.12, tH - 0.06, 'BOCINA', 'vibra y empuja el aire', 540, 300), encima: (x) => tapa(x, lleva(va, 0.86, 1))};
 }
@@ -269,6 +272,23 @@ export function veOro(t: number, T: Tiempos, D: any, tA: number, tB: number): Cu
 	});
 	return {e, abre: 0.02 + 0.01 * zz};
 }
+/** chispas del roce: un chorro parejo a cada lado que se va quedando atrás (cada chispa sigue su propio camino, sin saltos) */
+function roce(t: number, p: V3, atras: V3): Lucecita[] {
+	const A = norma(atras);
+	const L = norma(cruz(A, [0, 0, 1]));
+	return [-1, 1].flatMap((l) => Array.from({length: 26}, (_, i) => {
+		const r = azar(300 + i * 7 + (l > 0 ? 1000 : 0));
+		const [f, k, h, m, g] = [r(), r(), r(), r(), r()];
+		const dura = 0.26 + 0.2 * m;
+		const u = (t / dura + f) % 1;
+		const w = u * dura;
+		const [va, vl, vz] = [9 + 8 * h, l * (0.4 + 2.6 * k), 1.2 + 3.4 * g];
+		const q = mas(mas(mas(p, A, 0.1 + va * w), L, l * 0.62 + vl * w), [0, 0, 1], 0.06 + vz * w - 4.5 * w * w);
+		const v = mas(mas([0, 0, 0], A, va), L, vl);
+		const b = 3.2 * clamp(u / 0.1) * (1 - u) ** 1.3;
+		return [...q, 0.013 + 0.01 * (1 - u), v[0], v[1], vz - 9 * w, 0.034, 0.75 * b, 0.42 * b, 0.1 * b, 0.4] as Lucecita;
+	}));
+}
 export function oro(t: number, T: Tiempos, D: any, tA: number, tB: number): Cuadro {
 	const L = largoOro(D);
 	const u = clamp((t - tA) / (tB - tA));
@@ -300,7 +320,7 @@ export function oro(t: number, T: Tiempos, D: any, tA: number, tB: number): Cuad
 		ojo, reflejo: [p[0], p[1], p[2] + 2.2], cartas: [c], suelo: [p[0], p[1], p[2], 0.9], interruptores: RED([0, 92, 0, 0.001], 0.25),
 		foco: [largo(resta(p, ojo.de)), 0.16], croma: 0.002, zum: 0.022,
 		luces: [0.4, -5, -13].map((d, i) => ({p: mas(resbala(D, s + d), [0, 0, 1], 2.4 + i * 0.8), r: 7 + i * 3, c: [0.2, 0.13, 0.045] as [number, number, number]})),
-		lucecitas: [...paquetes(t, v, D.pistas, 100, 1), ...rayas(t, v, at, 80, 52, 5, [1, 0.72, 0.25], 1.5), ...[-1, 1].flatMap((l) => Array.from({length: 7}, (_, i) => chispas(t, Math.floor(t * 20 - i) / 20, mas(resbala(D, lerp(4, L - 1.5, clamp((Math.floor(t * 20 - i) / 20 - tA) / (tB - tA)) ** 1.18)), [l * 0.7, 0, 0.1]), 4, 5, [0.6, 0.3, 0.05], {dura: 0.34, tam: 0.014, sube: 2.4, semilla: i + (l > 0 ? 50 : 0)})).flat())],
+		lucecitas: [...paquetes(t, v, D.pistas, 100, 1), ...rayas(t, v, at, 80, 52, 5, [1, 0.72, 0.25], 1.5), ...roce(t, p, at)].filter((l) => largo(resta([l[0], l[1], l[2]], ojo.de)) > 1.9),
 	});
 	return {e, abre: 0.024};
 }
