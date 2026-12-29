@@ -26,20 +26,28 @@ export function claraTorre(P,t){const k=lugar(P,t),v=(q)=>pose({en:RUTA,r:t>13.9
 const prom=(f,t,a,n=7)=>{const s=[0,0,0];let w=0;for(let i=0;i<n;i++){const u=i/(n-1)*2-1,k=1-.75*u*u,p=f(t+u*a);w+=k;for(let j=0;j<3;j++)s[j]+=p[j]*k;}return s.map(x=>x/w);};
 export function camara(t,V){/* devuelve [px,py,pz, ax,ay,az, fov, foco, apertura] */
   const {PV,TA}=V;
-  if(t<CORTE.inodoro||t>=CORTE.vaso){const u=t<CORTE.inodoro?t:t-CORTE.vaso,z=lerp(1.72,1.50,ss(0,2.4,u)),b=t<CORTE.inodoro?0:.02;return [PV[0]+.15-.04*u,PV[1]+.60+b,PV[2]+z,PV[0]+.015,PV[1]+.425,PV[2],30,z*1.02-.10,24];}
-  if(t<CORTE.taza){const u=(t-CORTE.inodoro)/(CORTE.taza-CORTE.inodoro),z=lerp(1.42,1.20,u);return [TA[0]+.46-.10*u,TA[1]+.46,TA[2]+z,TA[0]+.01,TA[1]+.165,TA[2]-.08,31,z*1.05,18];}
-  if(t<CORTE.torre){const u=(t-CORTE.taza)/(CORTE.torre-CORTE.taza),k=ss(.45,1,u)**1.6;return [TA[0]+.05*(1-k),TA[1]+lerp(.70,.085,k),TA[2]+lerp(.46,.030,k),TA[0],TA[1]-.02*k+.02*(1-k),TA[2]+.004+.03*(1-k),lerp(37,46,k),lerp(.80,.10,k),lerp(9,5,k)];}
+  if(t<CORTE.inodoro||t>=CORTE.vaso){const A=t<CORTE.inodoro,u=A?t:t-CORTE.vaso,ab=A?1-rebote(t-.08,9,7):Math.max(ss(16.02,16.62,t),1-rebote(u-.26,8,8)*1),sac=A?.010*Math.exp(-Math.max(t-.12,0)*7)*Math.sin(t*90)*(t>.12?1:0):0,z=lerp(A?1.66-.06*u:1.62-.05*u,2.42,ab),lat=A?cl((t-(CORTE.inodoro-.21))/.21)**2.6:0;return [PV[0]+.15-.03*u+.09*ab+sac,PV[1]+.60+.02*ab,PV[2]+z,PV[0]+.015+.125*ab+sac,PV[1]+.425-.045*ab+1.25*lat,PV[2],30,z*1.02-.10,24];}
+  if(t<CORTE.taza){const u=(t-CORTE.inodoro)/(CORTE.taza-CORTE.inodoro),z=lerp(1.98,1.72,u),lat=Math.exp(-(t-CORTE.inodoro)*17);return [TA[0]-.62+.10*u,TA[1]+.52,TA[2]+z,TA[0]-.030,TA[1]+.200-1.0*lat,TA[2]-.08,31,z*1.08,18];}
+  if(t<CORTE.torre){const u=(t-CORTE.taza)/(CORTE.torre-CORTE.taza),k=ss(.45,1,u)**1.6;return [TA[0]-.06*(1-k),TA[1]+lerp(.80,.085,k),TA[2]+lerp(.37,.030,k),TA[0],TA[1]-.02*k,TA[2]+.004+.012*(1-k),lerp(35,46,k),lerp(.86,.10,k),lerp(10,5,k)];}
   const q=prom(RUTA,t+.05,.24),a=prom(RUTA,t+.10,.16),z=1.56+.10*Math.sin(t*.7)-.22*ss(8.3,8.9,t)*ss(9.6,9.1,t)-.20*ss(11.3,11.7,t)*ss(12.4,12.0,t)-.16*ss(12.8,13.1,t)*ss(13.8,13.5,t),ti=ss(13.9,14.1,t);
   return [q[0]+.13*Math.sin(t*.9+.6),q[1]+.10-.04*ti,z-.10*ti,lerp(a[0],q[0],.4),lerp(a[1],q[1],.4)+.055*(1-ti),lerp(.02,.33,ti),32,z-.13-.42*ti,22];}
 
 /* ---------- Clara en el vaso: se asoma de golpe, saluda y al final se vuelve a hundir ---------- */
 const CV_A=[[0,{abre:1,boca:.62,sonrisa:.1,cejas:1.2}],[.85,{abre:.5,boca:.40,sonrisa:.6,cejas:.9,mira:[.1,.1]}],[1.35,{sonrisa:.55,boca:.12,cejas:.7,mira:[-.55,.95]}]];
 const CV_B=[[14.7,{feliz:1,sonrisa:1,boca:.7,ancho:.3,cejas:1}],[15.55,{sonrisa:1,boca:.45,cejas:.7}],[15.95,{sonrisa:1,boca:.25,cejas:.6,guino:1}]];
-export function claraVaso(t,V){const {PV,VASO,NIV}=V,A=t<CORTE.inodoro,u=A?t-.10:t-15.02,k=rebote(u,10,7.5)*(A?1:1-ss(16.30,16.58,t)),y=lerp(.140,.466,k),r=.112,te=cl(.9*Math.exp(-Math.max(u,0)*2.6),.10,.9)*(u>0?1:.3);const sal=(t_)=>BRAZOS.saluda(t_),borde=()=>[1.20,-.64,.70],s=ss(.16,.42,u)*(A?1:1-ss(16.2,16.45,t)),se=A?ss(1.30,1.55,t):0;
-  const I=mezcla({p:[.7,-.9,.4]},mezcla({p:sal(t)},{p:[-.35+1.2,1.45,.30]},se),s),D=mezcla({p:[-.7,-.9,.4]},{p:[-1.20,-.64,.70]},s);D.codo=[-1.36,-.32,.42];const c=caraEn(A?CV_A:CV_B,t);if(!A)c.guino=ss(15.95,16.05,t)*ss(16.32,16.24,t);
+export function claraVaso(t,V){const {PV,VASO,NIV}=V,A=t<CORTE.inodoro,u=A?t-.10:t-15.02,k=rebote(u,10,7.5)*(A?1:1-ss(16.30,16.58,t)),y=lerp(.150,.466,k),r=.112*lerp(.74,1,ss(.18,.36,y)),te=cl(.9*Math.exp(-Math.max(u,0)*2.6),.10,.9)*(u>0?1:.3);const sal=(t_)=>BRAZOS.saluda(t_),borde=()=>[1.20,-.64,.70],s=ss(.16,.42,u)*(A?1:1-ss(16.2,16.45,t)),se=A?ss(1.30,1.55,t):0;
+  const I=mezcla({p:[.30,-.35,.15]},mezcla({p:sal(t)},{p:[-.35+1.2,1.45,.30]},se),s),D=mezcla({p:[-.30,-.35,.15]},{p:[-1.20,-.64,.70]},s);D.codo=[lerp(-.32,-1.36,s),lerp(-.10,-.32,s),lerp(.1,.42,s)];if(s<.98)I.codo=[lerp(.32,I.p[0]*.62,s),lerp(-.10,I.p[1]*.5,s),lerp(.1,.3,s)];const c=caraEn(A?CV_A:CV_B,t);if(!A)c.guino=ss(15.95,16.05,t)*ss(16.32,16.24,t);
   return {pos:[PV[0],PV[1]+y,PV[2]],r,yaw:A?.06+.05*Math.sin(t*2)-.18*se:-.05+.06*Math.sin(t*2),lado:.05*Math.sin(t*3.1)+(A?.10*se:0),estira:1+.22*Math.exp(-(((u-.10)/.10)**2))-.10*Math.exp(-(((u-.34)/.09)**2)),copete:[.25*Math.sin(t*5)*Math.exp(-Math.max(u,0)*1.4),0],copeteAlto:1,tiembla:te,sucia:0,agua:null,fin:5,mesa:PV[1],vaso:{...VASO,pos:PV,nivel:NIV-.006*s},I,D,cara:c,velo:.46,une:.24+.75*Math.exp(-Math.max(u,0)*5.5)};}
 
 /* ---------- Clara (cafecita) dando vueltas en la taza ---------- */
 export const giro=(t)=>{const u=Math.max(t-2.62,0);return 2.2*u+5.6*u*u;};
 export const remolino=(t)=>({k:ss(2.66,3.15,t),giro:giro(t),baja:.052*ss(3.62,4.05,t)});
 export function claraTaza(t,TA){const g=giro(t)*.92+.6,q=ss(3.25,3.98,t),ra=lerp(.058,.008,q),k=remolino(t),y=TA[1]+.016-.030*q*k.k-k.baja*.9;return {pos:[TA[0]+Math.cos(-g)*ra*.95,y,TA[2]+Math.sin(-g)*ra*1.15],r:lerp(.030,.021,q),yaw:lerp(.1,g*.0,0)+.3*Math.sin(g),incl:-.85,lado:.35*Math.sin(g*1.0),estira:1,copete:[.55*Math.sin(g),.3*Math.cos(g)],tiembla:.5,sucia:1,agua:null,fin:.10,I:{p:[1.35,.85+.2*Math.sin(t*17),.3]},D:{p:[-1.35,.80+.2*Math.sin(t*17+2),.3]},cara:{abre:1,boca:.70,sonrisa:.35,cejas:1.1,mira:[.8*Math.cos(g*1.4),.8*Math.sin(g*1.4)]},velo:.3};}
+
+/* ---------- la mano de Don Chepe: viene por el vaso, Clara lo asusta, y al final vuelve (así el video da la vuelta) ---------- */
+/* cuando la cámara va muy rápido, la imagen se barre hacia arriba o abajo (fracción del alto de la pantalla) */
+const BARRIDOS=[[2.00,2.25,1],[2.25,2.50,1],[7.62,7.82,.75],[10.83,11.00,.75],[13.73,13.97,.75]];
+export function barrido(t,V){const b=BARRIDOS.find(([a,c])=>t>=a&&t<c);if(!b)return 0;const e=.008,q=(u)=>cl(u,b[0]+1e-4,b[1]-1e-4),a=camara(q(t-e),V),c=camara(q(t+e),V),dt=q(t+e)-q(t-e),an=(k)=>Math.atan2(k[4]-k[1],Math.hypot(k[3]-k[0],k[5]-k[2])),di=Math.hypot(a[0]-a[3],a[1]-a[4],a[2]-a[5]),fo=a[6]*Math.PI/180,v=Math.abs((an(c)-an(a))/fo+(c[1]-a[1])/(2*di*Math.tan(fo/2)))/dt;return Math.min(.62,v*.70/30)*b[2]*ss(0,.03,Math.min(t-b[0]+.012,b[1]-t+.012));}
+export function manoChepe(t,V){const {PV}=V,A=t<CORTE.inodoro,u=A?t:t-16.62;/* u<0 al final = ya viene */
+  const llega=(q)=>lerp(.98,.24,ss(-.50,.10,q)),su=A?rebote(t-.13,7.5,6.5):0,x=lerp(llega(u),A?.655+.10*ss(1.0,2.0,t):.8,su),y=lerp(.235+.05*Math.sin((u+.5)*3),.47,su)+(su>.5?.006*Math.sin(t*23)*Math.exp(-(t-.3)*2.2):0),z=lerp(-.255,-.33,su);
+  return {w:[PV[0]+x,PV[1]+y,PV[2]+z],susto:cl(su),cierra:ss(-.1,.09,u)*(A?1-ss(.13,.20,t):1)};}

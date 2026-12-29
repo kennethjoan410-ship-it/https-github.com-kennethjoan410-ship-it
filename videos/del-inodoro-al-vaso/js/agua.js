@@ -103,7 +103,7 @@ vec4 burb(vec2 p){vec2 i=floor(p),f=fract(p),v=vec2(0.);float a=9.,b=9.,id=0.;fo
 float luzB(vec4 q){return .84+.15*dot(q.xy,vec2(-.55,.75))-.20*smoothstep(.20,.0,q.z)+.32*smoothstep(.26,.05,length(q.xy-vec2(-.30,.36)));}
 vec3 colorEsp(vec2 p,float so){vec4 a=burb(p*330.),b=burb(p*150.+4.),c=burb(p*74.+9.);float l=.50+.48*luzB(a);l=mix(l,luzB(b),step(.55,b.w)*smoothstep(1.02,.92,length(b.xy)));l=mix(l,luzB(c)*.98,step(.86,c.w)*smoothstep(1.,.93,length(c.xy)));return uEsC*l*so;}
 void main(){
-  vec3 rd=normalize(vP-uCam),p=vP,n=normalize(vNo),d,T=vec3(1.),ac=vec3(0.),refl;vec2 us=gl_FragCoord.xy/uRes;float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),fr;gl_FragDepth=gl_FragCoord.z;oA=vec4(0.,0.,0.,1e-3);
+  vec3 rd=normalize(vP-uCam),p=vP,n=normalize(vNo),d,T=vec3(1.),ac=vec3(0.),refl;vec2 us=gl_FragCoord.xy/uRes;float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),fr;if(gl_FragCoord.z>textureLod(tD,us,0.).x+1e-6)discard;/* algo sólido tapa la pecera */gl_FragDepth=gl_FragCoord.z;oA=vec4(0.,0.,0.,1e-3);
   float S=sup(p.xz),px=length(fwidth(vP))*.7;bool vidrio=n.y<.5;fr=fres(-dot(rd,n))*uVid;refl=env(reflect(rd,n));
   /* nata de espuma pegada al vidrio */
   float gr=uEs>0.?uEsG*(.35+1.3*textureLod(tR,vec3(p.x*1.4,uT*.015,p.z),0.).x)*uEs:0.;

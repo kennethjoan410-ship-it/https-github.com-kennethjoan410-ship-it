@@ -26,15 +26,15 @@ class Lote{constructor(mat,som=true){this.mat=mat;this.g=[];this.som=som;}
   hacer(){const m=M(mergeGeometries(this.g),this.mat,null,null,this.som);this.g=[];return m;}}
 
 /* ---------- el inodoro (origen: centro de la base; +z hacia el frente) ---------- */
-export function crearInodoro(){const g=new THREE.Group(),lo=fi(0xfbfaf6,{roughness:.16,clearcoat:1,clearcoatRoughness:.05}),uno=(c)=>{c[0]=c[1]=c[2]=1;};
+export function crearInodoro(){const g=new THREE.Group(),lo=fi(0xc9d0d4,{roughness:.20,clearcoat:1,clearcoatRoughness:.05}),lv=lo.clone(),uno=(c,x,y,z)=>{/* más oscura mientras más hondo en la taza, como la porcelana de verdad */const r=Math.hypot(x/.125,(z-.038)/.168),k=r<1.02&&y<.258?.40+.60*ss(.11,.262,y):1;c[0]=k*.99;c[1]=k;c[2]=.03+k*.985;};lv.vertexColors=true;lo.shadowSide=lv.shadowSide=THREE.BackSide;
   const f=(x,y,z)=>{let d=elipsoide(x,y,z,0,.205,.030,.158,.150,.205);d=smin(d,elipsoide(x,y,z,0,.085,-.020,.082,.175,.125),.07);d=smin(d,elipsoide(x,y,z,0,.004,-.010,.105,.040,.150),.05);d=smin(d,caja(x,y,z,0,.215,-.130,.110,.045,.060,.03),.05);d=smax(d,y-.262,.018);d=smax(d,-y,.006);return smax(d,-elipsoide(x,y,z,0,.262,.038,.122,.150,.165),.012);};
-  const cu=pinta(f,[-.19,-.02,-.22],[.19,.29,.26],.0085,lo,uno,{alc:.05,relaja:1});lo.vertexColors=false;g.add(cu);
+  const cu=pinta(f,[-.19,-.02,-.22],[.19,.29,.26],.0085,lv,uno,{alc:.05,relaja:1});g.add(cu);
   /* asiento y tapa */
   const an=(a,b,h)=>{const s=new THREE.Shape(),o=new THREE.Path();s.absellipse(0,0,a[0],a[1],0,TAU);o.absellipse(0,0,b[0],b[1],0,TAU,true);if(b[0]>0)s.holes.push(o);const q=new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:true,bevelThickness:.005,bevelSize:.005,bevelSegments:4,curveSegments:64});q.rotateX(-Math.PI/2);return q;};
-  g.add(M(an([.160,.205],[.108,.150],.012),lo,[0,.270,.030]));const ta=M(an([.156,.200],[0,0],.010),lo,[0,.290,-.108],[Math.PI/2-.045,0,0]);ta.geometry.translate(0,0,-.200);g.add(ta);
+  g.add(M(an([.160,.205],[.108,.150],.012),lo,[0,.265,.030]));const ta=M(an([.156,.200],[0,0],.010),lo,[0,.288,-.108],[Math.PI/2-.045,0,0]);ta.geometry.translate(0,0,-.200);g.add(ta);
   /* tanque, tapa del tanque y palanca */
-  g.add(M(new RoundedBoxGeometry(.330,.245,.125,5,.030),lo,[0,.395,-.205]),M(new RoundedBoxGeometry(.352,.032,.146,4,.013),lo,[0,.532,-.205]));const pa=new THREE.Group(),cr=st(0xe8edf0,{metalness:1,roughness:.12});pa.add(M(new THREE.CylinderGeometry(.013,.013,.022,20),cr,null,[Math.PI/2,0,0]),M(new RoundedBoxGeometry(.075,.015,.011,3,.005),cr,[-.030,0,.012]));pa.position.set(-.105,.468,-.137);g.add(pa);
-  return {g,palanca:pa,tapa:ta,agua:[0,.150,.040]};}
+  g.add(M(new RoundedBoxGeometry(.416,.330,.130,5,.032),lo,[0,.440,-.208]),M(new RoundedBoxGeometry(.440,.036,.154,4,.014),lo,[0,.620,-.208]));const pa=new THREE.Group(),cr=st(0xe8edf0,{metalness:1,roughness:.12});pa.add(M(new THREE.CylinderGeometry(.013,.013,.022,20),cr,null,[Math.PI/2,0,0]),M(new RoundedBoxGeometry(.105,.023,.015,3,.007),cr,[-.040,0,.018]),M(new THREE.SphereGeometry(.0155,20,14),cr,[-.092,0,.019]));pa.position.set(-.182,.560,-.134);const gp=new THREE.Group();gp.add(pa);g.add(gp);
+  return {g,cuerpo:cu,palanca:pa,tapa:ta,agua:[0,.150,.040]};}
 
 /* ---------- letrero de esmalte ---------- */
 function letrero(n,texto,color,w=.50,h=.092){const t=lienzo(1024,Math.round(1024*h/w),(x,W,H)=>{x.fillStyle='#fff8e6';x.fillRect(0,0,W,H);x.strokeStyle=color;x.lineWidth=H*.07;x.strokeRect(H*.07,H*.07,W-H*.14,H*.86);x.fillStyle=color;x.beginPath();x.arc(H*.56,H/2,H*.33,0,7);x.fill();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font=`900 ${H*.50}px Marca, sans-serif`;x.fillText(n,H*.56,H*.53);x.fillStyle='#1d2b36';let s=H*.50;x.font=`900 ${s}px Marca, sans-serif`;const mx=W-H*1.32;while(x.measureText(texto).width>mx){s*=.96;x.font=`900 ${s}px Marca, sans-serif`;}x.textAlign='left';x.fillText(texto,H*1.05+(mx-x.measureText(texto).width)*.42,H*.53);});
@@ -63,7 +63,7 @@ export function crearTorre(agua){
   /* ---------- estructura ---------- */
   const X=AN/2,Z=FO/2,p=.040;for(const x of [-COL-X-.022,-.0,COL+X+.022])for(const z of [Z+.018,-Z-.018]){hi.caja(x?p:.052,TECHO-SUELO+.02,p,[x,(TECHO+SUELO)/2,z],null,.009);if(z>0)for(const y of [TECHO+.004,2*FILA-.045,FILA-.045,-.045])la.pon(new THREE.SphereGeometry(.0115,16,10),[x,y,z+.021],[0,0,0],[1,1,.55]);}
   for(let k=1;k<=6;k++){const [cx,y]=SITIO[k];hi.caja(AN+.02,LO,FO+.05,[cx,y-LO/2-.006,0],null,.012);lz.caja(AN+.004,.012,FO+.004,[cx,y-.006,0],null,.002);for(const z of [Z+.018,-Z-.018])hi.caja(AN+.03,.028,.030,[cx,y+AL+.010,z],null,.007);for(const s of [1,-1])hi.caja(.028,.028,FO,[cx+s*(X+.018),y+AL+.010,0],null,.007);
-    const le=letrero(k,...PASOS[k]);le.position.set(cx,y-LO/2-.006,Z+.034);g.add(le);T.P[k]=agua.pecera({min:[cx-X,y,-Z],max:[cx+X,y+AL,Z],nivel:y+NI,semilla:k*1.7});T.P[k].cx=cx;T.P[k].y0=y;}
+    const le=letrero(k,...PASOS[k]);le.position.set(cx,y-LO/2-.006,Z+.034);g.add(le);(T.letreros??={})[k]=le;T.P[k]=agua.pecera({min:[cx-X,y,-Z],max:[cx+X,y+AL,Z],nivel:y+NI,semilla:k*1.7});T.P[k].cx=cx;T.P[k].y0=y;}
   {const te=M(new RoundedBoxGeometry(2*COL+AN+.09,.036,FO+.07,3,.012),mt.hierro,[0,TECHO+.012,0]);te.castShadow=false;g.add(te);}/* techo: no hace sombra, para que entre el sol */
   const P=T.P,caj=(k,x0=-X,x1=X)=>({min:[P[k].cx+x0,P[k].y0,-Z],max:[P[k].cx+x1,P[k].y0+AL,Z],nivel:P[k].nivel});
   const en=(k)=>{const q=new THREE.Group();q.position.set(P[k].cx,P[k].y0,0);g.add(q);return q;};
@@ -85,7 +85,7 @@ export function crearTorre(agua){
     const ce=new THREE.Group();ce.add(M(new RoundedBoxGeometry(.052,.105,.009,3,.004),st(0x1c2226,{roughness:.3})),M(new THREE.PlaneGeometry(.045,.092),st(0x2f7fb8,{roughness:.1,emissive:0x0a2a40}),[0,0,.0052]));ce.position.set(-.235,.030,.165);ce.rotation.set(-1.15,.15,.6);q.add(ce);
     const pa=patito(),pe=pez(),to=[0,1,2,3].map(i=>{const t=toallita([0xf8f4ea,0xe6eef0,0xf3e4d8,0xffffff][i]);q.add(t.me);return t;});pa.g.scale.setScalar(.85);q.add(pa.g,pe.g);
     g.add(crearMotas(G,{...caj(1),n:560,colores:['#5b4327','#8a6a3f','#4a3621','#c9b48a','#7a5a34'],tam:[.0014,.0080],corre:.050,semilla:1}));
-    T.rejas={pa,pe,bg};ver.push((t)=>{const y=P[1].y0;ra.forEach((r,i)=>{const u=(t/6.5+i*.5)%1,s=ss(0,.86,u);r.position.set(cen[0]-Math.sin(-an)*-.030-.012,.03+s*1.0,cen[1]+.030);r.visible=u<.90;r.userData.t.mover(t,i*2);});
+    T.rejas={pa,pe,bg};ver.push((t)=>{const y=P[1].y0;ra.forEach((r,i)=>{const u=(t/6.5+i*.5)%1,s=ss(0,.86,u);r.position.set(cen[0]-Math.sin(-an)*-.030-.012,.03+s*1.0,cen[1]+.030);r.visible=u<.90&&r.position.y+y<TECHO-.10;r.userData.t.mover(t,i*2);});
       to.forEach((o,i)=>{const s=i*1.9,xx=[-.20,-.10,.02,-.30][i],zz=[.06,.19,.03,.15][i],yy=[.46,.30,.62,.20][i];o.me.position.set(xx+.02*Math.sin(t*.8+s),yy+.025*Math.sin(t*.6+s*1.3),zz+.012*Math.sin(t*.7+s));o.me.rotation.set(.3*Math.sin(t*.5+s),.5+.4*Math.sin(t*.43+s),t*.10+s);o.mover(t,s);});
       const px=-.30+.02*Math.sin(t*.7),pz=.06;pa.g.position.set(px,P[1].altura(P[1].cx+px,pz,t)-y+.030,pz);pa.g.rotation.set(.06*Math.sin(t*2.1),.5+.25*Math.sin(t*.5),.09*Math.sin(t*1.7+1));
       const f=t*.55;pe.g.position.set(-.27+.11*Math.sin(f),.60+.05*Math.sin(f*1.7),.150+.045*Math.cos(f));pe.g.rotation.set(0,Math.atan2(.11*Math.cos(f),-.045*Math.sin(f)),0);pe.cola.rotation.y=.55*Math.sin(t*11);pe.aletas[0].rotation.x=pe.aletas[1].rotation.x=.4*Math.sin(t*9);});}
@@ -133,7 +133,7 @@ export function crearTorre(agua){
   const baja=(k,sx,kd,su)=>{const x=P[k].cx+sx,z=.075,y0=P[k].y0;la.pon(new THREE.CylinderGeometry(.044,.030,.05,28,1,false),[x,y0+NI-.014,z]);la.tubo([x,y0+NI-.03,z],[x,y0-LO-.045,z],.030,24);la.pon(new THREE.TorusGeometry(.031,.006,10,28),[x,y0-LO-.045,z],[Math.PI/2,0,0]);if(!kd)return [x,y0-LO-.05,z];const y1=P[kd].nivel;ch({de:[x,y0-LO-.050,z],a:[x,y1-.004,z],r:.0245,sucia:su,semilla:k,vel:1.7,espuma:.45});go({en:[x,y1+.004,z],n:46,fuerza:.95,radio:[.0016,.0062],sucia:su,semilla:k});P[kd].chorro(x,z,.0055);g.add(crearBurbujas(G,{...caj(kd),n:230,semilla:20+k,radio:[.0010,.0052],salen:[[x,z,.075,.075,1,NI*.62],[x,z,.10,.09,.7,NI*.45]],abre:.05,vel:.7}));return [x,y1,z];};
   const pasa=(k,kd,s,su)=>{/* del lado s (+1 derecha) de la pecera k a la kd, por arriba del poste */const y=P[k].nivel,z=.09,x0=P[k].cx+s*X;la.caja(.165,.010,.115,[0,y-.012,z],null,.003);for(const d of [1,-1])la.caja(.165,.040,.007,[0,y+.004,z+d*.055],null,.002);ch({de:[x0-s*.02,y+.004,z],a:[P[kd].cx-s*(X-.085),P[kd].nivel-.004,z],arco:1,r:.022,aplasta:.55,sucia:su,semilla:k+10,vel:.9,espuma:.35});go({en:[P[kd].cx-s*(X-.085),P[kd].nivel+.004,z],n:26,fuerza:.55,radio:[.0014,.0048],sucia:su,semilla:k+10});};
   T.caidas={};T.caidas[1]=[-COL-.33,P[1].nivel,.06];
-  {const x=-COL-.33,z=.06;ch({de:[x,2*FILA+AL-.02,z],a:[x,P[1].nivel-.004,z],r:.030,sucia:1,semilla:4,vel:1.5,espuma:.35});go({en:[x,P[1].nivel+.004,z],n:46,fuerza:.8,radio:[.0018,.0070],sucia:1,semilla:4});P[1].chorro(x,z,.0060);g.add(crearBurbujas(G,{...caj(1),n:200,semilla:31,radio:[.0012,.0058],salen:[[x,z,.09,.09,1,NI*.6]],abre:.05,vel:.7}));bl.pon(new THREE.CylinderGeometry(.036,.036,.10,28),[x,TECHO-.02,z]);bl.pon(new THREE.TorusGeometry(.036,.007,10,28),[x,TECHO-.070,z],[Math.PI/2,0,0]);}
+  {const x=-COL-.33,z=.06;ch({de:[x,2*FILA+AL-.02,z],a:[x,P[1].nivel-.004,z],r:.030,sucia:1,semilla:4,vel:1.5,espuma:.35});go({en:[x,P[1].nivel+.004,z],n:46,fuerza:.8,radio:[.0018,.0070],sucia:1,semilla:4});P[1].chorro(x,z,.0060);g.add(crearBurbujas(G,{...caj(1),n:200,semilla:31,radio:[.0012,.0058],salen:[[x,z,.09,.09,1,NI*.6]],abre:.05,vel:.7}));bl.pon(new THREE.CylinderGeometry(.036,.036,.07,28),[x,TECHO-.045,z]);bl.pon(new THREE.TorusGeometry(.036,.007,10,28),[x,TECHO-.070,z],[Math.PI/2,0,0]);}
   pasa(1,2,1,.85);T.caidas[3]=baja(2,.385,3,.45);pasa(3,4,-1,.22);T.caidas[5]=baja(4,-.385,5,0);pasa(5,6,1,0);const sal=baja(6,.385,0,0);
   T.chorros=CH;T.gotas=GO;
 
@@ -157,7 +157,7 @@ export function crearTorre(agua){
 
   g.add(hi.hacer(),la.hacer(),lz.hacer(),bl.hacer());if(ac.g.length)g.add(ac.hacer());
   /* ---------- inodoro en el techo ---------- */
-  const inod=crearInodoro();inod.g.position.set(-COL-.13,TECHO+.030,.02);inod.g.scale.setScalar(1.12);g.add(inod.g);T.inodoro=inod;
+  const inod=crearInodoro();inod.g.position.set(-COL-.13,TECHO+.018,.02);inod.g.scale.setScalar(1.12);g.add(inod.g);T.inodoro=inod;
   T.mover=(t)=>{for(const f of ver)f(t);};return T;}
 let ra_=0;
 /* parpadeo suelto para cada quien */
