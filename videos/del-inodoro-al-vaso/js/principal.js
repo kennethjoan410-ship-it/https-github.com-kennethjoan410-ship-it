@@ -73,7 +73,7 @@ const pinta=(t,vi)=>{G.uT.value=t;LG.t.value=t;torre.mover(t);
   if(enT){if(clara.me.parent!==cTa)cTa.add(clara.me);clara.me.visible=t>=CORTE.taza-.5;clara.aplicar(claraTaza(t,TA),t,cam,h);clara.sombra.visible=false;}
   else{if(clara.me.parent!==agua.antes)agua.antes.add(clara.me);let q=claraTorre(P,t);if(vi||VER){const L=Q.has('cl')?Q.get('cl').split(';'):null,l=L?L[Math.min(L.length-1,vi?VIS.indexOf(vi):0)].split(',').map(Number):[-.78,2.90,.12,.10,1,1];q={ver:true,p:{pos:l.slice(0,3),r:l[3],sucia:l[4],agua:l[5]?P[l[5]]:null,yaw:.1,I:{p:[1.52,.62+.16*Math.sin(t*6),.35]},D:{p:[-1.40,-.42,.55]},cara:{sonrisa:.85,boca:.35,mira:[.1,.1],cejas:.5}}};}clara.me.visible=q.ver;if(q.ver)clara.aplicar(q.p,t,cam,h);clara.sombra.visible=q.ver;}
   /* las lámparas prenden cuando ella llega */
-  const uv=vi||VER?1:.55+.45*ss(12.80,12.95,t)+.55*Math.exp(-(((t-13.02)/.13)**2));torre.uv(uv);torre.letreros[6].visible=!(t>13.55&&t<14.6);/* al bajar volando, el letrero blanco cruzaba la pantalla como un destello */
+  const uv=vi||VER?1:(.55+.45*ss(12.80,12.95,t)*(1-ss(15.6,16.5,t))+.55*Math.exp(-(((t-13.02)/.13)**2)))*(1-.90*ss(13.16,13.50,t)*(1-ss(14.3,14.5,t)));/* baja al salir (para que los tubos no crucen como destellos) y al final queda igual que al principio */torre.uv(uv);torre.letreros[6].visible=!(t>13.55&&t<14.6);/* al bajar volando, el letrero blanco cruzaba la pantalla como un destello */
   lente.dibujar(s,cam,{foco:+(Q.get('foco')||c[7]||di-.28),apertura:+(Q.get('ap')||c[8]||22),ao:.75,radioAO:.05,umbral:1.4,agua:(A,d,k)=>agua.pasar(A,d,k,{sol,fondo})});
 };
 const moj=crearMojado(w,h),RI=await crearRitmo(new URL('../tiempos.json',import.meta.url).href);

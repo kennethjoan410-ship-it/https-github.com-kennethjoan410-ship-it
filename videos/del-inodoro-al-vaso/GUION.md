@@ -1,6 +1,14 @@
 # Guion: «Esta agua estuvo en un inodoro» (menos de 60 segundos)
 
-Estado: guion escrito y datos verificados. Falta grabar las voces.
+Estado: guion escrito, datos verificados y probadita de 18 segundos lista (sin voces). Falta el sí para grabar las voces.
+
+## Cómo está hecha la probadita
+
+- `tiempos.json` es el mapa del ritmo: cada chapuzón y cada corte caen en un golpe de la música (0.45 s). Lo leen la animación (`js/ritmo.js`) y el sonido (`sonido/ritmo.py`).
+- `js/`: `agua.js` (peceras con agua transparente, luz que baila y sombras), `clara.js` (la gota), `torre.js` (los pasos), `vaso.js`, `remolino.js`, `viaje.js` (caminos, caras y cámaras), `mojado.js` (olas que tapan los cortes y gotas en el lente), `letras.js`.
+- Sonido: `python3 -B sonido/musica.py <carpeta>` y `python3 -B sonido/mezcla.py <carpeta> <carpeta de efectos> assets/audio.m4a`. La música también se limpia: empieza apagada y en menor, y termina clara y en do mayor.
+- Video: `node personajes/estudio/exportar.js videos/del-inodoro-al-vaso 18 <salida.mp4> 4` (unos 25 minutos).
+- Imagen de muestra: una foto con la cámara `vis=.05,1.42,9.9,.0,1.30,0,36.5&pv=.315,.45,7.12&foco=2.75&ap=1.5&sinmano` y luego `python3 -B muestra.py <foto> <salida>`.
 
 **La idea:** la cuenta el agua misma. **Clara** es una gota que empieza café en un inodoro y termina transparente en un vaso. Baja por una torre de peceras: en cada pecera pasa un paso de verdad, en el orden de verdad. La planta existe y está en el condado de Orange, California.
 

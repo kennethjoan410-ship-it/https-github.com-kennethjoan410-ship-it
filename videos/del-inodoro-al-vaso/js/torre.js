@@ -26,7 +26,7 @@ class Lote{constructor(mat,som=true){this.mat=mat;this.g=[];this.som=som;}
   hacer(){const m=M(mergeGeometries(this.g),this.mat,null,null,this.som);this.g=[];return m;}}
 
 /* ---------- el inodoro (origen: centro de la base; +z hacia el frente) ---------- */
-export function crearInodoro(){const g=new THREE.Group(),lo=fi(0xc9d0d4,{roughness:.20,clearcoat:1,clearcoatRoughness:.05}),lv=lo.clone(),uno=(c,x,y,z)=>{/* más oscura mientras más hondo en la taza, como la porcelana de verdad */const r=Math.hypot(x/.125,(z-.038)/.168),k=r<1.02&&y<.258?.40+.60*ss(.11,.262,y):1;c[0]=k*.99;c[1]=k;c[2]=.03+k*.985;};lv.vertexColors=true;lo.shadowSide=lv.shadowSide=THREE.BackSide;
+export function crearInodoro(){const g=new THREE.Group(),lo=fi(0xc9d0d4,{roughness:.20,clearcoat:1,clearcoatRoughness:.05}),lv=lo.clone(),uno=(c,x,y,z)=>{/* más oscura mientras más hondo en la taza, como la porcelana de verdad */const r=Math.hypot(x/.122,(z-.038)/.165),k=r<1.04&&y<.258&&y>.262-.150*Math.sqrt(Math.max(0,1-r*r))-.014?.40+.60*ss(.11,.262,y):1;/* solo por dentro */c[0]=k*.99;c[1]=k;c[2]=.03+k*.985;};lv.vertexColors=true;lo.shadowSide=lv.shadowSide=THREE.BackSide;
   const f=(x,y,z)=>{let d=elipsoide(x,y,z,0,.205,.030,.158,.150,.205);d=smin(d,elipsoide(x,y,z,0,.085,-.020,.082,.175,.125),.07);d=smin(d,elipsoide(x,y,z,0,.004,-.010,.105,.040,.150),.05);d=smin(d,caja(x,y,z,0,.215,-.130,.110,.045,.060,.03),.05);d=smax(d,y-.262,.018);d=smax(d,-y,.006);return smax(d,-elipsoide(x,y,z,0,.262,.038,.122,.150,.165),.012);};
   const cu=pinta(f,[-.19,-.02,-.22],[.19,.29,.26],.0085,lv,uno,{alc:.05,relaja:1});g.add(cu);
   /* asiento y tapa */
