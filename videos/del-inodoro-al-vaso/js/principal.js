@@ -17,11 +17,13 @@ import {crearTubo,X0,NIVEL,RT} from './tubo.js';
 import {claraTubo,camTubo,bolaTubo} from './surf.js';
 import {crearUtileria} from './utileria.js';
 import {crearPortero} from './portero.js';
+import {crearMicro,X1} from './micro.js';
+import {crearLiquido,actuaChepe,vasoSolo,crearPolvo,camChepe} from './chepe.js';
 import {crearMojado,mojado,barrido} from './mojado.js';
 import {crearPersonaje} from '../../../personajes/v2/personaje.js';
 import {MANOS,mezclaMano} from '../../../personajes/v2/manos.js';
 import {ESCALA} from '../../../personajes/v2/materiales.js';
-import {letras} from './letras.js';
+import {letras,conMicro} from './letras.js';
 const Q=new URLSearchParams(location.search),CAP=Q.has('cap'),ESC=CAP?+(Q.get('esc')||1):.5,W=1080,H=1920,w=Math.round(W*ESC),h=Math.round(H*ESC),V3=(...a)=>new THREE.Vector3(...a);
 const cv=document.getElementById('c');cv.width=w;cv.height=h;const x=cv.getContext('2d',{willReadFrequently:true});
 await Promise.all(['900 40px Marca','800 40px Marca','700 40px Marca'].map(f=>document.fonts.load(f).catch(()=>{})));
@@ -73,38 +75,43 @@ const cTa=new THREE.Scene();agua.capas.push(cTa);cTa.add(clara.me);
 const V={PV,VASO,NIV,TA},VER=Q.has('ver')?Q.get('ver').split(',').map(Number):null,VIS=Q.has('vis')?Q.get('vis').split(';').map(q=>q.split(',').map(Number)):null,fru=new THREE.Frustum(),m4=new THREE.Matrix4(),caj=P.map(p=>p&&new THREE.Box3(p.min,p.max)),cajL=new THREE.Box3(torre.laguna.min,torre.laguna.max);
 /* ---------- un cuadro ---------- */
 const tubo=crearTubo(agua);tubo.g.visible=false;s.add(tubo.g);const bolaT=torre.rejas.bg.clone();bolaT.position.set(0,0,0);tubo.g.parent.add(bolaT);
-const util=crearUtileria(s,torre),portero=crearPortero(s,torre);
+const util=crearUtileria(s,torre),portero=crearPortero(s,torre),micro=crearMicro(agua);micro.g.visible=false;s.add(micro.g);const liq=crearLiquido(agua),polvo=crearPolvo();cVL.add(liq.me);liq.me.visible=false;conMicro(micro);s.add(polvo.m);polvo.m.visible=false;
 /* en qué escena estamos */
-const escena=(t)=>esMesa(t)?'mesa':t<C.taza?'inodoro':esTaza(t)?'taza':t<C.torre?'tubo':'torre';
+const escena=(t)=>esMesa(t)?'mesa':t>=C.chepe&&t<C.bano?'chepe':t<C.taza?'inodoro':esTaza(t)?'taza':t<C.torre?'tubo':t>=C.micro&&t<C.torre2?'micro':'torre';
 const SOLC=G.uSolC.value.clone(),AMA=G.uAmA.value.clone(),FO=fo;
 /* ondas en el agua donde cae algo */
 {const ev=(k,i,x,z,t0,f)=>P[k].evento(i,x,z,t0,f);ev(1,0,-.885,.10,12.15,.016);ev(1,1,-.80,.12,16.17,.030);ev(1,2,-.19,.10,17.06,.012);ev(2,0,.16,.10,17.42,.016);ev(2,1,.82,.09,21.58,.008);ev(3,0,.935,.09,22.05,.016);ev(3,1,.16,.10,26.12,.012);ev(4,0,-.16,.10,26.46,.016);ev(5,0,-.935,.09,31.05,.016);ev(5,1,-.12,.10,36.50,.010);ev(6,0,.17,.10,36.84,.016);ev(6,1,.80,.10,44.50,.010);}
-const camara=(t)=>{const e=escena(t);if(e==='mesa')return camMesa(t,V);if(e==='inodoro'){const u=(t-C.inodoro)/(C.taza-C.inodoro),z=lerp(1.98,1.72,u),lat=Math.exp(-(t-C.inodoro)*17);return [TA[0]-.62+.10*u,TA[1]+.52,TA[2]+z,TA[0]-.030,TA[1]+.200-1.0*lat,TA[2]-.08,31,z*1.08,18];}if(e==='taza')return camTaza(t,TA);if(e==='tubo')return camTubo(t);return camaraTorre(t);};
+const camara=(t)=>{const e=escena(t);if(e==='mesa')return camMesa(t,V);if(e==='inodoro'){const u=(t-C.inodoro)/(C.taza-C.inodoro),z=lerp(1.98,1.72,u),lat=Math.exp(-(t-C.inodoro)*17);return [TA[0]-.62+.10*u,TA[1]+.52,TA[2]+z,TA[0]-.030,TA[1]+.200-1.0*lat,TA[2]-.08,31,z*1.08,18];}if(e==='taza')return camTaza(t,TA);if(e==='tubo')return camTubo(t);if(e==='micro')return micro.cam(t);if(e==='chepe')return camChepe(t);return camaraTorre(t);};
 /* pinta la escena del segundo t; vi = cámara de prueba */
-const pinta=(t,vi)=>{const prueba=vi||VER,e=prueba?'torre':escena(t);G.uT.value=t;LG.t.value=t;torre.mover(t);util.mover(t);portero.mover(t,e==='torre'&&t>31&&t<37);
+const pinta=(t,vi)=>{const prueba=!!(vi||VER),e=prueba?'torre':escena(t);G.uT.value=t;LG.t.value=t;torre.mover(t);util.mover(t);portero.mover(t,e==='torre'&&t>31&&t<37);
   const c=vi||VER||camara(t);cam.position.set(c[0],c[1],c[2]);cam.up.set(c[9]||0,1,0);cam.lookAt(c[3],c[4],c[5]);cam.fov=c[6]||30;cam.updateProjectionMatrix();cam.updateMatrixWorld();util.ponCalendario(cam,e==='torre'?t:0);
-  const tor=e==='torre'||e==='mesa'||e==='inodoro'||e==='taza';torre.g.visible=mesa.visible=barra.visible=fo.visible=tor;tubo.g.visible=bolaT.visible=e==='tubo';
+  const tor=e==='torre'||e==='mesa'||e==='chepe'||e==='inodoro'||e==='taza';torre.g.visible=mesa.visible=barra.visible=fo.visible=tor;tubo.g.visible=bolaT.visible=e==='tubo';micro.g.visible=e==='micro';if(e==='micro')micro.mover(t);
   /* solo se calculan las peceras que se ven */
   fru.setFromProjectionMatrix(m4.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));for(let k=1;k<=6;k++)P[k].ver=tor&&fru.intersectsBox(caj[k]);torre.laguna.ver=tor&&fru.intersectsBox(cajL);
   for(const x of [...torre.chorros,...torre.gotas])x.me.visible=tor;for(const g of SALP)g.me.visible=tor&&t>g.t-.01&&t<g.t+1.4&&(g!==SALP.at(-1)||e==='taza');
   /* la sombra del sol cubre lo que la cámara está viendo */
-  const di=Math.hypot(c[0]-c[3],c[1]-c[4],c[2]-c[5]),al=Math.min(3.1,di*Math.tan(cam.fov*Math.PI/360)+.75);sol.target.position.set(0,c[4],0);sol.position.copy(G.uSol.value).multiplyScalar(-6).add(sol.target.position);Object.assign(sol.shadow.camera,{left:-1.9,right:1.9,top:al,bottom:-al,near:1,far:12});sol.shadow.camera.updateProjectionMatrix();
+  const di=Math.hypot(c[0]-c[3],c[1]-c[4],c[2]-c[5]),al=Math.min(3.1,di*Math.tan(cam.fov*Math.PI/360)+.75);sol.target.position.set(e==='micro'?X1:0,c[4],0);sol.position.copy(G.uSol.value).multiplyScalar(-6).add(sol.target.position);Object.assign(sol.shadow.camera,{left:-1.9,right:1.9,top:al,bottom:-al,near:1,far:12});sol.shadow.camera.updateProjectionMatrix();
   G.uSolC.value.copy(SOLC);G.uAmA.value.copy(AMA);
   /* ---- el vaso y la mano ---- */
-  const enV=e==='mesa'||(prueba&&!Q.has('sinvaso'));chepe.root.visible=prueba?Q.has('mano'):e==='mesa'&&(t<C.inodoro||t>48.9);ESCALA.value=chepe.root.visible?KC:1;if(chepe.root.visible)ponChepe(t);
+  const enV=e==='mesa'||!!(prueba&&!Q.has('sinvaso'));chepe.root.visible=prueba?Q.has('mano'):e==='chepe'||e==='mesa'&&(t<C.inodoro||t>48.9);ESCALA.value=chepe.root.visible?KC:1;if(chepe.root.visible&&e!=='chepe')ponChepe(t);
   vaso.poner(PV,t,enV);clv.me.visible=lm.visible=enV;clv.sombra.visible=false;lm.material.uniforms.uT.value=t;if(enV){clv.aplicar(claraVaso(prueba?1.1:t,V),t,cam,h);lm.material.uniforms.uK.value=t>47&&t<49.95?ss(47.6,47.95,t):1;}llave.visible=e==='mesa'&&t>40;ch7.me.visible=llave.visible&&t<48.02;if(llave.visible){const n=PV[1]+nivel(t,NIV);ch7.u.uA_.value.set(PV[0],n,PV[2]);ch7.u.uR.value=.017*(1-ss(47.86,48.0,t));}
+  /* ---- Don Chepe se la toma ---- */
+  liq.me.visible=false;polvo.m.visible=false;if(e==='chepe'){const a=actuaChepe(t);chepe.root.visible=a.ver;if(a.ver)chepe.aplicar(a.e);const q=vasoSolo(t);vaso.poner(q?q.p:a.vaso,t,true);for(const m of [vaso.atras,vaso.frente])q?m.rotation.set(q.rot[0],0,q.rot[2]):m.rotation.set(-a.incl,0,0);liq.poner(a.incl,q?0:a.lleno);liq.me.position.set(...a.vaso);liq.me.rotation.set(-a.incl,0,0);clv.me.visible=false;polvo.poner(t);}
   /* ---- la taza ---- */
   const enT=e==='inodoro'||e==='taza';sol.intensity=e==='taza'?1.95:enT?2.8:3.3;rem.me.visible=enT;hoyo.visible=e==='taza';const rm=remolino(t);rem.u.uK.value=rm.k;rem.u.uGi.value=rm.giro;rem.u.uBa.value=rm.baja;torre.inodoro.cuerpo.receiveShadow=e==='taza';torre.inodoro.palanca.rotation.z=.95*ss(3.42,3.50,t)*ss(4.3,3.9,t);if(enT)torre.chorros[0].me.visible=torre.gotas[0].me.visible=false;
   /* ---- Clara ---- */
-  if(enT||e==='tubo'){if(clara.me.parent!==cTa)cTa.add(clara.me);clara.sombra.visible=false;clara.me.visible=e!=='inodoro';if(e==='taza')clara.aplicar(claraTaza(t,TA),t,cam,h);else if(e==='tubo'){const q=claraTubo(t,tubo);tubo.mover(t,q);bolaT.visible=true;bolaTubo(bolaT,t,tubo);clara.aplicar(q.p,t,cam,h);const r=q.luz;G.uSolC.value.multiplyScalar(.45+.55*r);G.uAmA.value.multiplyScalar(.62+.20*r);}}
+  if(enT||e==='tubo'||e==='micro'){if(clara.me.parent!==cTa)cTa.add(clara.me);clara.sombra.visible=false;clara.me.visible=e!=='inodoro';if(e==='taza')clara.aplicar(claraTaza(t,TA),t,cam,h);else if(e==='micro')clara.aplicar(micro.clara(t),t,cam,h);else if(e==='tubo'){const q=claraTubo(t,tubo);tubo.mover(t,q);bolaT.visible=true;bolaTubo(bolaT,t,tubo);clara.aplicar(q.p,t,cam,h);const r=q.luz;G.uSolC.value.multiplyScalar(.45+.55*r);G.uAmA.value.multiplyScalar(.62+.20*r);}}
   else{if(clara.me.parent!==agua.antes)agua.antes.add(clara.me);let q=claraTorre(P,t);if(prueba){const L=Q.has('cl')?Q.get('cl').split(';'):null,l=L?L[Math.min(L.length-1,vi?VIS.indexOf(vi):0)].split(',').map(Number):[-.78,2.90,.12,.10,1,1];q={ver:true,p:{pos:l.slice(0,3),r:l[3],sucia:l[4],agua:l[5]?P[l[5]]:null,yaw:.1,I:{p:[1.52,.62+.16*Math.sin(t*6),.35]},D:{p:[-1.40,-.42,.55]},cara:{sonrisa:.85,boca:.35,mira:[.1,.1],cejas:.5}}};}clara.me.visible=clara.sombra.visible=q.ver;if(q.ver)clara.aplicar(q.p,t,cam,h);util.ponLentes(q.ver&&e==='torre'?q.p:null,e==='torre'?t:0);}
   /* las lámparas prenden cuando ella llega y bajan cuando se va */
   torre.uv(prueba?1:.55+.45*ss(36.75,36.95,t)*(1-ss(44.0,44.4,t))+.55*Math.exp(-(((t-37.0)/.14)**2))-.35*entre(41.3,41.7,44,44.4,t));torre.letreros[6].visible=!(t>44.40&&t<45.2);
+  if(e==='micro'&&micro.esPelo(t)){lente.dibujar(micro.sP,cam,{foco:1,apertura:0,ao:0,umbral:1.6});return;}
   lente.dibujar(s,cam,{foco:+(Q.get('foco')||c[7]||di-.28),apertura:+(Q.get('ap')||c[8]||22),ao:e==='tubo'?0:.75,radioAO:.05,umbral:1.4,agua:(A,d,k)=>agua.pasar(A,d,k,{sol,fondo})});
 };
-const moj=crearMojado(w,h);
+const moj=crearMojado(w,h),IRIS=57.00;
 window.renderAt=async(t)=>{const w0=performance.now(),vi=VIS&&VIS[Math.min(VIS.length-1,Math.floor(t))];if(vi)t=+(Q.get('tt')||2)+(t%1);
   pinta(t,vi);x.drawImage(gl,0,0,w,h);const e=!vi&&!VER&&mojado(t,barrido(t,camara));if(e)x.drawImage(moj.pintar(x.canvas,e),0,0,w,h);
+  /* el video termina donde empieza: el remolino se abre y adentro está el vaso del principio */
+  if(!vi&&!VER&&t>IRIS){const u=(t-IRIS)/(TOTAL-IRIS),ra=(.012+1.12*u**2.1)*h*.62;pinta(t-TOTAL,null);x.save();const cx=w/2,cy=h*.5,on=(r0,f)=>{x.beginPath();for(let i=0;i<=96;i++){const a=i/96*Math.PI*2,r=r0*(1+f*(.030*Math.sin(a*3+t*14)+.022*Math.sin(a*5-t*19)));x.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);}x.closePath();};on(ra,1-u);x.save();x.clip();x.drawImage(gl,0,0,w,h);x.restore();const f=Math.max(0,1-u*1.15);for(const [q,c,l] of [[1.02,'rgba(20,10,4,.55)',.050],[1,'rgba(150,220,245,.75)',.020],[.985,'rgba(255,255,255,.9)',.006]]){x.strokeStyle=c;x.lineWidth=Math.max(ra*l*2.2,1)*f+.01;x.globalAlpha=Math.min(1,f*2);on(ra*q,1-u);x.stroke();}x.restore();}
   if(!vi&&!VER||Q.has('letras'))letras(x,t,w/1080);x.getImageData(0,0,1,1);if(Q.has('ms'))console.log('> cuadro ms',Math.round(performance.now()-w0));};
 agua.antes.add(clara.me);window.K={torre,agua,cam,s,sol,clara,THREE};
 if(!CAP){const b=document.getElementById('play'),au=document.getElementById('aud');b.onclick=()=>{b.remove();au.play();const f=()=>{window.renderAt(Math.min(au.currentTime,TOTAL-.02));if(!au.ended)requestAnimationFrame(f);};f();};}
