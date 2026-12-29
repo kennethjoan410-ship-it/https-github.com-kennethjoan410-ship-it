@@ -24,8 +24,8 @@ export function crearBurbujas(U,o){const g=cuadrito(),n=o.n??1200,P=[],Q=[],pes=
     fragmentShader:`varying vec2 vU;varying vec3 vR,vA,vF,vW;varying float vG;uniform vec3 uSol;uniform float uLu;${ENV}
       void main(){vec2 p=vU*1.06;float r2=dot(p,p);float aa=fwidth(r2);if(r2>1.+aa)discard;float z=sqrt(max(1.-r2,0.)),r=sqrt(r2);vec3 n=normalize(vR*p.x+vA*p.y+vF*z),d=normalize(vW-cameraPosition),e=reflect(d,n);
         /* de lado la burbuja es un espejo (por eso se ve el aro), y en el centro deja pasar la luz */
-        float es=smoothstep(.52,.90,r),br=pow(max(dot(e,-uSol),0.),60.)*9.+pow(max(dot(refract(d,-n,1.2),-uSol),0.),18.)*1.2;vec3 c=env(e)*mix(.30,.62,es)+vec3(1.,.96,.88)*br;c*=mix(1.,.35,smoothstep(.90,1.,r));
-        gl_FragColor=vec4(c*uLu,clamp(mix(.20,1.,es)+br,0.,1.)*smoothstep(1.+aa,1.-aa,r2));}`});
+        float es=smoothstep(.46,.88,r),br=pow(max(dot(e,-uSol),0.),60.)*9.+pow(max(dot(refract(d,-n,1.2),-uSol),0.),18.)*1.2;vec3 c=(vec3(.78,.86,.90)+env(e)*.62)*mix(.62,1.05,es)*(.80+.34*p.y)+vec3(1.,.96,.88)*br;c*=mix(1.,.62,smoothstep(.93,1.,r));
+        gl_FragColor=vec4(c*uLu,clamp(mix(.10,.92,es)+br,0.,1.)*smoothstep(1.+aa,1.-aa,r2));}`});
   const me=new THREE.Mesh(g,m);me.frustumCulled=false;me.userData.u=u;return me;}
 
 /* ---------- motitas ----------

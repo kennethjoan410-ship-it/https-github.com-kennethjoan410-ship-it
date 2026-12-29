@@ -14,7 +14,7 @@ export const ENV=`
 vec2 plano(vec3 d,vec3 c,vec3 a,vec3 b){float k=dot(d,c);return k>.02?vec2(dot(d,a),dot(d,b))/k:vec2(99.);}
 float cuadro(vec2 p,vec2 t,float s){vec2 q=smoothstep(t+s,t-s,abs(p));return q.x*q.y;}
 vec3 env(vec3 d){
-  vec3 c=mix(vec3(.40,.37,.35),vec3(.56,.70,.84),smoothstep(-.45,.45,d.y));c=mix(c,vec3(.95,1.,1.05),smoothstep(.45,1.,d.y));
+  vec3 c=mix(vec3(.40,.37,.35),vec3(.56,.70,.84),smoothstep(-.45,.45,d.y));c=mix(c,vec3(.95,1.,1.05),smoothstep(.45,1.,d.y));/* del lado de la torre el cuarto es la pared azul, más oscura */c=mix(c,mix(vec3(.16,.085,.045),vec3(.030,.150,.215),smoothstep(-.22,-.10,d.y)),smoothstep(.05,-.45,d.z)*smoothstep(.85,.45,d.y));
   /* ventana de cuatro vidrios, atrás de la cámara a la izquierda */
   vec2 p=plano(d,normalize(vec3(-.62,.42,.66)),normalize(vec3(.73,0.,.68)),normalize(vec3(.21,.90,-.26)));float v=cuadro(p,vec2(.40,.56),.03);v*=1.-.92*max(smoothstep(.045,.020,abs(p.x)),smoothstep(.045,.020,abs(p.y+.06)));c+=v*vec3(5.6,5.9,6.3);
   /* tragaluz de donde viene el sol: atrás, arriba a la izquierda */
@@ -65,8 +65,9 @@ vec3 nor(vec2 p){vec2 g=textureLod(tO,(p-uA)/(uB-uA),0.).yz;return normalize(vec
 /* cuánta luz del sol se juntó en este punto (1 = lo normal) */
 float cau(vec3 q){float d=max(uNiv-q.y,0.);vec4 c=textureLod(tK,(q.xz-uA)/(uB-uA),uTur*d);return d<uPr.x?mix(1.,c.x,d/uPr.x):d<uPr.y?mix(c.x,c.y,(d-uPr.x)/(uPr.y-uPr.x)):d<uPr.z?mix(c.y,c.z,(d-uPr.y)/(uPr.z-uPr.y)):mix(c.z,c.w,min((d-uPr.z)/(uPr.w-uPr.z),1.));}
 float som(vec3 q){if(uHayS<.5)return 1.;vec4 s=uSM*vec4(q,1.);s.xyz/=s.w;if(any(lessThan(s.xy,vec2(0.)))||any(greaterThan(s.xy,vec2(1.)))||s.z>1.)return 1.;return texture(tS,vec3(s.xy,s.z-.002));}
-void medio(vec3 q,out vec3 sc,out vec3 ex){float m=smoothstep(uDi.x-uDi.y,uDi.x+uDi.y,q.x),d=1.;
-  if(uNub>0.){float a=textureLod(tR,q*1.55+vec3(uT*.035,-uT*.012,0.),0.).x,b=textureLod(tR,q*4.1+vec3(-uT*.05,uT*.03,a*.25),0.).x;d=max(.06,1.+uNub*((a-.5)*3.6+(b-.5)*2.));}
+float gM=1.;int gP=0;
+void medio(vec3 q,out vec3 sc,out vec3 ex){float m=smoothstep(uDi.x-uDi.y,uDi.x+uDi.y,q.x),d=gM;
+  if(uNub>0.&&(gP&1)==0){float a=textureLod(tR,q*1.55+vec3(uT*.035,-uT*.012,0.),0.).x,b=textureLod(tR,q*4.1+vec3(-uT*.05,uT*.03,a*.25),0.).x;d=max(.06,1.+uNub*((a-.5)*3.6+(b-.5)*2.));gM=d;}
   d*=1.+uGra*exp(-(q.y-uMin.y)/.085);sc=mix(uSc[0],uSc[1],m)*d;ex=sc+mix(uAb[0],uAb[1],m);}
 /* lámparas adentro del agua */
 vec3 focos(vec3 q){vec3 c=vec3(0.);for(int i=0;i<4;i++){if(uFo[i].w<=0.)continue;vec2 v=q.xz-uFo[i].xy;c+=uFoC[i]/(dot(v,v)*60.+uFo[i].w);}return c;}
@@ -76,39 +77,43 @@ export const CAMINA=`
 uniform float uLod,uKa,uKb;uniform vec3 uPis;uniform sampler2D tF;
 const float GRO=.11;
 float dobla(float x){float w=uMax.x-uMin.x,k=mod(x-uMin.x,2.*w);return uMin.x+(k>w?2.*w-k:k);}
-/* camina adentro del agua: 0 no topó, 1 topó con algo, 2 ya no se ve nada */
+/* camina adentro del agua: 0 no topó, 1 topó con algo, 2 ya no se ve nada. gS = cuánto caminó */
+float gS=0.;
 int camina(vec3 p,vec3 d,float L,int N,float j,inout vec3 T,inout vec3 ac,out vec3 q,out vec2 uh){
   float ds=L/float(N),sa=0.,ph=fase(dot(-d,uSolW));uh=vec2(0.);q=p;
-  for(int i=0;i<N;i++){float s=(float(i)+j)*ds;q=p+d*s;q.x=dobla(q.x);vec4 c=uVP*vec4(q,1.);vec2 u=c.xy/c.w*.5+.5;float g=c.w-dz(u);vec3 sc,ex;
-    if(g>0.&&g<GRO&&q.y>uMin.y+.010&&u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){float a=sa,b=s;for(int k=0;k<6;k++){float m=.5*(a+b);vec3 w=p+d*m;w.x=dobla(w.x);vec4 e=uVP*vec4(w,1.);float h=e.w-dz(e.xy/e.w*.5+.5);if(h>0.&&h<GRO)b=m;else a=m;}
-      q=p+d*b;q.x=dobla(q.x);c=uVP*vec4(q,1.);uh=c.xy/c.w*.5+.5;medio(q,sc,ex);vec3 Ts=exp(-ex*(b-sa));float pr=max(uNiv-q.y,0.);ac+=T*sc/max(ex,1e-3)*(1.-Ts)*(uSolC*cau(q)*bajada(pr)*som(q)*ph+mix(uAmB,uAmA,exp(-pr*2.2))*bajada(pr*.6)+focos(q));T*=Ts;return 1;}
+  for(int i=0;i<N;i++){gP=i;float s=(float(i)+j)*ds;q=p+d*s;bool den=q.x>uMin.x&&q.x<uMax.x;q.x=dobla(q.x);vec4 c=uVP*vec4(q,1.);vec2 u=c.xy/c.w*.5+.5;float g=c.w-dz(u);vec3 sc,ex;
+    if(den&&g>0.&&g<GRO&&q.y>uMin.y+.010&&u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){float a=sa,b=s;for(int k=0;k<6;k++){float m=.5*(a+b);vec3 w=p+d*m;w.x=dobla(w.x);vec4 e=uVP*vec4(w,1.);float h=e.w-dz(e.xy/e.w*.5+.5);if(h>0.&&h<GRO)b=m;else a=m;}
+      q=p+d*b;q.x=dobla(q.x);c=uVP*vec4(q,1.);uh=c.xy/c.w*.5+.5;medio(q,sc,ex);vec3 Ts=exp(-ex*(b-sa));float pr=max(uNiv-q.y,0.);ac+=T*sc/max(ex,1e-3)*(1.-Ts)*(uSolC*cau(q)*bajada(pr)*som(q)*ph+mix(uAmB,uAmA,exp(-pr*2.2))*bajada(pr*.6)+focos(q));T*=Ts;gS=b;return 1;}
     medio(q,sc,ex);float pr=max(uNiv-q.y,0.);vec3 li=uSolC*cau(q)*bajada(pr)*som(q)*ph+mix(uAmB,uAmA,exp(-pr*2.2))*bajada(pr*.6)+focos(q);vec3 Ts=exp(-ex*(s-sa));ac+=T*sc/max(ex,1e-3)*(1.-Ts)*li;T*=Ts;sa=s;
-    if(max(T.r,max(T.g,T.b))<.012)return 2;}
-  return 0;}
-vec3 solido(vec2 u,vec3 q,vec3 T){vec3 c=textureLod(tC,u,uLod*(1.-max(T.r,max(T.g,T.b)))).rgb;float pr=max(uNiv-q.y,0.);return c*bajada(pr)*(uKa+uKb*cau(q)*som(q))+c*focos(q)*.8;}
+    if(max(T.r,max(T.g,T.b))<.012){gS=s;return 2;}}
+  gS=L;return 0;}
+vec2 adentro(vec2 u){vec2 e=1./uRes;float z=dz(u)+.03;return u+e*1.25*vec2(step(z,dz(u-vec2(e.x,0.)))-step(z,dz(u+vec2(e.x,0.))),step(z,dz(u-vec2(0.,e.y)))-step(z,dz(u+vec2(0.,e.y))));}
+vec3 solido(vec2 u,vec3 q,vec3 T){vec3 c=textureLod(tC,adentro(u),uLod*(1.-max(T.r,max(T.g,T.b)))).rgb;float pr=max(uNiv-q.y,0.);return c*bajada(pr)*(uKa+uKb*cau(q)*som(q))+c*min(focos(q)*.35,vec3(.55));}
 /* lo que hay detrás de la pecera, ya borroso (dibujado aparte, para que las cosas de adelante no manchen) */
 vec3 lejos(vec2 u){return textureLod(tF,clamp(u,.002,.998),0.).rgb;}
 /* camina hasta la salida y dice de qué color se ve todo eso junto (sin contar la superficie de arriba) */
 vec3 mirar(vec3 p,vec3 d,int N,float j){vec3 T=vec3(1.),a=vec3(0.),q;vec2 u;float tz=(d.z<0.?uMin.z-p.z:uMax.z-p.z)/(abs(d.z)<1e-4?1e-4*sign(d.z+1e-9):d.z),ty=(d.y<0.?uMin.y-p.y:uNiv-p.y)/(abs(d.y)<1e-4?1e-4*sign(d.y+1e-9):d.y),L=max(min(tz,ty),.002);int h=camina(p,d,L,N,j,T,a,q,u);vec3 c=vec3(0.);
   if(h==1)c=solido(u,q,T);else if(h==0){vec3 e=p+d*L;e.x=dobla(e.x);if(ty<tz&&d.y<0.)c=uPis*bajada(uNiv-uMin.y)*(uKa+uKb*cau(e)*som(e));else if(ty<tz)c=env(refract(d,-nor(e.xz),1.333)*.98+vec3(0.,.02,0.))*.6;else{vec4 w=uVP*vec4(e,1.);c=lejos(w.xy/w.w*.5+.5);}}return a+T*c;}`;
 const VOL_F=ENV+MEDIO+CAMINA+`
-in vec3 vP,vNo;out vec4 oC;uniform float uEs,uEsG,uVid;uniform vec3 uEsC;
-#define PASOS 22
-/* espuma: burbujitas pegadas */
+in vec3 vP,vNo;layout(location=0) out vec4 oC;layout(location=1) out vec4 oA;uniform float uEs,uEsG,uVid;uniform vec3 uEsC;
+#define PASOS 12
+/* espuma: burbujitas de tres tamaños pegadas unas con otras */
 vec2 h2(vec2 p){p=vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3)));return fract(sin(p)*43758.5453);}
-vec3 espuma(vec2 p){vec2 i=floor(p),f=fract(p);float a=9.,b=9.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y)),o=h2(i+g);float d=length(g+.15+.7*o-f)/(.55+.5*o.x);if(d<a){b=a;a=d;}else b=min(b,d);}return vec3(a,b-a,h2(i).x);}
-vec3 colorEsp(vec2 p,float som_){vec3 e=espuma(p),f=espuma(p*2.7+7.);float bo=smoothstep(.0,.16,e.y),lu=.62+.38*smoothstep(.75,.05,e.x)+.10*(f.x-.5);return uEsC*(mix(.62,1.,bo)*lu+.55*smoothstep(.20,.08,length(vec2(e.x-.18,0.))))*som_;}
+vec4 burb(vec2 p){vec2 i=floor(p),f=fract(p),v=vec2(0.);float a=9.,b=9.,id=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y)),o=h2(i+g),w=f-g-.2-.6*o;float r=.46+.44*o.y,d=length(w)/r;if(d<a){b=a;a=d;v=w/r;id=o.x;}else b=min(b,d);}return vec4(v,b-a,id);}
+float luzB(vec4 q){return .84+.15*dot(q.xy,vec2(-.55,.75))-.20*smoothstep(.20,.0,q.z)+.32*smoothstep(.26,.05,length(q.xy-vec2(-.30,.36)));}
+vec3 colorEsp(vec2 p,float so){vec4 a=burb(p*330.),b=burb(p*150.+4.),c=burb(p*74.+9.);float l=.50+.48*luzB(a);l=mix(l,luzB(b),step(.55,b.w)*smoothstep(1.02,.92,length(b.xy)));l=mix(l,luzB(c)*.98,step(.86,c.w)*smoothstep(1.,.93,length(c.xy)));return uEsC*l*so;}
 void main(){
-  vec3 rd=normalize(vP-uCam),p=vP,n=normalize(vNo),d,T=vec3(1.),ac=vec3(0.),refl;vec2 us=gl_FragCoord.xy/uRes;float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),fr;gl_FragDepth=gl_FragCoord.z;
+  vec3 rd=normalize(vP-uCam),p=vP,n=normalize(vNo),d,T=vec3(1.),ac=vec3(0.),refl;vec2 us=gl_FragCoord.xy/uRes;float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),fr;gl_FragDepth=gl_FragCoord.z;oA=vec4(0.,0.,0.,1e-3);
   float S=sup(p.xz),px=length(fwidth(vP))*.7;bool vidrio=n.y<.5;fr=fres(-dot(rd,n))*uVid;refl=env(reflect(rd,n));
   /* nata de espuma pegada al vidrio */
   float gr=uEs>0.?uEsG*(.35+1.3*textureLod(tR,vec3(p.x*1.4,uT*.015,p.z),0.).x)*uEs:0.;
-  if(vidrio&&gr>0.&&p.y>S-gr*.45&&p.y<S+gr*.55){vec3 c=colorEsp(vec2(p.x+p.z,p.y)*62.,.80+.35*smoothstep(-gr*.4,gr*.5,p.y-S))*(uSolC*.10+uAmA*.85);oC=vec4(mix(c,refl,fr),1.);return;}
+  if(vidrio&&gr>0.){vec4 bo=burb(vec2(p.x+p.z,p.y)*74.+9.);gr*=1.+.35*(bo.w-.5)*smoothstep(1.,.5,length(bo.xy));}
+  if(vidrio&&gr>0.&&p.y>S-gr*.45&&p.y<S+gr*.55){vec3 c=colorEsp(vec2(p.x+p.z,p.y),.72+.40*smoothstep(-gr*.45,gr*.5,p.y-S))*(uSolC*.10+uAmA*.85);oC=vec4(mix(c,refl,fr),1.);return;}
   if(p.y>S){
     /* parte de la pecera sin agua: se ve lo de atrás, y si la mirada va para abajo cae en la superficie */
     vec3 q=p;bool cae=rd.y<-1e-4;if(cae){float t=(p.y-uNiv)/(-rd.y);for(int i=0;i<4;i++){q=p+rd*t;t+=(q.y-sup(q.xz))/(-rd.y)*.8;}q=p+rd*max(t,0.);cae=q.z>uMin.z&&q.z<uMax.z&&q.x>uMin.x&&q.x<uMax.x&&dz(us)>(uVP*vec4(q,1.)).w-.002;}
     if(!cae){vec4 c=textureLod(tC,us,0.);gl_FragDepth=textureLod(tD,us,0.).x;oC=vec4(vidrio?mix(c.rgb,refl,fr):c.rgb,1.);return;}
-    vec3 nb=nor(q.xz);if(uEs>0.){float m=smoothstep(.60-.42*uEs,.74-.42*uEs,textureLod(tR,vec3(q.xz*1.7,uT*.02),0.).x);if(m>.5){vec3 c=colorEsp(q.xz*46.,1.)*(uSolC*.16*som(q)+uAmA*.8);oC=vec4(vidrio?mix(c,refl,fr):c,1.);return;}}
+    vec3 nb=nor(q.xz);if(uEs>0.){float m=smoothstep(.60-.42*uEs,.74-.42*uEs,textureLod(tR,vec3(q.xz*1.7,uT*.02),0.).x);if(m>.5){vec3 c=colorEsp(q.xz,1.)*(uSolC*.16*som(q)+uAmA*.8);oC=vec4(vidrio?mix(c,refl,fr):c,1.);return;}}
     vec3 r2=reflect(rd,nb);float f2=fres(max(-dot(rd,nb),0.));vec3 re=env(vec3(r2.x,abs(r2.y),r2.z));if(vidrio){ac+=T*0.;}
     p=q;d=refract(rd,nb,1./${IOR});T*=1.-f2;ac+=f2*re*.8;}
   else d=refract(rd,n,1./${IOR});
@@ -121,10 +126,10 @@ void main(){
       vec3 d2=reflect(d,ns);if(d2.y>-.02)d2.y=-.02;d2=normalize(d2);float t2=min((uMin.y-e.y)/d2.y,(d2.z<0.?uMin.z-e.z:uMax.z-e.z)/d2.z);vec3 T2=vec3(1.),a2=vec3(0.),q2;vec2 u2;int k=camina(e,d2,max(t2,.01),8,j,T2,a2,q2,u2);vec3 c2=vec3(0.);if(k==1)c2=solido(u2,q2,T2);else if(k==0){vec3 f3=e+d2*t2;f3.x=dobla(f3.x);vec4 c=uVP*vec4(f3,1.);vec2 u=clamp(c.xy/c.w*.5+.5,.002,.998);c2=d2.y*t2<uMin.y-e.y+.01?uPis*bajada(uNiv-uMin.y)*(uKa+uKb*cau(f3)):lejos(u);}
       col+=f*(a2+T2*c2);}
     else{/* salió por el vidrio de atrás (o por el piso): lo que hay allá, borroso */
-      vec4 c=uVP*vec4(e,1.);vec2 u=clamp(c.xy/c.w*.5+.5,.002,.998);if(ty<tz){vec3 pi=abs(dz(u)-c.w)<.05?textureLod(tC,u,uLod*(1.-max(T.r,max(T.g,T.b)))).rgb:uPis;col=pi*bajada(uNiv-uMin.y)*(uKa+uKb*cau(e)*som(e))+pi*focos(e)*.8;}else col=lejos(u);}}
-  col=ac+T*col;
-  if(vidrio){/* rayita de luz donde el agua toca el vidrio */float w=(S-vP.y);if(w>0.&&vP.y<=S){col*=1.-.42*exp(-w*w/(.0045*.0045));col+=vec3(.95,1.,1.05)*.55*exp(-(w-.0065)*(w-.0065)/(.0022*.0022));}col=mix(col,refl,fr);}
-  oC=vec4(col,1.);}`;
+      vec4 c=uVP*vec4(e,1.);vec2 u=clamp(c.xy/c.w*.5+.5,.002,.998);if(ty<tz){vec3 pi=abs(dz(u)-c.w)<.05?textureLod(tC,u,uLod*(1.-max(T.r,max(T.g,T.b)))).rgb:uPis;col=pi*bajada(uNiv-uMin.y)*(uKa+uKb*cau(e)*som(e))+pi*min(focos(e)*.6,vec3(1.2));}else col=lejos(u);}}
+  col*=T;
+  if(vidrio){/* rayita de luz donde el agua toca el vidrio */float w=(S-vP.y);if(w>0.&&vP.y<=S){float k=1.-.42*exp(-w*w/(.0045*.0045));col*=k;ac*=k;col+=vec3(.95,1.,1.05)*.55*exp(-(w-.0065)*(w-.0065)/(.0022*.0022));}col=mix(col,refl,fr);ac*=1.-fr;}
+  oC=vec4(col,1.);oA=vec4(ac,gS+1e-3);}`;
 
 /* ==================================================================================================== */
 export function crearAgua(r,W,H){
@@ -135,8 +140,19 @@ export function crearAgua(r,W,H){
   const pantalla=()=>{const d=new THREE.DepthTexture(W,H,THREE.UnsignedIntType);d.minFilter=d.magFilter=THREE.NearestFilter;return RT(W,H,{depthBuffer:true,depthTexture:d,minFilter:THREE.LinearMipmapLinearFilter,generateMipmaps:true});},P=[pantalla(),pantalla(),pantalla()];
   const fon=RT(Math.ceil(W/8),Math.ceil(H/8)),fon2=RT(Math.ceil(W/8),Math.ceil(H/8));G.tF.value=fon.texture;
   const mBor=g3({depthTest:false,depthWrite:false,uniforms:{tI:v(null),uP:v(V2())},vertexShader:VQ,fragmentShader:'in vec2 vUv;out vec4 oC;uniform sampler2D tI;uniform vec2 uP;void main(){vec3 c=vec3(0.);float s=0.;for(int i=-6;i<=6;i++){float w=exp(-float(i*i)/14.);c+=textureLod(tI,vUv+uP*float(i),0.).rgb*w;s+=w;}oC=vec4(c/s,1.);}'});
-  const mCopia=g3({depthFunc:THREE.AlwaysDepth,uniforms:{tC:v(null),tD:v(null)},vertexShader:VQ,fragmentShader:'in vec2 vUv;out vec4 oC;uniform sampler2D tC,tD;void main(){oC=textureLod(tC,vUv,0.);gl_FragDepth=textureLod(tD,vUv,0.).x;}'});
-  const gRej=rejilla(),camN=new THREE.Camera(),peceras=[],antes=new THREE.Scene(),volumen=new THREE.Scene(),despues=new THREE.Scene();
+  const mCopia=g3({depthFunc:THREE.AlwaysDepth,uniforms:{tC:v(null),tD:v(null),uAl:v(1)},vertexShader:VQ,fragmentShader:'in vec2 vUv;out vec4 oC;uniform sampler2D tC,tD;uniform float uAl;void main(){oC=textureLod(tC,vUv,0.)*vec4(1.,1.,1.,uAl);gl_FragDepth=textureLod(tD,vUv,0.).x;}'});
+  /* el agua se dibuja en dos hojas: lo que se ve al fondo y, aparte, la luz enredada en la mugre; esa se suaviza sola (3×3) y se borra el punteado */
+  const PV=(()=>{const d=new THREE.DepthTexture(W,H,THREE.UnsignedIntType);d.minFilter=d.magFilter=THREE.NearestFilter;return RT(W,H,{count:2,depthBuffer:true,depthTexture:d,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter});})();
+  const mCopia2=g3({depthFunc:THREE.AlwaysDepth,uniforms:{tC:v(null),tD:v(null)},vertexShader:VQ,fragmentShader:'in vec2 vUv;layout(location=0) out vec4 oC;layout(location=1) out vec4 oA;uniform sampler2D tC,tD;void main(){oC=textureLod(tC,vUv,0.);oA=vec4(0.);gl_FragDepth=textureLod(tD,vUv,0.).x;}'});
+  const mJunta=g3({depthFunc:THREE.AlwaysDepth,uniforms:{tC:v(PV.textures[0]),tA:v(PV.textures[1]),tD:v(PV.depthTexture)},vertexShader:VQ,fragmentShader:`out vec4 oC;uniform sampler2D tC,tA,tD;void main(){ivec2 p=ivec2(gl_FragCoord.xy);vec4 c=texelFetch(tC,p,0),a=texelFetch(tA,p,0);gl_FragDepth=texelFetch(tD,p,0).x;if(a.a<=0.){oC=c;return;}
+    vec3 s=vec3(0.);float w=0.;ivec2 t=textureSize(tA,0)-1;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec4 q=texelFetch(tA,clamp(p+ivec2(i,j),ivec2(0),t),0);float k=q.a>0.?exp(-abs(q.a-a.a)*45.):0.;s+=q.rgb*k;w+=k;}oC=vec4(c.rgb+s/w,1.);}`});
+  /* suaviza las orillas dentareadas, solo donde hay agua */
+  const mOri=g3({depthTest:false,depthWrite:false,uniforms:{tI:v(null),uP:v(V2(1/W,1/H))},vertexShader:VQ,fragmentShader:`in vec2 vUv;out vec4 oC;uniform sampler2D tI;uniform vec2 uP;float L(vec4 c){float l=dot(c.rgb,vec3(.30,.59,.11));return l/(1.+l);}
+    void main(){vec4 m=textureLod(tI,vUv,0.);vec4 a=textureLod(tI,vUv+uP*vec2(-1.,-1.),0.),b=textureLod(tI,vUv+uP*vec2(1.,-1.),0.),c=textureLod(tI,vUv+uP*vec2(-1.,1.),0.),d=textureLod(tI,vUv+uP*vec2(1.,1.),0.);oC=m;if(m.a+a.a+b.a+c.a+d.a<.5)return;
+      float lm=L(m),la=L(a),lb=L(b),lc=L(c),ld=L(d),mi=min(lm,min(min(la,lb),min(lc,ld))),ma=max(lm,max(max(la,lb),max(lc,ld)));if(ma-mi<max(.018,ma*.09))return;
+      vec2 g=vec2((lc+ld)-(la+lb),(la+lc)-(lb+ld));float k=1./(min(abs(g.x),abs(g.y))+max((la+lb+lc+ld)*.03,.004));g=clamp(g*k,-6.,6.)*uP;vec4 u=.5*(textureLod(tI,vUv-g/6.,0.)+textureLod(tI,vUv+g/6.,0.)),w=.5*u+.25*(textureLod(tI,vUv-g*.5,0.)+textureLod(tI,vUv+g*.5,0.));float lw=L(w);oC=vec4((lw<mi||lw>ma)?u.rgb:w.rgb,1.);}`});
+  const PF=RT(W,H);
+  const gRej=rejilla(),camN=new THREE.Camera(),peceras=[],antes=new THREE.Scene(),volumen=new THREE.Scene(),despues=new THREE.Scene(),capas=[antes,volumen,despues];
 
   /* o: {min:[x,y,z], max:[x,y,z] (y de max = orilla de la pecera), nivel, sucia: opciones del medio} */
   function pecera(o){const mi=V3(...o.min),ma=V3(...o.max),hon=o.nivel-mi.y,A=V2(mi.x-MARGEN,mi.z-MARGEN),B=V2(ma.x+MARGEN,ma.z+MARGEN),pr=V4(.10*hon,.30*hon,.62*hon,1.0*hon);
@@ -156,17 +172,18 @@ export function crearAgua(r,W,H){
     pe.preparar=()=>{q.material=mO;r.setRenderTarget(olas);q.render(r);r.setRenderTarget(luz);r.setClearColor(0,0);r.clear();r.render(sL,camN);};
     peceras.push(pe);return pe;}
 
-  const copia=(c,d,a)=>{mCopia.uniforms.tC.value=c;mCopia.uniforms.tD.value=d;q.material=mCopia;r.setRenderTarget(a);q.render(r);};
+  const copia=(c,d,a,al=1)=>{const m=a===PV?mCopia2:mCopia;m.uniforms.tC.value=c;m.uniforms.tD.value=d;if(m===mCopia)m.uniforms.uAl.value=al;q.material=m;r.setRenderTarget(a);q.render(r);};
   /* recibe lo sólido (color y profundidad) y devuelve lo mismo con el agua puesta */
   function pasar(A,dep,cam,{sol=null,fondo=null}={}){const ac=r.autoClear,cc=new THREE.Color(),ca=r.getClearAlpha();r.getClearColor(cc);r.autoClear=false;
     G.uCam.value.setFromMatrixPosition(cam.matrixWorld);G.uVP.value.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);G.uNf.value=cam.near;G.uFf.value=cam.far;const a=G.uSol.value,n=1/IOR,c=-a.y;G.uSolW.value.copy(a).multiplyScalar(n);G.uSolW.value.y+=n*c-Math.sqrt(1-n*n*(1-c*c));G.uSolW.value.normalize();
     if(sol?.shadow?.map){G.tS.value=sol.shadow.map.depthTexture;G.uSM.value.copy(sol.shadow.matrix);G.uHayS.value=1;}else G.uHayS.value=0;
     for(const p of peceras){p.me.visible=p.ver;if(p.ver)p.preparar();}
     if(fondo){r.setRenderTarget(fon);r.setClearColor(0,1);r.clear();r.render(fondo,cam);for(const [a,b,x,y] of [[fon,fon2,1,0],[fon2,fon,0,1]]){mBor.uniforms.tI.value=a.texture;mBor.uniforms.uP.value.set(x/fon.width,y/fon.height);q.material=mBor;r.setRenderTarget(b);q.render(r);}}
-    copia(A.texture,dep,P[0]);let i=0;
-    for(const s of [antes,volumen,despues]){if(!s.children.some(o=>o.visible))continue;const k=(i+1)%3;copia(P[i].texture,P[i].depthTexture,P[k]);G.tC.value=P[i].texture;G.tD.value=P[i].depthTexture;r.setRenderTarget(P[k]);r.render(s,cam);i=k;}
-    r.autoClear=ac;r.setClearColor(cc,ca);return {color:P[i].texture,prof:P[i].depthTexture};}
-  return {G,pecera,peceras,antes,volumen,despues,pasar};}
+    copia(A.texture,dep,P[0],0);let i=0;
+    for(const s of capas){if(!s.children.some(o=>o.visible))continue;const k=(i+1)%3,X=s===volumen?PV:P[k];copia(P[i].texture,P[i].depthTexture,X);G.tC.value=P[i].texture;G.tD.value=P[i].depthTexture;r.setRenderTarget(X);r.render(s,cam);if(X===PV){q.material=mJunta;r.setRenderTarget(P[k]);q.render(r);}i=k;}
+    mOri.uniforms.tI.value=P[i].texture;q.material=mOri;r.setRenderTarget(PF);q.render(r);
+    r.autoClear=ac;r.setClearColor(cc,ca);return {color:PF.texture,prof:P[i].depthTexture};}
+  return {G,pecera,peceras,antes,volumen,despues,capas,pasar};}
 
 /* cuarto que se refleja, para los materiales normales de three */
 export function cuarto(r){const s=new THREE.Scene();s.add(new THREE.Mesh(new THREE.SphereGeometry(10,48,24),g3({side:THREE.BackSide,uniforms:{},vertexShader:'out vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:ENV+'in vec3 vD;out vec4 oC;void main(){oC=vec4(env(normalize(vD)),1.);}'})));const p=new THREE.PMREMGenerator(r),t=p.fromScene(s,.02,.1,40).texture;p.dispose();return t;}
