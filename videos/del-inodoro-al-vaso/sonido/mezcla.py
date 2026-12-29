@@ -78,7 +78,7 @@ for i in range(7): pon('burb_pop',7.02+.062*i,-14+i*.8,tono=1.15-.09*i,fin=.12,e
 cama('tubo',7.42,11.95,-31,ini=.3,fi=.05,lp=6000);cama('ola2',7.42,9.2,-32,ini=.5,fi=.1,fo=.7)
 F=next(f for f in T['frases'] if f['id']=='agua')['palabras'];n0,n1=F[2][1],F[8][1]+.12                                                                # la cuenta: un tic cada 5 %
 for i in range(1,20): u=1-(1-.05*i)**(1/2.2);pon(tic(i),n0+(n1-n0)*u,-25,tono=.8+.02*i)
-pon(campanita(2093),10.12,-17,eco=.3);pon(campanita(2637),10.16,-21,eco=.3);pon(rueda(2.25),9.55,-9,lp=2600);pon('chupon',10.70,-17,tono=1.25,pan=.3)
+pon(campanita(2093),10.12,-17,eco=.3);pon(campanita(2637),10.16,-21,eco=.3);pon(rueda(2.25),9.55,-9,lp=2600);pon('chupon',10.70,-11,tono=1.25,pan=.3)
 pon('ola',11.95-1.41,-7,ini=.73,fin=2.9,fo=.7)
 # ---------- 4 · las peceras ----------
 AIRE=[(16.96,17.42),(21.42,22.05),(26.10,26.46),(27.60,27.70),(29.70,31.05),(36.46,36.84),(44.40,45.02)]
@@ -111,9 +111,9 @@ pon('no2',33.96,-17);pon('fium',34.52,-20,tono=.85,pan=-.5);pon('mojado1',34.50,
 pon(broche(),35.58,-12,pan=.1);pon('cadena',35.62,-24,tono=1.3,fin=.3);pon('siseo',35.96,-19,fo=.4);pon('brillo',36.02,-15);cama('arroyo',36.0,36.45,-27,ini=1.0,fi=.08)
 pon('chap_rapido',36.49,-12,tono=1.15);pon('chap_rapido',36.83,-7,tono=1.2);pon('gota2',36.87,-13,tono=1.3)
 pon('neon',36.78,-13);z=tt(7.3);pon(norma(np.sin(2*np.pi*120*z)+.5*np.sin(2*np.pi*240*z)+.3*np.sin(2*np.pi*480*z+1)),36.95,-29,fi=.3,fo=.4,bus=am)
-pon(broche(1.25),37.27,-14);pon('brillo2',37.33,-15,fin=.5);pon('burb_una',38.12,-19,ini=.3,tono=1.6,pan=-.6);pon(puf(),39.20,-9,pan=-.5);pon('chupon',39.20,-12,tono=1.5,pan=-.5);pon('fium',39.42,-19,tono=1.3,pan=.3)
+pon(broche(1.25),37.27,-9);pon('brillo2',37.33,-15,fin=.5);pon('burb_una',38.12,-19,ini=.3,tono=1.6,pan=-.6);pon(puf(),39.20,-9,pan=-.5);pon('chupon',39.20,-12,tono=1.5,pan=-.5);pon('fium',39.42,-19,tono=1.3,pan=.3)
 pon(barrido(.24,480,2600),39.58,-15,pan=-.4);pon(broche(1.5),39.93,-17,pan=-.3)
-for i in range(18): pon(tic(i),39.98+i*(1.10/18),-15+.15*i,pan=-.3)                                                                                   # el cronómetro corre hasta 45
+for i in range(18): pon(tic(i),39.98+i*(1.10/18),-11+.2*i,pan=-.3)                                                                                   # el cronómetro corre hasta 45
 pon(campanita(2093,1.6),41.09,-10,pan=-.2);pon('campana',41.09,-19,hp=900,fin=1.0,pan=-.2);pon(barrido(.26,2400,500),41.36,-20,pan=-.5)
 pon('escarcha',41.72,-19,ini=.3,fin=1.35,fo=.4,hp=700);pon('brillo2',42.12,-14,fin=.6)
 for q,a_ in ((42.96,.30),(43.28,.72),(43.60,1.15),(43.92,1.61)): pon('salero',q,-9,ini=a_,fin=a_+.29,tono=1.05,pan=.15)                               # los minerales
@@ -127,13 +127,13 @@ pon('ola',47.52-1.41,-6,ini=.70,fin=2.6,fo=.7)
 pon('vaso_llena',47.50,-10,fin=.62,fo=.18);z=tt(.44);pon(norma(sosfilt(butter(2,[300,3000],'band',fs=SR,output='sos'),rng.standard_normal(len(z)))*np.sin(2*np.pi*np.cumsum(260+520*(z/.44)**1.4)/SR)),47.50,-18)
 pon('chap_rapido',47.91,-6,eco=.25);pon('gota2',47.96,-12,tono=1.25,eco=.4);pon('cristal2',47.92-.2,-18,ini=.17,fin=.95,hp=1200,fo=.3)
 for q,p in ((48.35,-.3),(48.72,.3)): pon('gota1',q,-26,tono=1.3,pan=p)
-pon('brindis',49.03,-8,eco=.4);pon('cristal',49.04,-13,tono=1.12,eco=.5);pon('brillo',49.06,-14);pon(barrido(.34,250,950),49.42,-21,pan=.5);pon('cristal',49.76,-20,tono=.9,hp=900,pan=.2)
+pon('brindis',49.03,-3,eco=.4);pon('cristal',49.04,-7,tono=1.12,eco=.5);pon('brillo',49.06,-14);pon(barrido(.34,250,950),49.42,-21,pan=.5);pon('cristal',49.76,-20,tono=.9,hp=900,pan=.2)
 # ---------- 7 · Don Chepe se la toma ----------
 for i,(q,a_,b_) in enumerate(((50.25,.06,.40),(50.70,.42,.78),(51.15,1.02,1.42))): pon('trago',q-.03,-8,ini=a_,fin=b_,tono=.92+.05*i,fo=.06);pon(gotita(205+22*i,.20,.9),q+.05,-12)
 pon(soplo(),51.50,-19);pon('gota1',51.62,-22,tono=1.4)
 pon(panza(),52.18,-6);pon('burb_flujo',52.30,-14,ini=1.2,fin=1.75,tono=.55,lp=1400)
 pon('corre',53.35,-8,ini=.665,fin=1.66,tono=1.45,pan=.3,fo=.2);pon(barrido(.40,900,260),53.42,-13,pan=.5)
-pon('cristal',53.54,-8,tono=1.05);pon('desliza',53.52,-19);pon(tambaleo(),53.57,-13);pon('ola2',54.0-1.12,-6,ini=.55,fin=2.6,fo=.8)
+pon('cristal',53.54,-3,tono=1.05);pon('desliza',53.52,-19);pon(tambaleo(),53.57,-9);pon('ola2',54.0-1.12,-6,ini=.55,fin=2.6,fo=.8)
 # ---------- 8 · otra vez en la taza, y todo vuelve a empezar ----------
 pon('chap_pool',54.11,-8,tono=1.25,eco=.4);pon('gota3',54.14,-12,fin=.9,eco=.5);pon('gota1',55.28,-19,tono=.9,eco=.9);cama('remolino2',54.3,56.2,-35,ini=.6,lp=3000);cama('remolino2',56.2,57.25,-28,ini=1.4,fi=.10,fo=.12)
 pon(palanca(),56.24,-8,pan=-.35,eco=.5);pon('flush2',56.14,-7,ini=.17,fin=1.5,fo=.4,eco=.35);pon('flush1',56.16,-9,ini=3.1,fin=4.4,fo=.3,eco=.3,lp=5200)
@@ -169,6 +169,7 @@ rm=lambda a:20*np.log10(np.sqrt((a**2).mean())+1e-9);on=hb>.8
 print('cuando hablan: voz %.1f · música %.1f · efectos %.1f · ambiente %.1f'%tuple(rm(a[on]) for a in (V_,M_,F_,A_)));print('callados:      música %.1f · efectos %.1f · ambiente %.1f'%tuple(rm(a[hb<.15]) for a in (M_,F_,A_)))
 if os.environ.get('VER'):
     for f in T['frases']: i,j=int(f['palabras'][0][1]*SR),int(f['fin']*SR);print(f"{f['id']:8s} voz {rm(V_[i:j]):6.1f}  lo demás {rm((F_+A_+M_)[i:j]):6.1f}  (música {rm(M_[i:j]):6.1f}, efectos {rm(F_[i:j]):6.1f})")
+if os.environ.get('GUARDA'): np.save(W+'/fx.npy',np.stack([F_.mean(1),A_.mean(1),V_.mean(1),M_.mean(1)]).astype(np.float32))
 if os.environ.get('TABLA'):                                                                   # nivel de cada cosa, segundo por segundo
     for k in range(int(TOTAL)+1): i,j=k*SR,min(N,(k+1)*SR);print('%2d s  voz %6.1f  música %6.1f  efectos %6.1f  ambiente %6.1f'%(k,*(max(-90,rm(a[i:j])) for a in (V_,M_,F_,A_))))
 os.makedirs(os.path.dirname(os.path.abspath(SAL)),exist_ok=True);(s*.5).astype(np.float32).tofile(W+'/m.f32')

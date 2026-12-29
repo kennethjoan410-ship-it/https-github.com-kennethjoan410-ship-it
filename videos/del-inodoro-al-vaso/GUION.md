@@ -1,37 +1,36 @@
 # Guion: «Esta agua estuvo en un inodoro» (menos de 60 segundos)
 
-Estado: guion escrito, datos verificados y probadita de 18 segundos lista (sin voces). Falta el sí para grabar las voces.
+Estado: video completo de 57.6 segundos. Nombre para publicar: «Del inodoro al vaso». Textos, portada y video final en `videos/reels/del-inodoro-al-vaso/`.
 
-## Cómo está hecha la probadita
+## Cómo está hecho
 
-- `tiempos.json` es el mapa del ritmo: cada chapuzón y cada corte caen en un golpe de la música (0.45 s). Lo leen la animación (`js/ritmo.js`) y el sonido (`sonido/ritmo.py`).
-- `js/`: `agua.js` (peceras con agua transparente, luz que baila y sombras), `clara.js` (la gota), `torre.js` (los pasos), `vaso.js`, `remolino.js`, `viaje.js` (caminos, caras y cámaras), `mojado.js` (olas que tapan los cortes y gotas en el lente), `letras.js`.
-- Sonido: `python3 -B sonido/musica.py <carpeta>` y `python3 -B sonido/mezcla.py <carpeta> <carpeta de efectos> assets/audio.m4a`. La música también se limpia: empieza apagada y en menor, y termina clara y en do mayor.
-- Video: `node personajes/estudio/exportar.js videos/del-inodoro-al-vaso 18 <salida.mp4> 4` (unos 25 minutos).
-- Imagen de muestra: una foto con la cámara `vis=.05,1.42,9.9,.0,1.30,0,36.5&pv=.315,.45,7.12&foco=2.75&ap=1.5&sinmano` y luego `python3 -B muestra.py <foto> <salida>`.
+- `tiempos.json` guarda las frases y el segundo exacto de cada palabra. De ahí salen las bocas, los subtítulos, los letreros, las cámaras y los sonidos (`js/guion.js` tiene los cortes).
+- `js/`: `agua.js` (peceras con agua transparente, luz que baila, sombras y mugre que se va), `surf.js` y `tubo.js` (el agua que corre por la tubería), `remolino.js` (la taza), `chorro.js` y `burbujas.js`, `clara.js` y `actuar.js` (la gota y su actuación), `torre.js` y `utileria.js` (los pasos y sus piezas), `micro.js` (el hoyito y el cabello a escala), `portero.js` (el guardia de la membrana), `chepe.js` (Don Chepe se la toma), `vuelo.js` y `mesa.js` (caminos y cámaras), `mojado.js` (olas que tapan los cortes y gotas en el lente), `letras.js` (subtítulos, letreros, contador) y `principal.js` (junta todo y hace el cierre que da la vuelta).
+- Voces: `sonido/voz/` (toma de vidIQ) y las frases ya grabadas de Don Chepe. `python3 -B sonido/voces.py <carpeta>/voces.npy` las pone en su segundo.
+- Música original: `python3 -B sonido/musica.py <carpeta>`. Empieza apagada y en menor, y se aclara paso por paso hasta terminar en do mayor.
+- Mezcla: `python3 -B sonido/mezcla.py <carpeta> <carpeta de efectos> assets/audio.m4a`. Un sonido por cada cosa que se ve; los que no estaban en la biblioteca se fabrican ahí mismo (la bola que rueda, la panza, el tambaleo del vaso, la arena…).
+- Video: `node personajes/estudio/exportar.js videos/del-inodoro-al-vaso 57.6 <salida.mp4> 4`.
 
 **La idea:** la cuenta el agua misma. **Clara** es una gota que empieza café en un inodoro y termina transparente en un vaso. Baja por una torre de peceras: en cada pecera pasa un paso de verdad, en el orden de verdad. La planta existe y está en el condado de Orange, California.
 
-- **C** = Clara, la gota · **G** = el guardia de la membrana (como el de la puerta de una discoteca) · **B** = las bacterias buenas · **DC** = Don Chepe (sus frases ya están grabadas).
+- **C** = Clara, la gota · **G** = el guardia de la membrana (como el de la puerta de una discoteca) · **B** = las bacterias buenas · **DC** = Don Chepe (su frase ya estaba grabada).
 - La torre es una maqueta: los pasos, el orden, las medidas y los tiempos son reales.
 
 | Parte | Quién | Qué dice | Qué se ve |
 |---|---|---|---|
-| Gancho | C | ¡Espera! Antes de que me tomes… yo estuve en un inodoro. | Cocina con sol. Don Chepe se lleva a la boca un vaso de agua cristalina; el agua del vaso tiene carita y lo frena. A él se le abren los ojos |
-| Se regresa el tiempo | C | Me llamo Clara. Sí, ya sé… ahorita no parece. | El agua del vaso gira, se vuelve el remolino del inodoro y se pone café. Clara da vueltas |
-| El reto | C | Pero soy noventa y nueve punto nueve por ciento agua. ¡Solo falta sacar lo demás! | Tobogán por la tubería. Letrero: «California, Estados Unidos · pasa de verdad» |
-| 1 · Rejas | C | Primero, las rejas: toallitas, juguetes… ¡una bola de boliche! | Las rejas detienen la basura y un rastrillo la sube |
-| 2 · Arena y reposo | C | Luego, quietecita: la arena se hunde y la grasa flota. | Agua quieta: caen arena y cáscaras de huevo, arriba queda la nata |
-| 3 · Bacterias | B / C | ¡A comer! / Y estas bacterias buenas… ¡se comen la mugre! | Miles de burbujas. Las bacterias se comen los puntitos cafés y el agua se aclara |
-| 4 · Tubitos | C | Ahora, tubitos con hoyos trescientas veces más finos que un cabello. | Clara se estira y pasa por un hoyito; las bacterias se quedan afuera. Arranca un cronómetro |
-| 5 · Ósmosis | G | Virus, no pasan. Medicinas, tampoco. ¿Agua? Adelante. | La membrana es una puerta con guardia; la aguja de la presión sube |
-| 6 · Luz ultravioleta | C | Un baño de luz ultravioleta, por si quedó algo… | Lámparas moradas y Clara con lentes de sol. Destello suave: queda de cristal |
-| Tan pura que… | C | Y en cuarenta y cinco minutos quedo tan pura… ¡que me tienen que devolver minerales! | El cronómetro marca 45:00. Le echan minerales como con un salero |
-| 7 · Bajo la tierra | C | Después, unos seis meses bajo la tierra. | Corte del suelo con arena y grava; pasan las hojas del calendario |
-| Remate | C / DC | Y ahora sí: ¡salud! / ¡Uy…! | Don Chepe se la toma feliz… le suena la panza y sale corriendo al baño |
-| Se repite | C | No… ¿otra vez? | Jala la cadena, el agua gira… y el video empieza de nuevo |
-
-Son unas 740 letras: cerca de 50 segundos hablados.
+| Gancho | C | ¡Espera! Antes de que me tomes… yo estuve en un inodoro. | Cocina con sol. Clara salta del agua de un vaso con los brazos arriba y se acerca a contar el secreto |
+| Se regresa el tiempo | C | Me llamo Clara. Sí, ya sé… ahorita no parece. | Jalan la cadena y Clara da vueltas, café, en el remolino de la taza |
+| El reto | C | Pero soy noventa y nueve punto nueve por ciento agua. ¡Solo falta sacar lo demás! | Surfea por la tubería con una bola de boliche detrás. Un contador sube a 99.9 % y una lupa enseña el 0.1 % que sobra, a escala |
+| 1 · Rejas | C | Primero, las rejas: toallitas, juguetes… ¡una bola de boliche! | El rastrillo sube una toallita, flota un patito y la bola revienta el agua. Clara se aprieta y pasa entre las barras |
+| 2 · Reposo | C | Luego, quietecita: la arena se hunde y la grasa flota. | Agua quieta: cae la arena y suben las bolitas de grasa |
+| 3 · Bacterias | B / C | ¡A comer! / Y estas bacterias buenas… ¡se comen la mugre! | Miles de burbujas y cuatro bacterias con carita que se comen los puntitos cafés |
+| 4 · Tubitos | C | Ahora, tubitos con hoyos trescientas veces más finos que un cabello. | Nos hacemos chiquitos: Clara se estira por un hoyito y al lado un cabello se ve como un tronco, a escala |
+| 5 · Ósmosis | G | Virus, no pasan. Medicinas, tampoco. ¿Agua? Adelante. | El guardia para a un virus con la mano y a una pastilla triste; a Clara le abre la cadena |
+| 6 · Luz ultravioleta | C | Un baño de luz ultravioleta, por si quedó algo… | Lámparas moradas y Clara con lentes de sol. Se asoma un germen y ¡puf! |
+| Tan pura que… | C | Y en cuarenta y cinco minutos quedo tan pura… ¡que me tienen que devolver minerales! | El cronómetro llega a 45, Clara gira con brillitos y le echan minerales como con un salero |
+| 7 · Bajo la tierra | C | Después, unos seis meses bajo la tierra. | Corte del suelo con arena y grava; el calendario suelta sus hojas |
+| Remate | C / DC | Y ahora sí: ¡salud! / ¡Uy…! | Se llena el vaso, Clara brinda y Don Chepe se la toma feliz… le suena la panza y sale corriendo |
+| Se repite | C | No… ¿otra vez? | ¡Plop!, otra vez en la taza. Jalan la cadena, el remolino se abre y adentro está el vaso del principio: el video da la vuelta sin corte |
 
 ## Datos verificados
 
