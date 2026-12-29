@@ -46,7 +46,10 @@ export function crearLente(r,W,H,{muestras=4}={}){
   const q=new FullScreenQuad();const pasa=(m,t)=>{q.material=m;r.setRenderTarget(t);q.render(r);};
   /* o: {foco (m), apertura (px a la mitad de tamaño, a 1920 de alto), maximo, ao, resplandor} */
   function dibujar(s,cam,o={}){cam.updateMatrixWorld();nf.uN.value=cam.near;nf.uF.value=cam.far;for(const m of [mO,mO2,mB,mT1,mT2,mC,mD,mU,mF]){m.uniforms.uN=nf.uN;m.uniforms.uF=nf.uF;}
-    r.setRenderTarget(A);r.clear();r.render(s,cam);const ao=o.ao??0.85,ap=(o.apertura??30)*esc,mx=(o.maximo??19)*esc;const ty=Math.tan(cam.fov*Math.PI/360)/cam.zoom;mO.uniforms.uP.value.set(ty*cam.aspect,ty);mO.uniforms.uR.value=o.radioAO??0.09;
+    r.setRenderTarget(A);r.clear();r.render(s,cam);
+    /* o.agua: quien dibuja encima lo transparente (agua, vidrio) leyendo esta imagen; devuelve la imagen y la profundidad nuevas */
+    const ex=o.agua?o.agua(A,dep,cam):null;for(const m of [mO,mO2,mB])m.uniforms.tD.value=ex?ex.prof:dep;for(const m of [mB,mF])m.uniforms.tC.value=ex?ex.color:A.texture;
+    const ao=o.ao??0.85,ap=(o.apertura??30)*esc,mx=(o.maximo??19)*esc;const ty=Math.tan(cam.fov*Math.PI/360)/cam.zoom;mO.uniforms.uP.value.set(ty*cam.aspect,ty);mO.uniforms.uR.value=o.radioAO??0.09;
     if(ao>0){pasa(mO,O);pasa(mO2,O2);}mB.uniforms.uAO.value=ao;mF.uniforms.uAO.value=ao;mB.uniforms.uFo.value=o.foco??2;mB.uniforms.uA.value=ap;mB.uniforms.uM.value=mx;mC.uniforms.uM.value=mx;pasa(mB,B);const dof=ap>0.2;if(dof){pasa(mT1,T1);pasa(mT2,T2);pasa(mC,C);}mF.uniforms.uDof.value=dof?1:0;
     let src=dof?C:B;for(let i=0;i<NB;i++){mD.uniforms.tI.value=src.texture;mD.uniforms.uPx.value.set(1/src.width,1/src.height);mD.uniforms.uK.value=i?0:1;mD.uniforms.uU.value=o.umbral??0.95;pasa(mD,D[i]);src=D[i];}
     let pr=D[NB-1];for(let i=NB-2;i>=0;i--){mU.uniforms.tI.value=D[i].texture;mU.uniforms.tP.value=pr.texture;mU.uniforms.uPx.value.set(1/pr.width,1/pr.height);mU.uniforms.uK.value=1.0;pasa(mU,U[i]);pr=U[i];}
