@@ -1,0 +1,13 @@
+/* Clara surfeando por la tubería (la cámara va delante de ella) y la bola de boliche que viene atrás sin que ella se dé cuenta. */
+import {cl,lerp,ss} from '../../../personajes/v2/sdf.js';
+import {mezcla} from './actuar.js';
+import {C,conVoz,caraEn} from './guion.js';
+import {NIVEL,X0} from './tubo.js';
+const T0=C.tubo,CARAS=[[7,{abre:.8,boca:.6,sonrisa:.6,cejas:1.1}],[7.62,{sonrisa:.8,cejas:.8,mira:[0,.1]}],[8.42,{sonrisa:.95,cejas:.9,mira:[.55,.75]}],[9.50,{sonrisa:.9,cejas:.7,mira:[0,.05]}],[10.06,{feliz:1,sonrisa:1,cejas:.9}],[10.66,{sonrisa:.6,cejas:1,mira:[0,-.8]}],[11.20,{sonrisa:.8,cejas:.9,mira:[0,.1]}],[11.60,{abre:.6,sonrisa:.1,cejas:1.2,mira:[.95,.15]}],[11.78,{abre:1,boca:.8,sonrisa:-.1,cejas:1.35,mira:[.2,0]}]];
+const pos=(t)=>{const u=t-T0,z=lerp(2.3,.70,1-Math.exp(-u*6.5))-.05*ss(11.4,11.9,t),x=.115*Math.sin(t*2.35+.4)+.030*Math.sin(t*4.9);return [x,NIVEL+.055+.55*x*x+.010*Math.sin(t*9.5)+.16*Math.exp(-u*7)*Math.abs(Math.sin(u*9)),z];};
+export function claraTubo(t,tubo){const a=pos(t-.04),b=pos(t+.04),p=pos(t),v=(b[0]-a[0])/.08,q=tubo.punto(p[0],p[1],p[2],t),av=t*4.3,s=(p[2]-av)/2.6,f=Math.abs(s-Math.floor(s)-.5)*2.6,luz=Math.exp(-f*f*3.2);
+  const surf=(l)=>[l*(1.62+.08*Math.sin(t*5)),.20+.34*l*Math.sin(t*2.35+1.1)+.06*Math.sin(t*11+l),.18],L=[[7,surf(1),surf(-1)],[8.40,[.98,1.28,.30],[-1.02,-.50,.34]],[9.94,[1.45,.72,.30],[-1.45,.72,.30]],[10.62,[.46,-.40,1.05],[-1.50,.10,.45]],[11.16,[1.50,.35,.55],[-1.50,.35,.55]],[11.70,[1.15,.95,.55],[-1.15,.95,.55]]];
+  let i=0;while(i<L.length-1&&t>=L[i+1][0])i++;const k=ss(0,.17,t-L[i][0]),A=L[Math.max(0,i-1)],B=L[i],I=mezcla({p:A[1]},{p:B[1]},k),D=mezcla({p:A[2]},{p:B[2]},k);if(i&&i!==3){I.p[1]+=.05*Math.sin(t*9);D.p[1]+=.05*Math.sin(t*9+2);}if(t>11.7){I.p[1]+=.12*Math.sin(t*31);D.p[1]+=.12*Math.sin(t*31+2);}
+  return {luz,avance:av,estela:[p[0],p[2],.075],p:{pos:q,r:.078,yaw:.10*Math.sin(t*1.3)+cl(v*.5,-.3,.3),lado:cl(-v*.85,-.45,.45),incl:-.06,estira:1+.03*Math.sin(t*9.5)+.16*Math.exp(-(((t-11.74)/.07)**2)),copete:[cl(-v*1.6,-.7,.7),.55+.10*Math.sin(t*13)],copeteAlto:.92,tiembla:.34,sucia:1,agua:null,fin:.8,I,D,cara:conVoz(caraEn(CARAS,t),t),velo:.44}};}
+export function camTubo(t){const u=t-T0,p=pos(t-.05),ti=.10*Math.sin(t*1.9)+.05*Math.sin(t*3.7),x=X0+p[0]*.35,y=.035+.010*Math.sin(t*8.3);return [x,y,.02,X0+p[0]*.75,lerp(-.10,-.085,ss(0,1,u)),-p[2],58,p[2]-.06,15,ti*.55];}
+export function bolaTubo(b,t,tubo){const z=lerp(7.4,1.55,ss(9.6,11.45,t))-.42*ss(11.45,11.93,t),f=.52*Math.sin(t*3.6),r=.145,h=.40-r,sa=.075*Math.abs(Math.sin(t*6.6)),q=tubo.punto((h-sa)*Math.sin(f),-(h-sa)*Math.cos(f),z,t);b.position.set(...q);b.scale.setScalar(r/.082);b.rotation.set(-t*8.5,.5*Math.sin(t*2),f*1.5);b.visible=t>9.55&&t<C.torre;}
