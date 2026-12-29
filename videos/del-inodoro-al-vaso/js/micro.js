@@ -38,8 +38,9 @@ export function crearMicro(agua){const G=agua.G,g=new THREE.Group();g.position.x
         float R=150.,yc=p.y,xc=24.+R+.055*yc+5.*sin(yc*.006+1.),v=(p.x-xc)/R;
         /* sombra */c*=1.-.62*smoothstep(-1.42,-.98,v)*step(v,1.)*smoothstep(-1.42,-1.0,v);
         if(abs(v)<1.){float z=sqrt(1.-v*v),an=asin(v)/1.5708;vec2 s=vec2(an*6.,yc/62.);
-          /* escamitas de la cutícula */float w=.50*n(vec2(an*2.6+3.,yc/70.))+.50*n(vec2(an*7.,yc/30.)),e=yc/29.+w*1.25+an*.25+.10*n(vec2(an*22.,yc/9.)),fr=fract(e),bo=smoothstep(.0,.16,fr);float fi=n(vec2(an*46.,yc/170.));
-          vec3 N=normalize(vec3(v,.34*(.5-fr),z)),L=normalize(vec3(-.55,-.45,.72)),H=normalize(L+vec3(0.,0.,1.));float di=max(dot(N,L),0.);vec3 b=mix(vec3(.170,.110,.082),vec3(.330,.225,.165),.30+.45*fi+.30*h(floor(vec2(e,1.)))); vec3 k=b*(.28+1.05*di);k*=mix(.62,1.,bo);float sp=pow(max(dot(N,H),0.),22.);k+=vec3(1.,.86,.70)*sp*(.16+.34*fi)*(.40+.60*bo);k+=vec3(.9,.72,.55)*smoothstep(.10,.0,abs(fr-.17))*.10*(.4+di);k+=vec3(.95,.60,.35)*pow(1.-z,3.)*.32*step(v,0.);k+=vec3(.25,.45,.70)*pow(1.-z,2.5)*.30*step(0.,v);
+          /* escamitas de la cutícula */float w=.55*n(vec2(an*2.2+3.,yc/80.))+.45*n(vec2(an*6.,yc/34.)),e=yc/25.+w*1.05+an*.22+.07*n(vec2(an*20.,yc/9.)),fr=fract(e),bo=smoothstep(.0,.22,fr);float fi=.6*n(vec2(an*52.,yc/210.))+.4*n(vec2(an*19.,yc/300.));
+          vec3 N=normalize(vec3(v,.26*(.5-fr),z)),L=normalize(vec3(-.42,-.38,.82)),H=normalize(L+vec3(0.,0.,1.));float di=max(dot(N,L),0.);vec3 b=mix(vec3(.112,.088,.080),vec3(.212,.176,.160),.25+.50*fi+.25*h(floor(vec2(e,1.))));vec3 k=b*(.45+1.05*di);k*=mix(.80,1.,bo);
+          float br=max(dot(N,H),0.);k+=vec3(.93,.90,.95)*(pow(br,16.)*.30+pow(br,70.)*.34)*(.35+.95*fi)*(.55+.45*bo);k+=vec3(.70,.60,.56)*smoothstep(.12,.0,abs(fr-.24))*.060*(.35+di);k+=vec3(.74,.54,.42)*pow(1.-z,3.)*.30*step(v,0.);k+=vec3(.30,.46,.66)*pow(1.-z,2.6)*.34*step(0.,v);
           float ed=smoothstep(1.,1.-max(px/R*1.5,.004),abs(v));c=mix(c,k,ed);}
         gl_FragColor=vec4(pow(max(c,0.),vec3(2.0)),1.);}`}));pe.frustumCulled=false;const sP=new THREE.Scene();sP.add(pe);
   /* cuántos pixeles (de 1080 de ancho) mide un hoyito, y dónde está el que señalamos */
@@ -55,5 +56,5 @@ export function crearMicro(agua){const G=agua.G,g=new THREE.Group();g.position.x
   M.clara=(t)=>{const e=.03,p=R(t),a=R(t-e),b=R(t+e),v=(b[1]-a[1])/(2*e),d=entre(28.34,28.50,28.80,28.94,t),q=t-28.94,re=q>0?.30*Math.exp(-q*7)*Math.cos(q*24):0;let i=0;while(i<MO.length-1&&t>=MO[i+1][0])i++;const m=(k)=>({I:mano(B[MO[k][1]],t,1,[0,v/.085,0],.05),D:mano(B[MO[k][2]],t,-1,[0,v/.085,0],.05)}),u=ss(0,.14,t-MO[i][0]),A=m(Math.max(0,i-1)),Z=m(i);
     return {pos:[X1+p[0],p[1]+.006*Math.sin(t*2.7),p[2]],r:lerp(.092,.050,d),yaw:.05*Math.sin(t*2),lado:.05*Math.sin(t*2.2)*(1-d),estira:lerp(1,2.75,d)+re+cl(-v*.03,0,.2)*(1-d),copete:[.1*Math.sin(t*5)*(1-d),0],copeteAlto:1,tiembla:lerp(.18,.05,d)+(q>0?.5*Math.exp(-q*4):0),sucia:.24,agua:null,fin:.7,I:mezcla(A.I,Z.I,u),D:mezcla(A.D,Z.D,u),cara:conVoz(caraEn(CA,t),t),velo:.42};};
   /* ---------- cámara ---------- */
-  const K=camino([[27.6,.05,.42,1.15,.02,.33],[27.85,.04,.38,1.44,0,.265],[28.20,.03,.33,1.46,0,.235],[28.60,.02,.12,1.36,0,.055],[28.95,.0,-.10,1.36,0,-.130],[29.45,-.02,-.09,1.40,0,-.110],[PELO,-.02,-.08,2.1,0,-.08]]);
+  const K=camino([[27.6,.05,.42,1.15,.02,.33],[27.85,.04,.38,1.44,0,.265],[28.20,.03,.33,1.46,0,.235],[28.60,.02,.08,1.36,0,.005],[28.92,.0,-.22,1.34,0,-.255],[29.15,-.01,-.275,1.34,0,-.312],[29.50,-.02,-.265,1.36,0,-.300],[PELO,-.02,-.16,2.1,0,-.16]]);
   M.cam=(t)=>{const [a,b,z,c,d]=K(t);return [X1+a,b,z,X1+c,d,0,32,z-.12,16];};return M;}
