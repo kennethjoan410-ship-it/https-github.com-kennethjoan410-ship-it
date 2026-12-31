@@ -55,11 +55,11 @@ export function crearCielo(){
     void main(){vec2 p=(v-.5)*vec2(34.,20.);float al=v.y;vec2 w=vec2(uT*.35,uT*.02);
       float c=fb(p*.16+w*.5),c2=fb(p*.42+w+c*1.6);float nu=smoothstep(.25,.85,c*.62+c2*.5);
       vec3 co=mix(vec3(.010,.020,.046),vec3(.030,.050,.095),nu)*mix(1.25,.75,al);
-      float d=length((p-uC.xy)*vec2(.8,1.));float luz=exp(-d*.20)*(.35+1.05*nu*nu)+.16*nu;co+=uB*luz*vec3(.62,.78,1.)*1.15;
-      if(uB>.004){float s=1.+uD;vec2 q=(p-uC.xy)*.16;float dentro=smoothstep(.62,.30,q.y);float r=canal(q,0.,s,.30,.0032)*dentro;
+      float d=length((p-uC.xy)*vec2(.8,1.));float luz=exp(-d*.20)*(.35+1.05*nu*nu)+.16*nu;co+=uB*luz*vec3(.50,.70,1.)*.62;
+      if(uB>.004){float s=1.+uD;vec2 q=(p-uC.xy)*.16;float dentro=smoothstep(.62,.30,q.y);float r=canal(q,0.,s,.30,.0050)*dentro;
         /* dos ramales que nacen del canal y se apagan */
         for(int i=0;i<3;i++){float fi=float(i);float y0=.22-.26*fi-.05*uD;float k=(y0-q.y);if(k>0.){float lado=mod(fi+floor(uD),2.)<.5?1.:-1.;r+=canal(q-vec2(lado*k*(.62+.2*fi),0.),0.,s+4.+fi,.26,.0017)*smoothstep(.55,.0,k)*.55;}}
-        co+=min(r,14.)*uB*vec3(.80,.88,1.)*.55;}
+        co+=min(r,16.)*uB*vec3(.80,.88,1.)*1.25;}
       gl_FragColor=vec4(co,1.);}`}));m.frustumCulled=false;
   return {m,poner(t,b,dib,cx,cy){u.uT.value=t;u.uB.value=b;u.uD.value=dib;if(cx!==undefined)u.uC.value.set(cx,cy,0);}};}
 

@@ -64,7 +64,7 @@ export async function crearCuarto(ruta='assets/'){
   const esc=j.luz,id=(q)=>j.materiales.indexOf(q);
   const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:0});m.userData.u=u;
   m.onBeforeCompile=(s)=>{Object.assign(s.uniforms,u);
-    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aLuz,aDib;attribute float aMat;varying vec2 vLuz,vDib;varying float vMat;varying vec3 vP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvLuz=aLuz;vDib=aDib;vMat=aMat;vP=position;');
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aLuz,aDib;attribute float aMat;varying vec2 vLuz,vDib;varying float vMat;varying vec3 vP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvLuz=aLuz;vDib=aDib;vMat=aMat;vP=position;').replace('#include <project_vertex>','#include <project_vertex>\n/* paredes del pasillo vistas de canto: no se dibujan (dejaban una rayita sobre la pared) */if(position.z<-2.4&&abs(normal.x)>.9&&(position.x<.3||position.x>1.9||abs(cameraPosition.x-position.x)<.07))gl_Position=vec4(2.,2.,2.,1.);');
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
       varying vec2 vLuz,vDib;varying float vMat;varying vec3 vP;uniform sampler2D tLC,tLR,tLR2,tLV,tEsp;uniform vec3 uC,uR,uR2,uV;uniform float uEsp,uCorte;uniform vec2 uRes;float gH,gRu,gMe;${RUIDO}${PINTA(id)}
       vec3 luz(sampler2D t,float k){vec3 q=texture2D(t,vLuz).rgb;return q*q*k;}`)

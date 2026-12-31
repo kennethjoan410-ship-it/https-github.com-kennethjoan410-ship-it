@@ -75,7 +75,7 @@ export function crearGorro(){const g=new THREE.Group();const RX=[.2085,.2110],RN
   return {g,poner,mats:[m,lana]};}
 /* la cadena del gorro en el tiempo: cab(t) = matriz de la cabeza en el mundo; viento(t) = empuje. Devuelve en(t) → puntos en coordenadas de la cabeza */
 export function simulaGorro(cab,{t0=-1.2,t1=8,aire=()=>V3()}={}){const dt=1/240,n=Math.ceil((t1-t0)/dt),cada=2,G=[];const X=[],Y=[];const M=new THREE.Matrix4(),I=new THREE.Matrix4();cab(t0,M);
-  const rep=[...BASEG.map(p=>p.clone())];let d=V3(.30,.92,-.22).normalize();for(let i=2;i<GN;i++){rep.push(rep[i-1].clone().addScaledVector(d,LG));d.add(V3(.22,-.34,-.05)).normalize();}
+  const rep=[...BASEG.map(p=>p.clone())];let d=V3(-.52,.84,.04).normalize();for(let i=2;i<GN;i++){rep.push(rep[i-1].clone().addScaledVector(d,LG));d.add(V3(-.34,-.40,.03)).normalize();}
   for(let i=0;i<GN;i++){X.push(rep[i].clone().applyMatrix4(M));Y.push(X[i].clone());}const a=V3(),b=V3(),c=V3(),w=V3(),dr=V3();
   for(let k=0;k<=n;k++){const t=t0+k*dt;cab(t,M);const vi=aire(t);for(let i=0;i<2;i++){Y[i].copy(X[i]);X[i].copy(BASEG[i]).applyMatrix4(M);}
     for(let i=2;i<GN;i++){a.subVectors(X[i],Y[i]).multiplyScalar(.986);Y[i].copy(X[i]);X[i].add(a);X[i].y-=9.8*dt*dt;X[i].addScaledVector(vi,dt*dt*1.6*(i/GN));}

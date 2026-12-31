@@ -8,7 +8,7 @@ import {crearArbol,crearCielo,crearLluvia,viento,destello,rafaga} from './tormen
 import {DUR,PUM,TOP,RAYOS,CORTE,noche,abierto,pose,camara,pantufla as vuela} from './historia.js';
 import {simulaGotas,crearGotas} from './gotas.js';
 import {crearFoco} from './foco.js';
-import {crearSalpique,crearOnda} from './aireagua.js';
+import {crearSalpique,crearOnda,crearHojas} from './aireagua.js';
 import {letras} from './letras.js';
 import {crearPersonaje} from '../../../personajes/v2/personaje.js';
 import {ropaPijama,pieDescalzo,pantufla,crearGorro,simulaGorro,crearVela} from './pijama.js';
@@ -33,7 +33,7 @@ const sonda=new THREE.LightProbe();S.add(sonda);
 const cielo=crearCielo();cielo.m.position.set(-19,5.2,-1.5);cielo.m.rotation.y=PI/2;S.add(cielo.m);
 const arbol=crearArbol({semilla:5,alto:4.1,pos:[-5.4,-1.0,-1.9],nivel:7});S.add(arbol.m);
 const lluvia=crearLluvia({});S.add(lluvia.m);
-const salpique=crearSalpique({PUM});S.add(salpique.m);
+const salpique=crearSalpique({PUM});S.add(salpique.m);const hojas=crearHojas({PUM});S.add(hojas.g);
 const foco=crearFoco();foco.g.position.set(.12,2.77,-.62);S.add(foco.g);
 /* ---------- don Chepe en pijama ---------- */
 const chepe=crearPersonaje('chepe'),capa=crearGorro(),candil=crearVela(),ZAP={I:pantufla(1),D:pantufla(-1)};
@@ -41,18 +41,19 @@ const chepe=crearPersonaje('chepe'),capa=crearGorro(),candil=crearVela(),ZAP={I:
   for(const l of ['I','D']){p.root.remove(p.pie[l]);const g=new THREE.Group();g.add(pieDescalzo(l==='I'?1:-1,p.cara.pielLisa,p.cara.D.piel.piel));p.root.add(g);p.pie[l]=g;ZAP[l].matrixAutoUpdate=false;S.add(ZAP[l]);}
   for(const q of [p.root,ZAP.I,ZAP.D])q.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.frustumCulled=false;}});}
 candil.llama.castShadow=candil.llama.receiveShadow=false;S.add(chepe.root,candil.g);const GENTE=[chepe.root,candil.g,ZAP.I,ZAP.D];
-if(sin.has('chepe'))GENTE.forEach(o=>o.visible=false);if(sin.has('lluvia'))lluvia.m.visible=false;
+if(sin.has('chepe'))GENTE.forEach(o=>o.visible=false);if(sin.has('gorro'))capa.g.visible=false;if(sin.has('vela'))candil.g.visible=false;if(sin.has('ropa'))chepe.pijama.L.forEach(o=>o.visible=false);if(sin.has('zapatos'))ZAP.I.visible=ZAP.D.visible=false;if(sin.has('lluvia'))lluvia.m.visible=false;
 /* ---------- la cámara y lo que se pone encima ---------- */
 const lente=crearLente(r,w,h,{muestras:4}),aire=crearAire(r,w,h),espejo=crearEspejo(r,w,h);const NADA=new THREE.DataTexture(new Uint8Array(4),1,1);NADA.needsUpdate=true;cuarto.u.tEsp.value=NADA;
 {const G=lente.G;G.exposicion.value=1;G.brillo.value=.09;G.vineta.value=.30;G.sat.value=1.05;G.contraste.value=1.05;G.grano.value=.022;G.sombras.value.setRGB(.0006,.0018,.0052);}
 const cam=new THREE.PerspectiveCamera(50,9/16,.03,60),gotas=crearGotas(r,w,h,simulaGotas({})),onda=crearOnda(r,w,h),OLLA=V3(1.22,.15,-2.95);
 /* fuerza de cada luz: cie = noche, rayo = relámpago, lleno = cuánto alumbran las nubes, vela */
 const F={cie:num('fc',2.3),rayo:num('fr',3.4),lleno:num('fl',2.4),vela:num('fv',.42)},POSV=V3(.62,.74,-.42);
-function luces(b,k,ve){apunta(k);rayo.intensity=F.rayo*PI*b;const cc=cuarto.u;cc.uC.value.set(LC.r,LC.g,LC.b).multiplyScalar(F.cie);const R=V3(LR.r,LR.g,LR.b).multiplyScalar(F.rayo*b);cc.uR.value.copy(k?V3():R);cc.uR2.value.copy(k?R:V3());
+/* base: resplandor azul de la noche que entra por la ventana aunque no haya relámpago: así la rama siempre se adivina en la pared */
+function luces(b,k,ve,ci=1,base=0){apunta(k);rayo.intensity=F.rayo*PI*(b+base);{const m=b/(b+base+1e-6);rayo.color.setRGB(LC.r+(LR.r-LC.r)*m,LC.g+(LR.g-LC.g)*m,LC.b+(LR.b-LC.b)*m);}const cc=cuarto.u;cc.uC.value.set(LC.r,LC.g,LC.b).multiplyScalar(F.cie*ci);const R=V3(LR.r,LR.g,LR.b).multiplyScalar(F.rayo*b);cc.uR.value.copy(k?V3():R);cc.uR2.value.copy(k?R:V3());
   cc.uC.value.addScaledVector(V3(.62,.78,1),b*F.lleno);vela.intensity=F.vela*ve;cc.uV.value.set(LV.r,LV.g,LV.b).multiplyScalar(F.vela*ve/PI);}
 /* ---------- lo que rebota en el cuarto y le llega a los personajes ---------- se mide una vez con cada luz por separado y en cada cuadro se mezcla */
 let SON,ENV=[];{const UNO=V3(1,1,1),CERO=V3(),blanco=new THREE.Mesh(new THREE.PlaneGeometry(9,7),new THREE.MeshBasicMaterial({color:0xffffff}));blanco.position.set(-2.9,1.9,0);blanco.rotation.y=PI/2;S.add(blanco);
-  const quita=[...GENTE,cielo.m,arbol.m,lluvia.m,salpique.m],vis=quita.map(o=>o.visible);quita.forEach(o=>o.visible=false);const cc=cuarto.u,fondo=S.background;S.background=new THREE.Color(0);rayo.color.setRGB(1,1,1);vela.color.setRGB(1,1,1);vela.position.copy(POSV);
+  const quita=[...GENTE,cielo.m,arbol.m,lluvia.m,salpique.m,hojas.g],vis=quita.map(o=>o.visible);quita.forEach(o=>o.visible=false);const cc=cuarto.u,fondo=S.background;S.background=new THREE.Color(0);rayo.color.setRGB(1,1,1);vela.color.setRGB(1,1,1);vela.position.copy(POSV);
   const solo=(q)=>{cc.uC.value.copy(q==='cielo'?UNO:CERO);cc.uR.value.copy(q==='rayo'?UNO:CERO);cc.uR2.value.copy(q==='rayo2'?UNO:CERO);cc.uV.value.copy(q==='vela'?UNO:CERO);blanco.visible=q==='cielo';rayo.intensity=q==='rayo'||q==='rayo2'?PI:0;apunta(q==='rayo2'?1:0);vela.intensity=q==='vela'?PI:0;r.shadowMap.needsUpdate=true;};
   proy.dibuja(0,{alcance:.3});SON=crearSondas(r,S,[.30,.92,-.50],['cielo','rayo','rayo2','vela'].map(q=>[q,()=>solo(q)])).sh;
   /* reflejos para lo brillante (ojos, botones, latón): el cuarto en calma y con relámpago */
@@ -69,13 +70,13 @@ const pieEn={},pieMundo=(l)=>(u)=>{const k=l+u;if(!pieEn[k]){chepe.aplicar(pose(
 /* el aire caliente sube: la llama se inclina al revés de como se mueve la vela, y con el viento */
 const llamaEn=(u)=>{const d=.035,a=velaEn(u),b=velaEn(u-d),c=velaEn(u-2.2*d),v=a.clone().sub(b).divideScalar(d).multiplyScalar(.6).add(b.sub(c).divideScalar(1.2*d).multiplyScalar(.4)),q=viento(u,1)*.20;return V3(-v.x*.95+q+.05*Math.sin(u*13)*Math.sin(u*5.1),-cl(v.y,-.5,1.4)*.25,-v.z*.95-q*.3+.04*Math.sin(u*11+2));};
 let EST={};
-function mundo(t){const u=num('tau',noche(t)),dv=abierto(t),c=camara(t);let k=0;for(const q of RAYOS)if(u>=q.t-.05)k=q.dir;k=num('dir',k);const de=destello(RAYOS,u),b=num('rayo',de.b);
-  chepe.aplicar(pose(u));mundoDe();capa.poner(borla(u));for(const l of ['I','D']){ZAP[l].matrix.copy(vuela(l,u,pieMundo(l))||chepe.pie[l].matrixWorld);ZAP[l].matrixWorldNeedsUpdate=true;}
+function mundo(t){const u=num('tau',noche(t)),dv=abierto(t),c=camara(t);let k=t<CORTE.adentro?1:t>=CORTE.regresa+.45||u>=RAYOS[RAYOS.length-1].t-.002?1:0;k=num('dir',k);const de=destello(RAYOS,u),b=num('rayo',de.b);
+  {const q=u-PUM,E=chepe.pijama.EX;E.t=u;E.vuelo=q>0?ss(.24,.50,q)*.95:0;}chepe.aplicar(pose(u));mundoDe();capa.poner(borla(u));for(const l of ['I','D']){ZAP[l].matrix.copy(vuela(l,u,pieMundo(l))||chepe.pie[l].matrixWorld);ZAP[l].matrixWorldNeedsUpdate=true;}
   candil.g.position.copy(mano());const L=llamaEn(u);candil.g.rotation.set(-.03-cl(L.z,-1,1)*.10,0,cl(L.x,-1,1)*.12);candil.g.updateMatrixWorld(true);
   const pa=.90+.10*Math.sin(u*23.1)*Math.sin(u*7.3+1)+.05*Math.sin(u*41);candil.u.uDo.value.copy(L);candil.u.uT.value=u;candil.u.uAl.value=.078*(1+.10*Math.sin(u*9.1)+.12*cl(-L.y*2,-1,1))*pa;candil.u.uF.value=pa;candil.uL.value=pa;
   vela.position.set(0,.215,0).applyMatrix4(candil.g.matrixWorld).addScaledVector(L,.022);
   const al=ss(3.0,5.3,u),ci=ss(3.9,5.1,u)*(.75+.25*Math.sin(u*2.2));proy.dibuja(u,{alcance:k?.15:al,cierra:k?.1:ci,borroso:c.vidrio?7:5.5});
-  luces(b,k,pa);ambiente(b);cielo.poner(u,b,de.dib,-2.85,1.2);arbol.mueve(u);foco.mueve(u);lluvia.poner(u,Math.max(dv,.0004),new THREE.Color(.10,.15,.24).multiplyScalar(1+b*5),V3(1.6*rafaga(u),0,.5));salpique.poner(u,dv,rafaga(u),{b,LR,LV:new THREE.Color(LV.r,LV.g,LV.b).multiplyScalar(F.vela*pa/PI),am:new THREE.Color(LC.r,LC.g,LC.b).multiplyScalar(F.cie*.10),vela:vela.position,velaEn});EST={u,b,k,c,dv,pa};}
+  luces(b,k,pa,c.cie||1,num('base',c.base??.05));ambiente(b);cielo.poner(u,b,de.dib,-2.85,1.2);arbol.mueve(u);foco.mueve(u);hojas.mueve(u);lluvia.poner(u,Math.max(dv,.0004),new THREE.Color(.10,.15,.24).multiplyScalar(1+b*5),V3(1.6*rafaga(u),0,.5));salpique.poner(u,dv,rafaga(u),{b,LR,LV:new THREE.Color(LV.r,LV.g,LV.b).multiplyScalar(F.vela*pa/PI),am:new THREE.Color(LC.r,LC.g,LC.b).multiplyScalar(F.cie*.10),vela:vela.position,velaEn});EST={u,b,k,c,dv,pa};}
 /* ---------- un cuadro ---------- donde algo se mueve muy rápido se promedian varios instantes: así sale el barrido natural de una cámara */
 const VS='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',TMP=new THREE.WebGLRenderTarget(w,h,{depthBuffer:false}),SUMA=new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,depthBuffer:false});
 const copia=new FullScreenQuad(new THREE.ShaderMaterial({uniforms:{t:{value:null},g:{value:1},f:{value:1}},vertexShader:VS,fragmentShader:'varying vec2 v;uniform sampler2D t;uniform float g,f;void main(){gl_FragColor=vec4(pow(max(texture2D(t,v).rgb,0.),vec3(g))*f,1.);}',depthTest:false,depthWrite:false,toneMapped:false,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,blendEquation:THREE.AddEquation}));
@@ -88,7 +89,7 @@ function una(t,destino){mundo(t);const {u,c}=EST;r.shadowMap.needsUpdate=true;
   if(!sin.has('espejo')){const cc=cuarto.u;cc.uEsp.value=0;cc.tEsp.value=NADA;espejo.toma(S,cam,()=>{cc.uCorte.value=.001;},()=>{cc.uCorte.value=-100;});cc.uEsp.value=1;cc.tEsp.value=espejo.tex;}
   lente.G.t.value=t;lente.G.exposicion.value=c.exp||1;lente.dibujar(S,cam,{destino,foco:num('foco',c.foco),apertura:sin.has('dof')?0:num('ap',c.ap),maximo:c.max,ao:.55,radioAO:.07,umbral:1.2,agua:(A,d,q)=>{let co=A.texture,pr=d;if(!sin.has('aire'))co=aire.pinta(co,d,q,rayo,{uDen:num('den',c.den),uG:.35,uT:u,uVe:vela.position,uVC:V3(LV.r,LV.g,LV.b).multiplyScalar(F.vela*.35*EST.pa),uAm:V3(LC.r,LC.g,LC.b).multiplyScalar(F.cie*.10),uVi:V3(.05,.02,0)});
     {const q=u-PUM,R=343*q;if(q>0&&R<9)co=onda.pinta(co,pr,cam,OLLA,R,1/(1+R*.10));}
-    if(c.vidrio)co=gotas.pinta(u,co,{b:EST.b,LR,am:new THREE.Color(LC.r,LC.g,LC.b).multiplyScalar(F.cie*.075),f:c.enfoca,radio:c.radio});return {color:co,prof:pr};}});}
+    if(c.vidrio)co=gotas.pinta(u,co,{b:EST.b,LR,am:new THREE.Color(LC.r,LC.g,LC.b).multiplyScalar(F.cie*.075),f:c.enfoca,radio:c.radio,em:c.em});return {color:co,prof:pr};}});}
 /* para revisar: la silueta que proyecta la ventana */
 const verProy=new FullScreenQuad(new THREE.ShaderMaterial({uniforms:{t:{value:null}},vertexShader:VS,fragmentShader:'varying vec2 v;uniform sampler2D t;void main(){vec2 u=vec2(v.x,(v.y-.5)*16./9.+.5);gl_FragColor=vec4(pow(texture2D(t,u).rgb*.6,vec3(.45))*step(abs(u.y-.5),.5),1.);}'}));
 window.DUR=DUR;window.renderAt=async(t)=>{const a=performance.now();if(Q.has('proy')){proy.dibuja(t,{alcance:num('alc',0),cierra:num('cie',0)});verProy.material.uniforms.t.value=proy.tex;r.setRenderTarget(null);verProy.render(r);x.drawImage(gl,0,0);return;}
