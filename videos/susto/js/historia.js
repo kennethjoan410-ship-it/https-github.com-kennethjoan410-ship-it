@@ -73,7 +73,7 @@ export function camara(t){const u=noche(t);const o={foco:2,ap:5,max:16,den:.032,
   if(t<CORTE.adentro){/* desde afuera: la cámara gira alrededor de un punto del vidrio para seguirlo sin que se atraviese el marco */const f=ss(1.05,2.05,t),T=V3(.30,.93,cuerpoZ(u-.12)+.06),P=V3(-2.098,1.10,-.392),d=P.clone().sub(T).normalize();const l=lerp(.50,.44,t/3);o.pos=[P.x+d.x*l,P.y+d.y*l,P.z+d.z*l];o.a=[T.x,T.y,T.z];o.fov=lerp(37,35.5,t/3);o.vidrio=1;o.enfoca=f;o.radio=54;o.ap=0;o.foco=3;o.den=.008;o.exp=1.32;o.em=lerp(1,.60,f);return o;}
   /* adentro: se acerca despacio; en el golpe la cámara también brinca */
   const B=(tt)=>{const k=ss(0,1,cl((tt-3)/2.6));return {pos:[lerp(.16,.20,k),lerp(1.00,1.03,k),lerp(2.42,1.72,k)],a:[lerp(.16,.24,k),lerp(.98,1.00,k),-1.0],fov:lerp(50,48,k)};};
-  if(t<CORTE.vuelta){Object.assign(o,B(Math.min(t,PUM+.1)));o.foco=o.pos[2]+.42;o.exp=1.45;o.cie=1.45;o.agita=t>PUM?.030*Math.exp(-(t-PUM)*7):0;return o;}
+  if(t<CORTE.vuelta){Object.assign(o,B(Math.min(t,PUM+.1)));o.foco=o.pos[2]+.42;o.exp=lerp(1.74,1.45,ss(PUM-.32,PUM+.04,t));o.cie=1.45;o.agita=t>PUM?.030*Math.exp(-(t-PUM)*7):0;return o;}
   /* media vuelta alrededor de él hasta ver la ventana; la pared de la derecha se quita sola (como en los estudios de cine) */
   const vuelta=(k)=>{const e=k*k*k*(k*(k*6-15)+10),an=lerp(-.044,1.40,e),ra=lerp(2.27,2.66,e);return {pos:[.30+Math.sin(an)*ra,lerp(1.03,.98,e),-.55+Math.cos(an)*ra],a:[lerp(.24,-.40,e),lerp(1.0,1.08,e),lerp(-1.0,-.47,e)],fov:lerp(48,45,e)};};
   if(t<CORTE.regresa){const k=cl((t-CORTE.vuelta)/(CORTE.regresa-CORTE.vuelta-.25));Object.assign(o,vuelta(k));o.foco=Math.hypot(o.pos[0]-.30,o.pos[2]+.55)-.12;o.ap=4;o.den=lerp(.030,.010,k);o.exp=lerp(1.45,1.12,ss(0,.6,k));o.cie=lerp(1.45,1.1,ss(0,.6,k));return o;}
