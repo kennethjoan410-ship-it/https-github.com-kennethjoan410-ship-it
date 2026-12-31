@@ -1,0 +1,21 @@
+# Cuaderno de lo aprendido viendo videos
+
+Antes de cada video nuevo se estudian videos de la web con licencia libre, se **miden** con programas (no «a ojo») y lo que sale se usa en el motor. De esos videos no se copia nada: ni imágenes, ni sonido, ni personajes. Solo se aprende cómo se mueven y cómo se iluminan las cosas.
+
+## 1. La noche de tormenta (para «El susto, milésima por milésima»)
+
+| Qué se estudió | Licencia | Qué se midió | Dónde se usa |
+|---|---|---|---|
+| [Sprite Fright](https://archive.org/details/sprite-fright-2021), Blender Studio, 2021 | CC BY 4.0 | La noche **no es negra, es azul** (sombras cerca de RGB 6, 14, 22): de 70 a 98 % de la imagen es fría y de 1 a 16 % es cálida, con **una sola** luz cálida. Los ojos son lo más brillante. Entre el personaje y el fondo siempre hay un poco de neblina. 89 tomas; la mitad dura menos de 4.2 segundos. | Color de la noche, la vela como única luz cálida, luz con polvo entre don Chepe y la pared |
+| [Lluvia en la ventana y árboles con viento](https://archive.org/details/Flickr-24652601711), Mark Mutti | CC BY 2.0 | Las ramas se mecen **lento**: entre 0.13 y 0.5 veces por segundo (lo normal, una vez cada 3.7 segundos). Las ráfagas cambian de fuerza hasta 7.5 veces en 10 a 30 segundos. El viento **cruza**: llega a un lado del árbol 0.25 segundos antes que al otro. | Un solo viento para todo: ramas, sombras, cortina, lluvia, llama y gorro |
+| [Gotas en la ventana](https://archive.org/details/raindropsonwindow), Erik Furulund | CC BY 4.0 | 814 carreras de gotas: pasan **46 % del tiempo quietas**, luego corren de golpe (la mitad a menos de 0.07 pantallas por segundo y una de cada cien a 0.87). Bajan en zigzag, no en línea recta. | Las gotas del vidrio en la primera toma |
+| [Lluvia que corre por el vidrio](https://archive.org/details/rain-flowing-over-window-glass), Karel Kulhavý | CC BY-SA 4.0 | Quietas 52 % del tiempo; zigzag de 0.23. | Igual que la anterior: confirma los números |
+| [Rayo en cámara lenta](https://archive.org/details/IMB_SF_R28_C7), Ivan Bridgewater | CC BY 3.0 | Un relámpago no es **un** destello: fueron tres en el mismo lugar, con el dibujo del rayo un poco distinto cada vez y brillo de 110, 12 y 23. | El relámpago parpadea 2 o 3 veces y su dibujo cambia |
+
+### Reglas que quedaron
+
+- Noche azul, con una luz cálida que se mueve. Para verse bien en el celular, más clara que la del cine: el gris de en medio entre 35 y 45 (de 255) y los brillos arriba de 235.
+- El viento se calcula **una sola vez** y todo lo obedece; así nada se mueve por su cuenta.
+- Lo que está lejos de la pared hace sombra borrosa; lo que está cerca, sombra marcada.
+- Las gotas se quedan quietas casi la mitad del tiempo. Si todas corren al mismo tiempo, se ve falso.
+- El relámpago parpadea, pero nunca más de 3 veces por segundo, para no molestar a personas sensibles a los destellos.

@@ -53,5 +53,5 @@ export function crearLente(r,W,H,{muestras=4}={}){
     if(ao>0){pasa(mO,O);pasa(mO2,O2);}mB.uniforms.uAO.value=ao;mF.uniforms.uAO.value=ao;mB.uniforms.uFo.value=o.foco??2;mB.uniforms.uA.value=ap;mB.uniforms.uM.value=mx;mC.uniforms.uM.value=mx;pasa(mB,B);const dof=ap>0.2;if(dof){pasa(mT1,T1);pasa(mT2,T2);pasa(mC,C);}mF.uniforms.uDof.value=dof?1:0;
     let src=dof?C:B;for(let i=0;i<NB;i++){mD.uniforms.tI.value=src.texture;mD.uniforms.uPx.value.set(1/src.width,1/src.height);mD.uniforms.uK.value=i?0:1;mD.uniforms.uU.value=o.umbral??0.95;pasa(mD,D[i]);src=D[i];}
     let pr=D[NB-1];for(let i=NB-2;i>=0;i--){mU.uniforms.tI.value=D[i].texture;mU.uniforms.tP.value=pr.texture;mU.uniforms.uPx.value.set(1/pr.width,1/pr.height);mU.uniforms.uK.value=1.0;pasa(mU,U[i]);pr=U[i];}
-    pasa(mF,null);}
+    pasa(mF,o.destino||null);/* o.destino: guardar la imagen en vez de mandarla a la pantalla (para promediar varios instantes) */}
   return {dibujar,G,A};}
