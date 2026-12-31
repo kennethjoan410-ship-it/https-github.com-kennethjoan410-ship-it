@@ -39,3 +39,7 @@ Antes de cada video nuevo se estudian videos de la web con licencia libre, se **
 - Si un personaje cambia de lugar para la toma siguiente, el cambio va **en el corte**, no un instante antes: si no, desaparece dos cuadros.
 - El sonido de un latido o de un huesito es muy grave y la bocina de un celular no lo toca. Hay que darle «cuerpo» entre 200 y 1500 hercios y medirlo en esa banda, no con audífonos.
 - La voz se empareja midiendo cada frase como se oye en un celular; lo demás se agacha un poquito **antes** de que empiece a hablar.
+- Lo que va pegado a algo que se mueve (los tubos del corazón) tiene que **viajar con él**: la punta sigue al corazón completa y el resto se va soltando de a poco. Si no, en cada latido se separa.
+- Si un tubo se ve plano como listón, es que se está dibujando por dentro. Se voltea y ya se ve redondo.
+- Una luz roja que gira también cuenta como destello, aunque no parpadee. Se mide con la regla de seguridad (no más de 3 por segundo en una cuarta parte de la imagen) y, si se pasa, **se baja la velocidad de la vuelta**: aquí de 1.15 a 0.62 vueltas por segundo. Bajarle solo el brillo no alcanzó.
+- Una cosa que cae encima de alguien (la olla de Canelo) se detiene donde toca de verdad: se inclina y descansa en la nariz. Antes de dibujarla se calcula si cabe; si entra derecha hasta los ojos, atraviesa la cabeza.

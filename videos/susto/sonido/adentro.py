@@ -45,8 +45,8 @@ def arma(E):
     for t0,p,f0,f1 in ((21.24,-.7,900,380),(21.60,.75,1300,480),(21.93,-.75,1000,420),(22.22,.7,1500,560),(22.46,-.5,1200,620)): P('cerebro',zas(.34,f0,f1,.8),t0,-12,pan=p)
     P('cerebro',chispas(8.2,16,16,1500,9000,s=8),21.30,-20,pan=-.2);P('cerebro',chispas(8.2,16,16,1500,9000,s=9),21.30,-20,pan=.3);t=tt(1.64);P('cerebro',norma(np.sin(TAU*np.cumsum(110*(4**(t/1.64)))/SR)*(t/1.64)+.4*ruido(1.64,200,1600)*(t/1.64)**2),21.12,-21,fo=.02)
     P('cerebro',hueco(74,.4,11,.8),22.74,-7);P('cerebro',campana(880,1.0,5),22.74,-15)
-    # ---------- la alarma ---------- la sirena sube y baja con la misma vuelta de la luz (1.15 por segundo)
-    a,b=ALARMA,28.45;n=int((b-a)*SR);t=np.arange(n)/SR;lf=.5-.5*np.cos(TAU*1.15*t);fr=520+520*lf**.8;fa=TAU*np.cumsum(fr)/SR;si=np.tanh(2.2*np.sin(fa)+.5*np.sin(2*fa+.4));si=fil(fil(si,'low',2600),'high',380);le=fil(si,'low',520)*1.5;k=ss(26.24,26.36,a+t)*(1-ss(28.40,28.45,a+t));e=np.minimum(1,t/.03)*(1-.55*ss(24.10,24.30,a+t));P('cerebro',norma(si*(1-k)+le*k*.5)*e,a,-15,fo=.03)
+    # ---------- la alarma ---------- la sirena sube y baja con la misma vuelta de la luz (0.62 por segundo)
+    a,b=ALARMA,28.45;n=int((b-a)*SR);t=np.arange(n)/SR;lf=.5-.5*np.cos(TAU*.62*t);fr=520+520*lf**.8;fa=TAU*np.cumsum(fr)/SR;si=np.tanh(2.2*np.sin(fa)+.5*np.sin(2*fa+.4));si=fil(fil(si,'low',2600),'high',380);le=fil(si,'low',520)*1.5;k=ss(26.24,26.36,a+t)*(1-ss(28.40,28.45,a+t));e=np.minimum(1,t/.03)*(1-.55*ss(24.10,24.30,a+t));P('cerebro',norma(si*(1-k)+le*k*.5)*e,a,-15,fo=.03)
     P('cerebro',E['timbre'],ALARMA,-20,fin=1.35,tono=1.1,pan=-.3,fo=.2);P('cerebro',E['pito1'],ALARMA+.30,-13,fin=.76,fo=.06,pan=.1)
     for i,q in enumerate(PEL): P('cerebro',hueco(70+8*i,.42,10),q-.01,-8+i);P('cerebro',norma(ruido(.12,900,7000)*np.exp(-tt(.12)*36)),q-.01,-20)
     # ---------- el rompecabezas a medias ----------
