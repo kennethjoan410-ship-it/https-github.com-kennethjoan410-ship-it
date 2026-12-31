@@ -65,10 +65,10 @@ export function letras(x,t,u,k){
   for(const g of SUB){const a=g.R[0][0][0]-.05;if(t<a||t>g.hasta)continue;const f=ss(g.hasta-.09,g.hasta,t);x.save();x.globalAlpha=1-f;g.R.forEach((P,i)=>renglon(x,k,P,g.y+(i-(g.R.length-1)/2)*g.ta*1.14-14*f,g.ta,t,1));x.restore();}
   /* tac… tac… tac… junto a la puerta: cada vez más cerca */
   tacs(x,k,t,[[TAC1[0],810,640,74],[TAC1[1],858,770,92],[TAC1[2],800,560,112]]);tacs(x,k,t,[[TAC2[0],770,600,84,.8],[TAC2[1],700,1180,108,.8],[TAC2[2],560,1330,150,.8]]);
-  /* ¡PUM! */{const q=t-PUM;if(q>=0&&q<.52){const e=(1+.40*Math.exp(-q*16))*(1-ss(.40,.52,q));x.save();x.globalAlpha=1-ss(.38,.52,q);palabra(x,k,'¡PUM!',540+14*Math.sin(q*90)*Math.exp(-q*8),430+10*Math.cos(q*80)*Math.exp(-q*8),250,e,AMA,-.07,'#7a1410');x.restore();}}
+  /* ¡PUM! */{const q=t-PUM;if(q>=0&&q<.52){const e=(1+.40*Math.exp(-q*16))*(1-ss(.40,.52,q));x.save();x.globalAlpha=1-ss(.38,.52,q);palabra(x,k,'¡PUM!',540+14*Math.sin(q*90)*Math.exp(-q*8),512+10*Math.cos(q*80)*Math.exp(-q*8),250,e,AMA,-.07,'#7a1410');x.restore();}}
   /* Almendra grita */
   [[0,430,430,140,-.09],[1,600,520,146,.07],[2,540,420,156,-.04]].forEach(([i,X,Y,ta,g])=>{const a=W('peligro',i)-.03,b=i<2?W('peligro',i+1)-.05:26.44,q=t-a;if(q<0||t>b)return;const tm=7*Math.min(1,ta/170);palabra(x,k,'¡PELIGRO!',lerp(540,X,.55)+tm*Math.sin(t*83),Y+tm*Math.cos(t*97),Math.min(ta,176),(1+.30*Math.exp(-q*18))*(1-ss(b-.08,b,t)),i===1?'#ffffff':AMA,g+.015*Math.sin(t*61),'#8f1009');});
-  {const a=W('adrenalina',0)-.03,b=C.rinon-.02,q=t-a;if(q>=0&&t<b)palabra(x,k,'¡ADRENALINA!',540+5*Math.sin(t*70)*Math.exp(-q*3),1440,142,(1+.35*Math.exp(-q*16))*(1-ss(b-.08,b,t)),AMA,-.045,'#7a3a06');}
+  {const a=W('adrenalina',0)-.03,b=C.rinon-.02,q=t-a;if(q>=0&&t<b)palabra(x,k,'¡ADRENALINA!',540+5*Math.sin(t*70)*Math.exp(-q*3),1440,122,(1+.26*Math.exp(-q*16))*(1-ss(b-.08,b,t)),AMA,-.045,'#7a3a06');}
   /* los cronómetros: el primero cuenta desde el golpe; el segundo, desde que ve la cara */
   if(t>PUM+.20&&t<C.lupe)crono(x,k,brinco(t-PUM-.20)*(1-ss(C.lupe-.12,C.lupe,t)),t>PUM+.34&&t<C.regresa?Math.min(.5,u-PUM>.49?.5:u-PUM):u-PUM,'desde el golpe');
   if(t>CLIC+.10&&t<24.30){const q=.074*cl((t-C.ojo)/(ALARMA-C.ojo)),al=t>ALARMA?Math.exp(-(t-ALARMA)*2.2):0;crono(x,k,brinco(t-CLIC-.10)*(1-ss(24.16,24.28,t)),q,'desde que ves la cara',al);}
