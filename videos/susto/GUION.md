@@ -1,23 +1,25 @@
 # Guion: «3:07 a. m.: algo camina en tu cocina» (menos de 60 segundos)
 
-Estado: prueba de 12 segundos con sonido, sin voces. El video completo se hace cuando se apruebe.
+Estado: video completo, 53.9 segundos, con voz, música y efectos. Queda en `videos/reels/algo-camina-en-tu-cocina/`.
 
-**La idea:** una noche de tormenta, un ruido en la cocina y un brinco. En el instante del susto el tiempo se detiene, y un cronómetro que cuenta milésimas enseña todo lo que el cuerpo ya hizo sin pedir permiso. Es una historia de miedo que termina en risa, y lo que explica es de verdad.
+**La idea:** una noche de tormenta, un ruido en la cocina y un brinco. En el instante del susto el tiempo se detiene, y un cronómetro que cuenta milésimas enseña lo que el cuerpo hace sin pedir permiso. Es una historia de miedo que termina en risa, y lo que explica es de verdad. La tormenta de adentro del cuerpo es igual a la de afuera: relámpagos en los nervios, viento en los pulmones, truenos en el corazón.
 
-- **N** = narrador que le habla a quien mira («tu cocina», «tu cuerpo») · **A** = Almendra, la alarma del cerebro, personaje nuevo (la amígdala se llama así porque tiene forma de almendra) · Don Chepe actúa sin hablar: es él quien se asusta · Lupe aparece con la cara asustada · Canelo es el «monstruo».
-- Lo que lo hace distinto: una sola noche con los mismos personajes de siempre, y todo pasa dentro de medio segundo.
+- **N** = narrador que le habla a quien mira («tu cocina», «tu cuerpo») · **A** = Almendra, la alarma del cerebro (la amígdala se llama así porque tiene forma de almendra) · Don Chepe, Lupe y Canelo actúan sin hablar.
+- Voz: vidIQ, 9 créditos. Narrador «Francisco»; Almendra es «Andrea» pasada por `sonido/voces.py` para que suene chiquita. El segundo exacto de cada palabra está en `tiempos.json`.
 
-| Parte | Quién | Qué dice | Qué se ve |
+| Segundo | Quién | Qué dice | Qué se ve |
 |---|---|---|---|
-| Gancho | N (en secreto) | Tres de la mañana. Y algo… camina en tu cocina. | Desde afuera, detrás de un vidrio con lluvia, Don Chepe camina de puntillas con una candela. Un abrigo parece una persona. Tac… tac… tac… y la sombra de una garra en la pared |
-| ¡PUM! | N | Paremos el tiempo. En este susto, tu cuerpo acaba de hacer algo perfecto. | Brinca y todo se congela: gotas, hojas, el rayo, la pantufla en el aire. La cámara da la vuelta. El cronómetro marca 0.500 y regresa a cero |
-| El oído | N | El ruido mueve el hueso más pequeño que tienes: tres milímetros. | La onda cruza el cuarto y le pasa por la cara (0.008). Por dentro del oído, el estribo al lado de un grano de arroz |
-| Los párpados | N | En treinta milésimas, tus párpados ya tienen la orden de cerrarse. | La orden viaja como una chispa y los ojos se aprietan |
-| La alarma | N / A / N | Ves una cara asustada… y en setenta y cuatro, suena la alarma de tu cerebro. / ¡Peligro! ¡Peligro! / Y tú ni sabes qué viste. | Lupe en la puerta con cara de susto. Adentro del cerebro, Almendra brinca y jala la sirena mientras la foto todavía se está armando |
-| La adrenalina | A / N | ¡Adrenalina! / Tu corazón acelera. Tus pulmones se abren. Y tu pupila, a oscuras, crece hasta ocho milímetros. | Dos sombreritos encima de los riñones la sueltan; el corazón corre, se abren los caminitos del aire y la pupila crece con una regla al lado |
-| Los pelitos | N | Cada pelito tiene su músculo y se para, como a los gatos, para verse más grande. | Un musculito jala un pelo del brazo; Canelo, inflado como peluche |
-| El monstruo | N | Todo listo para pelear con un monstruo… El monstruo quería pan. | El tiempo vuelve, el rayo dibuja un monstruo en la pared… y es Canelo con una olla en la cabeza |
-| Se repite | N (en secreto) | Pero si Canelo está aquí… ¿quién camina en la cocina? | Todos voltean a ver. Tac… tac… tac… y se cierran los párpados: el video da la vuelta sin corte |
+| 0 | N (en secreto) | Tres de la mañana. Y algo… camina en tu cocina. | Detrás de un vidrio con lluvia, Don Chepe camina de puntillas con una candela. Tac… tac… tac… y la sombra de una garra en la pared |
+| 5.9 | N | Paremos el tiempo. En este susto, tu cuerpo acaba de hacer algo perfecto. | ¡PUM! Brinca y todo se congela: gotas, hojas, el rayo, la pantufla en el aire. La cámara da la vuelta. El cronómetro marca 0.500 y regresa a cero |
+| 10.8 | N | El ruido mueve el hueso más pequeño que tienes: mide tres milímetros. | Clavado en la oreja; el tímpano, los tres huesitos y el estribo junto a una regla y un grano de arroz |
+| 15 | N | En unas treinta milésimas, tus párpados ya tienen la orden de cerrarse. | La orden viaja como un relámpago por la cara y los ojos se aprietan |
+| 18.9 | N / A / N | Ves una cara asustada… y en setenta y cuatro milésimas, ¡suena la alarma de tu cerebro! / ¡Peligro, peligro, peligro! / Y tú… ni sabes qué viste. | Abre los ojos: Lupe con la linterna. La foto vuela por el cerebro, Almendra prende la sirena y el rompecabezas de la foto todavía se está armando |
+| 28.6 | A / N | ¡Adrenalina! / Tu corazón acelera. Se abren los caminos del aire. Y tu pupila, a oscuras, puede crecer hasta ocho milímetros. | El botón, los sombreritos de los riñones, el corazón que corre, el túnel de aire y la pupila con su medida |
+| 37.7 | N | Cada pelito tiene su propio músculo, ¡y se para! Truco de animal peludo: verse más grande. | Un musculito jala el pelo y se para todo el brazo; un gatito mojado se esponja en una rama |
+| 44 | N | Todo listo para pelear con un monstruo… que solo quería pan. | Don Chepe con su pantufla y la sombra del monstruo… que es Canelo con una olla en la cabeza |
+| 49 | N (en secreto) | Pero si Canelo está aquí… ¿quién camina en la cocina? | Todos voltean: dos ojos verdes en la cocina. Tac… tac… tac… se apaga la linterna y se cierran los párpados: el video da la vuelta sin corte |
+
+Sorpresa escondida: en el último segundo se oye muy bajito un «miau» (el gatito de la rama). Es la pista del comentario fijado.
 
 ## Reglas del cronómetro (para no inventar)
 
@@ -43,6 +45,8 @@ Estado: prueba de 12 segundos con sonido, sin voces. El video completo se hace c
 - `blender/`: el cuarto en 3D (`cuarto.py`), su luz calculada (`luz.py`) y el paquete para la página (`empaca.py`).
 - `js/historia.js`: el reloj de la historia (dónde se frena, cuándo regresa y la cámara lenta), los rayos, las cámaras y la actuación. **Todo se calcula a partir del segundo**: por eso se puede congelar y regresar.
 - `js/tormenta.js` (viento por ráfagas, árbol, cielo, rayos y lluvia), `js/gotas.js` (gotas en el vidrio que se juntan, bajan en zigzag y voltean lo que hay atrás), `js/aire.js` (la sombra de la garra, la luz que se ve en el aire y el reflejo del piso), `js/aireagua.js` (gotas y hojas congeladas y la onda del sonido), `js/foco.js` (el foco que se mece), `js/pijama.js` (ropa, gorro, candela y pantuflas), `js/letras.js` (subtítulos y cronómetro).
-- Sonido: `python3 -B sonido/prueba.py <carpeta de efectos> <carpeta de trabajo> assets/audio.m4a`. Lee el mismo reloj que la imagen: cuando el tiempo se frena, el ruido se frena; cuando regresa, suena al revés. La música es original.
-- Video: `node personajes/estudio/exportar.js videos/susto 12 <salida.mp4> 4`.
+- `js/principal.js` pasa de una escena a otra; cada lugar del cuerpo tiene su archivo en `js/adentro/` (oído, cerebro, riñón, corazón, bronquio, pupila y pelo), `js/acto2.js` es la segunda parte en el cuarto y `js/gato.js` el gatito. Almendra vive en `personajes/v2/almendra.js`.
+- Antes de abrir la página por primera vez hay que hornear los huesitos del oído (5 segundos, desde la raíz del repo): `node videos/susto/hornea/hornea.mjs oido`.
+- Sonido completo (20 segundos, desde `sonido/`): `python3 -B mezcla.py <voz.npy> <carpetas de efectos separadas con :> <carpeta de trabajo> ../assets/audio.m4a`. `cuarto.py` es la noche y sigue el mismo reloj que la imagen: cuando el tiempo se frena, el ruido se frena; cuando regresa, suena al revés. `adentro.py` son los efectos de cada escena, `musica.py` la música original (el tema de «los pasitos», que se disfraza en cada lugar) y `mezcla.py` pone la voz al frente. `prueba.py` es la mezcla de la primera prueba de 12 segundos.
+- Video: `node personajes/estudio/exportar.js videos/susto 53.9 <salida.mp4> 4`.
 - Lo aprendido de videos de la web está en `personajes/estudio/APRENDIDO.md`.

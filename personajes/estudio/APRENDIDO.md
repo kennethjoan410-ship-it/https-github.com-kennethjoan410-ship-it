@@ -22,3 +22,20 @@ Antes de cada video nuevo se estudian videos de la web con licencia libre, se **
 - El trueno llega **después** de la luz, y si la tormenta se acerca llega cada vez más pronto (en la prueba: 0.80, 0.70 y 0.60 segundos).
 - Una gota es un lente: adentro se ve lo de atrás **al revés**. Con eso solo ya deja de parecer una bolita pintada.
 - Si se quiere congelar o regresar el tiempo, todo (ropa, gorro, llama, hojas, lluvia y también el sonido) tiene que calcularse a partir del segundo, nunca «sumando cuadro por cuadro».
+
+## 2. Adentro del cuerpo (para el video completo de «3:07 a. m.»)
+
+| Qué se estudió | Licencia | Qué se midió | Dónde se usa |
+|---|---|---|---|
+| [How the Ear Functions](https://archive.org/details/HowtheEa1940), Karl Kurt Bosse, 1940 | Dominio público | El sonido se dibuja como **franjas suaves de luz** que cruzan el canal. Martillo y yunque se mecen juntos, como una sola palanca, y el estribo empuja como un émbolo. Se mueven 1.6 veces por segundo mientras las franjas pasan 3 veces por segundo. Fondo oscuro y orillas brillantes. | La onda que entra a la oreja y el vaivén de los huesitos (`js/adentro/oido.js`) |
+| [Heart and Circulation](https://archive.org/details/Heartand1937), ERPI Classroom Films, 1937 | Dominio público | El corazón **no late como globo**: se acorta 17 % a lo alto y 16 % a lo ancho, y se queda quieto un momento tanto lleno como apretado. Apretar tarda casi lo mismo que llenarse. | El latido con pausas (`js/adentro/corazon.js`) |
+
+### Reglas que quedaron
+
+- Adentro del cuerpo no hay «cielo»: la luz viene de una sola orilla, el fondo se pierde en lo oscuro y las orillas de la carne brillan como si la luz la atravesara.
+- El clima sigue adentro: el mismo relámpago, el mismo viento y el mismo polvo que en el cuarto. Así el viaje se siente una sola noche y no ocho dibujos pegados.
+- El pelo se hace con capas de piel. Con pocas capas se le ven puntitos; con el doble (y más juntas en la punta) cada pelo sale continuo. Mojado: pelo corto, junto y para abajo, con brillo de agua.
+- Si algo transparente (una regla, un vidrio) no deja su profundidad, el lente lo desenfoca por partes.
+- Si un personaje cambia de lugar para la toma siguiente, el cambio va **en el corte**, no un instante antes: si no, desaparece dos cuadros.
+- El sonido de un latido o de un huesito es muy grave y la bocina de un celular no lo toca. Hay que darle «cuerpo» entre 200 y 1500 hercios y medirlo en esa banda, no con audífonos.
+- La voz se empareja midiendo cada frase como se oye en un celular; lo demás se agacha un poquito **antes** de que empiece a hablar.

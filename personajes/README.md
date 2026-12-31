@@ -1,6 +1,6 @@
 # Personajes de la serie «Así funciona por dentro»
 
-Don Chepe sale en cada video nuevo, casi siempre con Lupe, y a veces llega alguien más: Tavo (su aprendiz), Soledad (invitada) o Canelo, el perro de Don Chepe. En cada episodio se ven un poco mejor que en el anterior.
+Don Chepe sale en cada video nuevo, casi siempre con Lupe, y a veces llega alguien más: Tavo (su aprendiz), Soledad (invitada), Canelo, el perro de Don Chepe, o Almendra, la alarma del cerebro. En cada episodio se ven un poco mejor que en el anterior.
 
 ![Lupe, Don Chepe y Canelo](ficha_ep4.jpg)
 
@@ -59,6 +59,14 @@ Mejorar a los personajes es hacerlos más tiernos y mejor acabados. Se probó un
 
 **Trompo, el elefante:** `v2/elefante.js`. Elefantito de peluche que aparece cuando hay que enseñar cuánto pesa o empuja algo. No habla: trompetea.
 
+## Almendra, la alarma del cerebro (desde «3:07 a. m.»)
+
+- **Aspecto:** almendra redondita con casco rojo de bombera (con sirena), guantes blancos, botas y un silbato dorado colgado. Vive adentro del cerebro.
+- **Personalidad:** exagerada y valiente: primero grita y después averigua. Aprieta el botón de la adrenalina con las dos manos.
+- **De dónde sale:** la amígdala, la parte del cerebro que avisa del peligro, se llama así por la palabra griega para «almendra».
+- **Voz:** «Andrea» (vidIQ), voiceId `qHkrJuifPpn95wK3rm2A`, más aguda con `videos/susto/sonido/voces.py` (tono ×1.17).
+- **Código:** `v2/almendra.js`.
+
 ## Soledad, la gótica (invitada)
 
 ![Soledad y Don Chepe gótico](ficha_goticos.jpg)
@@ -97,6 +105,7 @@ Mejorar a los personajes es hacerlos más tiernos y mejor acabados. Se probó un
 3. **¿Por qué gustan tanto las chicas góticas?** (55 s, con Soledad): [videos/chicas-goticas-por-dentro](../videos/chicas-goticas-por-dentro/)
 4. **El bostezo: ¿terminas este video sin bostezar?** (58.9 s, con Canelo): [videos/bostezo-por-dentro](../videos/bostezo-por-dentro/)
 5. **Este motor V8 va a explotar 11,000 veces** (55 s, con Tavo): [videos/motor-v8-por-dentro](../videos/motor-v8-por-dentro/)
+6. **3:07 a. m.: algo camina en tu cocina** (53.9 s, con Almendra; nadie de la casa habla, solo el narrador): [videos/susto](../videos/susto/)
 
 ## Cómo cambiar a un personaje
 
