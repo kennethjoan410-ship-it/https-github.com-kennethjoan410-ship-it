@@ -89,7 +89,7 @@ function una(t,destino){mundo(t);const {u,c}=EST;r.shadowMap.needsUpdate=true;
   else{const g=c.agita||0;cam.position.set(c.pos[0]+g*Math.sin(t*71),c.pos[1]+g*Math.sin(t*93+1),c.pos[2]);cam.fov=c.fov;cam.near=c.cerca||.03;cam.updateProjectionMatrix();cam.lookAt(c.a[0]+g*Math.sin(t*83+2)*.8,c.a[1]+g*Math.cos(t*77)*.8,c.a[2]);}cam.updateMatrixWorld();
   if(!sin.has('espejo')){const cc=cuarto.u;cc.uEsp.value=0;cc.tEsp.value=NADA;espejo.toma(S,cam,()=>{cc.uCorte.value=.001;},()=>{cc.uCorte.value=-100;});cc.uEsp.value=1;cc.tEsp.value=espejo.tex;}
   ponG(t);lente.G.exposicion.value=c.exp||1;lente.dibujar(S,cam,{destino,foco:num('foco',c.foco),apertura:sin.has('dof')?0:num('ap',c.ap),maximo:c.max,ao:.55,radioAO:.07,umbral:1.2,agua:(A,d,q)=>{let co=A.texture,pr=d;if(!sin.has('aire'))co=aire.pinta(co,d,q,rayo,{uDen:num('den',c.den),uG:.35,uT:u,uVe:vela.position,uVC:V3(LV.r,LV.g,LV.b).multiplyScalar(F.vela*.35*EST.pa),uAm:V3(LC.r,LC.g,LC.b).multiplyScalar(F.cie*.10),uVi:V3(.05,.02,0),uCa:rayo.decay,uLP:rayo.position});
-    {const q=u-PUM,R=343*q;if(q>0&&R<9)co=onda.pinta(co,pr,cam,OLLA,R,1/(1+R*.10));}
+    {const q=u-PUM,R=343*q;if(q>0&&R<9)co=onda.pinta(co,pr,cam,OLLA,R,(t>=CORTE.cara&&t<14.9?.55:1)/(1+R*.10));/* al volver a pasar, ya junto a la oreja, va más suave para no deslumbrar */}
     if(c.vidrio)co=gotas.pinta(u,co,{b:EST.b,LR,am:new THREE.Color(LC.r,LC.g,LC.b).multiplyScalar(F.cie*.075),f:c.enfoca,radio:c.radio,em:c.em});return {color:co,prof:pr};}});}
 const partes=(t)=>t>PUM+.10&&t<PUM+.62?4:t>=CORTE.regresa&&t<CORTE.cara?5:1;
 return {una,partes,proy,prepara};}

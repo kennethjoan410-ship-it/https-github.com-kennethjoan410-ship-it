@@ -5,7 +5,7 @@ import {C,W,parpa} from '../guion.js';
 import {conCarita} from '../../../../personajes/v2/carita.js';
 import {smin,smax,elipsoide,esfera,capsula,ruido} from '../../../../personajes/v2/sdf.js';
 import {lin} from '../../../../personajes/v2/materiales.js';
-const T0=C.corazon;export const LATE=[T0+.06,T0+.46,T0+.79,T0+1.07,T0+1.30];
+const T0=C.corazon;export const LATE=[T0+.06,T0+.50,T0+.87,T0+1.21];/* cada vez más seguido, pero nunca más de 3 por segundo: de 136 a 176 por minuto */
 /* cuánto se encoge el corazón (0 lleno, 1 apretado) */
 export const late=(t)=>{let a=0;for(let i=0;i<LATE.length;i++){const u=t-LATE[i],d=(LATE[i+1]??LATE[i]+.22)-LATE[i];if(u<0||u>d)continue;a=ss(0,.30*d,u)*(1-ss(.42*d,.92*d,u));}return a;};
 const seg=(x,y,P)=>{let m=9;for(let i=1;i<P.length;i++){const [ax,ay]=P[i-1],[bx,by]=P[i],dx=bx-ax,dy=by-ay,k=cl(((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy));m=Math.min(m,Math.hypot(x-ax-dx*k,y-ay-dy*k));}return m;};
@@ -21,7 +21,7 @@ export async function crear(ctx){
     ojo:{x:.0440,y:.0050,W:.0215,H:.0315},boca:{W:.0230,y:-.0560,esc:.78},rubor:{x:.0760,y:-.0360,rx:.0210,ry:.0150,k:.55,c:'#ff9a90'},forma:{baja:.006}});
   c.mat.roughness=.30;c.mat.clearcoat=.9;c.mat.clearcoatRoughness=.18;const g=new THREE.Group();g.add(c.g);S.add(g);g.traverse(m=>{if(m.isMesh){m.receiveShadow=true;m.frustumCulled=false;}});
   /* ---------- las tuberías ---------- la ola dorada de cada latido corre por ellas */
-  /* uPeg: lo que hace el corazón en este instante; la punta de cada tubo va pegada a él (vC.y guarda qué tan suelto está cada punto) */const uO={uOl:v([-9,-9,-9]),uFlu:v(0),uPeg:v(new THREE.Matrix4())},pin=`float s=vC.x;float q=fb3(vR*20.);h=(q-.5)*.010;col=mix(uK0*(.8+.4*q),mix(uK1,uK2,q),smoothstep(.0,.75,vC.y));for(int i=0;i<3;i++){float d=s-uOl[i];em+=vec3(2.1,1.05,.20)*exp(-d*d*(d<0.?60.:900.))*step(-8.,uOl[i])*.85;}em+=vec3(1.4,.62,.08)*uFlu*(.35+.65*rr(vec3(s*26.-uT*5.,q*3.,1.)))*.5;em*=mix(.06,1.,smoothstep(.02,.95,vC.y));`,pv='float peg=1.-vC.y;p=mix(p,(uPeg*vec4(p,1.)).xyz,peg);',cab='uniform float uOl[3],uFlu;uniform vec3 uK0,uK1,uK2;';
+  /* uPeg: lo que hace el corazón en este instante; la punta de cada tubo va pegada a él (vC.y guarda qué tan suelto está cada punto) */const uO={uOl:v([-9,-9,-9]),uFlu:v(0),uPeg:v(new THREE.Matrix4())},pin=`float s=vC.x;float q=fb3(vR*20.);h=(q-.5)*.010;col=mix(uK0*(.8+.4*q),mix(uK1,uK2,q),smoothstep(.0,.75,vC.y));for(int i=0;i<3;i++){float d=s-uOl[i];em+=vec3(2.1,1.05,.20)*exp(-d*d*(d<0.?34.:500.))*step(-8.,uOl[i])*.56;}em+=vec3(1.4,.62,.08)*uFlu*(.35+.65*rr(vec3(s*26.-uT*5.,q*3.,1.)))*.5;em*=mix(.06,1.,smoothstep(.02,.95,vC.y));`,pv='float peg=1.-vC.y;p=mix(p,(uPeg*vec4(p,1.)).xyz,peg);',cab='uniform float uOl[3],uFlu;uniform vec3 uK0,uK1,uK2;';
   const mat=(a,b,c0)=>carne(M,{ru:.30,hum:.9,sub:[1,.25,.18],gr:1.4,pasa:.7,orilla:2.4,u:{...uO,uK0:v(V3(...lin(c0))),uK1:v(V3(...a)),uK2:v(V3(...b))},cab,pinta:pin,pv,cabV:'uniform mat4 uPeg;'});const mR=mat([.52,.045,.06],[.86,.15,.12],'#f04a40'),mA=mat([.10,.09,.36],[.26,.24,.62],'#4a57b8');
   const con=(P,r,o={})=>{const n=o.pasos||50,la=o.lados||16,ge=tubo(P,r,{lados:la,pasos:n}),A=ge.attributes.aCol;for(let i=0;i<A.count;i++){const w=Math.floor(i/(la+1))/n;A.setX(i,Math.sqrt(cl((o.s0||0)+w*(o.s1||.3))));if(o.peg)A.setY(i,Math.sqrt(ss(o.peg[0],o.peg[1],w)));}return ge;};
   const q=suerte(31),rojas=[],azules=[];/* grandes */
@@ -40,8 +40,8 @@ export async function crear(ctx){
     g.scale.set(1-.15*a,1-.17*a,1-.13*a);g.rotation.set(.03*Math.sin(t*5),.10*Math.sin(t*2.1)-.07*a,.05*a+.03*Math.sin(t*3));g.position.set(0,.02*a,0);g.updateMatrix();uO.uPeg.value.copy(g.matrix);
     c.aplicar({boca:.10+.34*a*ss(.3,.9,u),sonrisa:lerp(.35,.55,a),ancho:.25,cachetes:.35*a,mira:[.0,.05],ojos:{abre:.55+.4*a,enojo:.55,cierra:u<.25?0:parpa(t,2)*.6}});
     for(let i=0;i<N;i++){const k=G[i],ve=.55+.9*k[3],z=(k[2]+(t*.42+.10*O.length)*ve)%1,an=k[0]*TAU+z*1.2,R=.36+.75*k[1];const p=V3(Math.cos(an)*R,lerp(-1.3,1.4,z),Math.sin(an)*R*.6-.10);qu.setFromEuler(eu.set(t*2*k[3]+k[0]*9,t*1.4+k[1]*9,k[2]*9));const e=.016+.012*k[4];mm.compose(p,qu,V3(e,e,e));glo.setMatrixAt(i,mm);}glo.instanceMatrix.needsUpdate=true;
-    oro.intensity=.25+1.3*a;M.alumbra({p:V3(-1.0,1.6,1.7),a:V3(0,-.01,0),c:V3(1,.84,.68).multiplyScalar(2.3),abre:[.15,.40],cae:.02,pi:true});
-    U.uRd.value.set(.6,.3,-.7).normalize();U.uRC.value.set(.50,.40,.90).multiplyScalar(.75);U.uA1.value.set(.050,.024,.030);U.uA2.value.set(.036,.010,.014);U.uNi.value.set(.032,.006,.010);U.uNd.value=.30;U.uPp.value[0].set(0,0,.15);U.uPc.value[0].set(1.6,.72,.15).multiplyScalar(.35+1.5*a);U.uPk.value[0]=2.6;
+    oro.intensity=.50+.75*a;M.alumbra({p:V3(-1.0,1.6,1.7),a:V3(0,-.01,0),c:V3(1,.84,.68).multiplyScalar(2.3),abre:[.15,.40],cae:.02,pi:true});
+    U.uRd.value.set(.6,.3,-.7).normalize();U.uRC.value.set(.50,.40,.90).multiplyScalar(.75);U.uA1.value.set(.050,.024,.030);U.uA2.value.set(.036,.010,.014);U.uNi.value.set(.032,.006,.010);U.uNd.value=.30;U.uPp.value[0].set(0,0,.15);U.uPc.value[0].set(1.6,.72,.15).multiplyScalar(.62+.85*a);U.uPk.value[0]=2.6;
     const pu=Math.exp(-Math.max(0,ul)*9)*(ul>0?1:0);cam.near=.04;cam.up.set(.03*Math.sin(t*4),1,0);cam.position.set(lerp(.26,-.10,ap)+.006*pu*Math.sin(t*90),lerp(-.02,.10,ap)+.006*pu*Math.sin(t*120),lerp(1.18,.98,ap)-.055*pu);cam.fov=38;cam.lookAt(.005,.035,0);
     M.pinta(t,destino,{foco:cam.position.z-.10,ap:10,max:18,den:.010,g:.4,am:V3(.03,.01,.012),motas:3,exp:1.08,ao:.65,radioAO:.05,umbral:1.05,brillo:.15,vineta:.42,sombras:[.004,.001,.003]});}
   return {una,partes:()=>1};}

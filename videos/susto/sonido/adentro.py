@@ -1,6 +1,6 @@
 # Los sonidos del viaje por dentro del cuerpo y los objetos: cada uno cae en el mismo instante en que se ve (los tiempos son los de js/guion.js y de cada escena).
 from base import *
-PUM=5.90;PEGA=11.72+.42;MIDE=W('hueso',9);CLIC=W('cara',1)-.05;ALARMA=W('alarma',6)-.02;PEL=[W('peligro',i) for i in range(3)];QUE=W('nisabes',4);ADR=W('adrenalina',0);ZAS=29.53;LATE=[30.24+x for x in (.06,.46,.79,1.07,1.30)];ABRE=W('aire',1)-.06
+PUM=5.90;PEGA=11.72+.42;MIDE=W('hueso',9);CLIC=W('cara',1)-.05;ALARMA=W('alarma',6)-.02;PEL=[W('peligro',i) for i in range(3)];QUE=W('nisabes',4);ADR=W('adrenalina',0);ZAS=29.53;LATE=[30.24+x for x in (.06,.50,.87,1.21)];ABRE=W('aire',1)-.06
 APAGA=W('pupila',3)+.10;CRECE=W('pupila',5)+.02;FIN=W('pupila',9)+.10;JALA=W('pelito',6)+.02;VER=W('truco',4)-.02;MORDIDA=W('pan',3)+.28;CLONC=48.42;LUZP=W('quien',0)+.12
 def tic(k): t=tt(.05);f=(3100,2500)[k%2];return norma(np.sin(TAU*f*t)*np.exp(-t*230)+.5*np.sin(TAU*f*1.71*t)*np.exp(-t*320)+.7*ruido(.05,3000,11000)*np.exp(-t*600)+.35*np.sin(TAU*420*t)*np.exp(-t*120))
 def soplido(d,lo,hi,c=.6,an=.2,grave=0):                              # algo grande que pasa: ruido con su lomo en el momento c, más un tono grave
@@ -60,7 +60,7 @@ def arma(E):
     for i in range(34): u=r.uniform(0,1)**1.4*.80;P('grande',campana(440*2**((ES[r.integers(0,11)]-69)/12),.35,16,((1,1),(3.9,.3))),ZAS+.03+u,-27-7*u,pan=r.uniform(-.8,.8))   # lluvia de oro
     # ---------- el corazón ---------- lub-dub en cada apretón, y la ola que corre por las tuberías
     for i,l in enumerate(LATE):
-        d=(LATE[i+1] if i<4 else l+.22)-l;P('carne',hueco(50+3*i,.26,16,1.1),l,-2+.4*i);P('carne',hueco(78+3*i,.16,26,1.1),l+.44*d,-7+.4*i);P('carne',soplido(.30,180,1300,.35,.22),l+.02,-15,pan=(-1)**i*.35)
+        d=(LATE[i+1] if i<len(LATE)-1 else l+.22)-l;P('carne',hueco(50+3*i,.26,16,1.1),l,-2+.4*i);P('carne',hueco(78+3*i,.16,26,1.1),l+.44*d,-7+.4*i);P('carne',soplido(.30,180,1300,.35,.22),l+.02,-15,pan=(-1)**i*.35)
     # ---------- los caminos del aire se abren: una respiración honda ----------
     d=1.62;t=tt(d);u=t/d;x=ruido(d,260,5200);x=norma(fil(x,'low',2600)+.8*ruido(d,700,1300))*ss(0,.45,u)*(1-ss(.93,1,u));P('grande',x,ABRE-.02,-8);P('grande',E['tunel2'],ABRE+.02,-9,fin=1.6,tono=1.0,fo=.3);P('carne',norma(barre(.75,120,48)*np.sin(np.pi*tt(.75)/.75)**.8),ABRE-.05,-13);P('carne',E['clava2'],31.70,-22,fin=.5)
     # ---------- la pupila ---------- la vela chisporrotea, se apaga de un soplo, y el hoyito crece
