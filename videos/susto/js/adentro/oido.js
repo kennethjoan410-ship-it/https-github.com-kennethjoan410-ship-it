@@ -2,7 +2,7 @@
    Cómo se mueve: medido en una película educativa de 1940 (personajes/estudio/APRENDIDO.md): martillo y yunque se mecen juntos como una palanca y el estribo empuja como un émbolo. */
 import {THREE,V3,v,TAU,PI,cl,lerp,ss,crearMundo,carne,malla3,hoja,tubo,motas,piezas,RUI} from './mundo.js';
 import {C,W} from '../guion.js';
-const T0=C.oido,PEGA=T0+.42,MIDE=W('hueso',7);/* PEGA: la onda toca el tímpano · MIDE: «mide» */
+const T0=C.oido,PEGA=T0+.42,MIDE=W('hueso',9);/* PEGA: la onda toca el tímpano · MIDE: «mide» */
 const ruta=(s)=>V3(lerp(-2.75,-.04,s),.02+.20*Math.sin(s*4.1)*(1-s),.13*Math.sin(s*5.6+.4)*(1-s));
 const EJE=V3(.20,.645,0);
 /* cuánto giran los huesitos: dos empujones que se apagan (se exagera el tamaño, no la forma) */

@@ -4,7 +4,9 @@ import * as THREE from 'three';
 import {crearProyeccion,crearAire,crearEspejo,crearSondas,mezclaSondas,MEDIO} from './aire.js';
 import {crearCuarto} from './cuarto.js';
 import {crearArbol,crearCielo,crearLluvia,viento,destello,rafaga} from './tormenta.js';
-import {DUR,PUM,TOP,RAYOS,CORTE,noche,abierto,pose,camara,pantufla as vuela} from './historia.js';
+import {DUR,PUM,TOP,RAYOS,CORTE,TOMA,noche,abierto,pose,camara,pantufla as vuela} from './historia.js';
+import {C} from './guion.js';
+import {crearChispa} from './chispa.js';
 import {simulaGotas,crearGotas} from './gotas.js';
 import {crearFoco} from './foco.js';
 import {crearSalpique,crearOnda,crearHojas} from './aireagua.js';
@@ -60,23 +62,34 @@ const AGARRE=V3(.004,-.050,.020),m4=new THREE.Matrix4(),mundoDe=()=>chepe.root.u
 let borla,velaEn;const U0=-1.4,U1=PUM+.75;{const po=chepe.ropa.poner,ca=chepe.cara.aplicar;chepe.ropa.poner=()=>{};chepe.cara.aplicar=()=>{};const K=[],A=[],f=100;for(let i=0;i<=(U1-U0)*f;i++){chepe.aplicar(pose(U0+i/f));mundoDe();K.push([V3().setFromMatrixPosition(chepe.cara.g.matrixWorld),new THREE.Quaternion().setFromRotationMatrix(chepe.cara.g.matrixWorld)]);A.push(mano());}
   chepe.ropa.poner=po;chepe.cara.aplicar=ca;const a=V3(),q=new THREE.Quaternion(),uno=V3(1,1,1);const en=(t)=>{const y=cl((t-U0)*f,0,K.length-1.001),i=Math.floor(y);return [i,y-i];};
   borla=simulaGorro((t,M)=>{const [i,y]=en(t);a.lerpVectors(K[i][0],K[i+1][0],y);q.copy(K[i][1]).slerp(K[i+1][1],y);return M.compose(a,q,uno);},{t0:U0,t1:U1,aire:(t)=>V3(1.5,0,-.4).multiplyScalar(viento(t,1)*.55)});velaEn=(t)=>{const [i,y]=en(t);return V3().lerpVectors(A[i],A[i+1],y);};}
+/* dónde queda su cabeza cuando suena el golpe: con eso la cámara encuentra la oreja */chepe.aplicar(pose(PUM));mundoDe();TOMA.M=chepe.cara.g.matrixWorld.clone();
+/* el agujerito de la oreja: por ahí se mete la cámara */{const m=new THREE.Mesh(new THREE.CircleGeometry(.0098,40),new THREE.ShaderMaterial({transparent:true,depthWrite:false,toneMapped:false,vertexShader:'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;void main(){float r=length(u);gl_FragColor=vec4(vec3(.020,.004,.003),smoothstep(1.,.42,r)*.96);}'}));m.position.set(.2120+.790*.0082,-.0195,-.0080+.613*.0082);m.rotation.y=PI/2-.66;m.renderOrder=3;chepe.cara.g.add(m);}
+/* la orden que viaja por dentro */const chispa=crearChispa(chepe.cara.g);chispa.ponEn(chepe.cara.piel);
+/* ---------- las dos noches ---------- 1: relámpagos por la ventana · 2: la misma luz se vuelve la linterna de Lupe */
+let MO=1;function modo(n){if(n===MO)return;MO=n;const s=rayo.shadow;if(n===1){rayo.map=proy.tex;rayo.angle=Math.atan(MEDIO/LEJOS);rayo.penumbra=.02;rayo.decay=0;s.camera.near=7;s.camera.far=19;s.bias=-.0004;s.normalBias=.012;s.radius=3.2;s.camera.updateProjectionMatrix();vela.color.copy(LV);}hojas.g.visible=salpique.m.visible=n===1;chispa.poner(0,-1);}
+function afuera(u,b){cielo.poner(u,b,0,-2.85,1.2);arbol.mueve(u);foco.mueve(u);lluvia.poner(u,.0167,new THREE.Color(.10,.15,.24).multiplyScalar(1+b*5),V3(1.6*rafaga(u),0,.5));}
+let A2=null;const K2={r,w,h,S,cuarto,rayo,vela,F,LC,LV,chepe,capa,candil,ZAP,modo,afuera,ambiente:(b)=>ambiente(b),borla:(u)=>borla(u)};
+const prepara=async(t)=>{if(t>=C.lupe-.03&&!A2)A2=await (await import('./acto2.js')).crearActo2(K2);};
 const pieEn={},pieMundo=(l)=>(u)=>{const k=l+u;if(!pieEn[k]){chepe.aplicar(pose(u));mundoDe();pieEn[k]=chepe.pie[l].matrixWorld.clone();}return pieEn[k];};for(const l of ['I','D'])vuela(l,PUM+.5,pieMundo(l));
 /* el aire caliente sube: la llama se inclina al revés de como se mueve la vela, y con el viento */
 const llamaEn=(u)=>{const d=.035,a=velaEn(u),b=velaEn(u-d),c=velaEn(u-2.2*d),v=a.clone().sub(b).divideScalar(d).multiplyScalar(.6).add(b.sub(c).divideScalar(1.2*d).multiplyScalar(.4)),q=viento(u,1)*.20;return V3(-v.x*.95+q+.05*Math.sin(u*13)*Math.sin(u*5.1),-cl(v.y,-.5,1.4)*.25,-v.z*.95-q*.3+.04*Math.sin(u*11+2));};
 let EST={};
-function mundo(t){const u=num('tau',noche(t)),dv=abierto(t),c=camara(t);let k=t<CORTE.adentro?1:t>=CORTE.regresa+.45||u>=RAYOS[RAYOS.length-1].t-.002?1:0;k=num('dir',k);const de=destello(RAYOS,u),b=num('rayo',de.b);
+function mundo(t){if(t>=C.lupe-1e-6&&A2&&!Q.has('tau')){const c=A2.mundo(t);EST={u:c.u,b:c.b,k:0,c,dv:c.dv,pa:0};return;}
+  if(MO===2){modo(1);A2.oculta();}chepe.root.visible=candil.g.visible=ZAP.I.visible=ZAP.D.visible=!sin.has('chepe');
+  TOMA.baja=t>=CORTE.vuelta?ss(CORTE.regresa+.15,CORTE.cara,t):0;{/* 15 a 30 milésimas: de la oreja a los párpados */const av=t>=C.chispa&&t<C.lupe?Math.min(1,.55*ss(C.chispa+.04,15.86,t)+.45*ss(15.80,16.52,t)):-1;chispa.poner(t,av,ss(16.38,16.72,t)*(1-.75*ss(18.05,18.45,t)),1-ss(17.85,18.25,t)*.8);}
+  const u=num('tau',noche(t)),dv=abierto(t),c=camara(t);let k=t<CORTE.adentro?1:t>=CORTE.regresa+.45||u>=RAYOS[RAYOS.length-1].t-.002?1:0;k=num('dir',k);const de=destello(RAYOS,u),b=num('rayo',de.b);
   {const q=u-PUM,E=chepe.pijama.EX;E.t=u;E.vuelo=q>0?ss(.24,.50,q)*.95:0;}chepe.aplicar(pose(u));mundoDe();capa.poner(borla(u));for(const l of ['I','D']){ZAP[l].matrix.copy(vuela(l,u,pieMundo(l))||chepe.pie[l].matrixWorld);ZAP[l].matrixWorldNeedsUpdate=true;}
   candil.g.position.copy(mano());const L=llamaEn(u);candil.g.rotation.set(-.03-cl(L.z,-1,1)*.10,0,cl(L.x,-1,1)*.12);candil.g.updateMatrixWorld(true);
   const pa=.90+.10*Math.sin(u*23.1)*Math.sin(u*7.3+1)+.05*Math.sin(u*41);candil.u.uDo.value.copy(L);candil.u.uT.value=u;candil.u.uAl.value=.078*(1+.10*Math.sin(u*9.1)+.12*cl(-L.y*2,-1,1))*pa;candil.u.uF.value=pa;candil.uL.value=pa;
   vela.position.set(0,.215,0).applyMatrix4(candil.g.matrixWorld).addScaledVector(L,.022);
-  const al=ss(3.0,5.3,u),ci=ss(3.9,5.1,u)*(.75+.25*Math.sin(u*2.2));proy.dibuja(u,{alcance:k?.15:al,cierra:k?.1:ci,borroso:c.vidrio?7:5.5});
-  luces(b,k,pa,c.cie||1,num('base',c.base??.05));ambiente(b);cielo.poner(u,b,de.dib,-2.85,1.2);arbol.mueve(u);foco.mueve(u);hojas.mueve(u);lluvia.poner(u,Math.max(dv,.0004),new THREE.Color(.10,.15,.24).multiplyScalar(1+b*5),V3(1.6*rafaga(u),0,.5));salpique.poner(u,dv,rafaga(u),{b,LR,LV:new THREE.Color(LV.r,LV.g,LV.b).multiplyScalar(F.vela*pa/PI),am:new THREE.Color(LC.r,LC.g,LC.b).multiplyScalar(F.cie*.10),vela:vela.position,velaEn});EST={u,b,k,c,dv,pa};}
+  const al=ss(3.0,5.6,u),ci=ss(4.2,5.45,u)*(.75+.25*Math.sin(u*2.2));proy.dibuja(u,{alcance:k?.15:al,cierra:k?.1:ci,borroso:c.vidrio?7:5.5});
+  luces(b,k,pa*(c.vela??1),c.cie||1,num('base',c.base??.05));ambiente(b);cielo.poner(u,b,de.dib,-2.85,1.2);arbol.mueve(u);foco.mueve(u);hojas.mueve(u);lluvia.poner(u,Math.max(dv,.0004),new THREE.Color(.10,.15,.24).multiplyScalar(1+b*5),V3(1.6*rafaga(u),0,.5));salpique.poner(u,dv,rafaga(u),{b,LR,LV:new THREE.Color(LV.r,LV.g,LV.b).multiplyScalar(F.vela*pa/PI),am:new THREE.Color(LC.r,LC.g,LC.b).multiplyScalar(F.cie*.10),vela:vela.position,velaEn});EST={u,b,k,c,dv,pa};}
 function una(t,destino){mundo(t);const {u,c}=EST;r.shadowMap.needsUpdate=true;
   if(Q.has('cam')){const q=Q.get('cam').split(',').map(Number);cam.position.set(q[0],q[1],q[2]);cam.fov=q[6]||50;cam.updateProjectionMatrix();cam.lookAt(q[3],q[4],q[5]);}
-  else{const g=c.agita||0;cam.position.set(c.pos[0]+g*Math.sin(t*71),c.pos[1]+g*Math.sin(t*93+1),c.pos[2]);cam.fov=c.fov;cam.updateProjectionMatrix();cam.lookAt(c.a[0]+g*Math.sin(t*83+2)*.8,c.a[1]+g*Math.cos(t*77)*.8,c.a[2]);}cam.updateMatrixWorld();
+  else{const g=c.agita||0;cam.position.set(c.pos[0]+g*Math.sin(t*71),c.pos[1]+g*Math.sin(t*93+1),c.pos[2]);cam.fov=c.fov;cam.near=c.cerca||.03;cam.updateProjectionMatrix();cam.lookAt(c.a[0]+g*Math.sin(t*83+2)*.8,c.a[1]+g*Math.cos(t*77)*.8,c.a[2]);}cam.updateMatrixWorld();
   if(!sin.has('espejo')){const cc=cuarto.u;cc.uEsp.value=0;cc.tEsp.value=NADA;espejo.toma(S,cam,()=>{cc.uCorte.value=.001;},()=>{cc.uCorte.value=-100;});cc.uEsp.value=1;cc.tEsp.value=espejo.tex;}
-  ponG(t);lente.G.exposicion.value=c.exp||1;lente.dibujar(S,cam,{destino,foco:num('foco',c.foco),apertura:sin.has('dof')?0:num('ap',c.ap),maximo:c.max,ao:.55,radioAO:.07,umbral:1.2,agua:(A,d,q)=>{let co=A.texture,pr=d;if(!sin.has('aire'))co=aire.pinta(co,d,q,rayo,{uDen:num('den',c.den),uG:.35,uT:u,uVe:vela.position,uVC:V3(LV.r,LV.g,LV.b).multiplyScalar(F.vela*.35*EST.pa),uAm:V3(LC.r,LC.g,LC.b).multiplyScalar(F.cie*.10),uVi:V3(.05,.02,0)});
+  ponG(t);lente.G.exposicion.value=c.exp||1;lente.dibujar(S,cam,{destino,foco:num('foco',c.foco),apertura:sin.has('dof')?0:num('ap',c.ap),maximo:c.max,ao:.55,radioAO:.07,umbral:1.2,agua:(A,d,q)=>{let co=A.texture,pr=d;if(!sin.has('aire'))co=aire.pinta(co,d,q,rayo,{uDen:num('den',c.den),uG:.35,uT:u,uVe:vela.position,uVC:V3(LV.r,LV.g,LV.b).multiplyScalar(F.vela*.35*EST.pa),uAm:V3(LC.r,LC.g,LC.b).multiplyScalar(F.cie*.10),uVi:V3(.05,.02,0),uCa:rayo.decay,uLP:rayo.position});
     {const q=u-PUM,R=343*q;if(q>0&&R<9)co=onda.pinta(co,pr,cam,OLLA,R,1/(1+R*.10));}
     if(c.vidrio)co=gotas.pinta(u,co,{b:EST.b,LR,am:new THREE.Color(LC.r,LC.g,LC.b).multiplyScalar(F.cie*.075),f:c.enfoca,radio:c.radio,em:c.em});return {color:co,prof:pr};}});}
 const partes=(t)=>t>PUM+.10&&t<PUM+.62?4:t>=CORTE.regresa&&t<CORTE.cara?5:1;
-return {una,partes,proy};}
+return {una,partes,proy,prepara};}

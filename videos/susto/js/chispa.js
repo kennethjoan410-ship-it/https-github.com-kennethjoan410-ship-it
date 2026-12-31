@@ -1,0 +1,21 @@
+/* La orden que viaja por dentro: una chispa entra por la oreja, llega a la base del cerebro y sale hacia los dos párpados.
+   Se ve como una linterna detrás de los dedos: la piel se pone roja donde la luz va pasando. Todo en coordenadas de la cabeza. */
+import * as THREE from 'three';
+import {cl,lerp,ss,azar} from '../../../personajes/v2/sdf.js';
+const V3=(...a)=>new THREE.Vector3(...a);
+/* caminos: oreja → base del cerebro; de ahí a cada párpado; ramitas que se apagan como las de un rayo */
+const TRO=[[.222,-.014,.004],[.165,-.004,-.012],[.105,.018,-.030],[.045,.006,-.034],[.0,-.020,-.020]],PAR=(s)=>[[0,-.020,-.020],[s*.028,.004,.030],[s*.052,.034,.085],[s*.070,.050,.130],[s*.073,.052,.168]];
+const RAM=[[[.165,-.004,-.012],[.150,.045,-.020],[.118,.088,-.012],[.100,.125,.0]],[[.105,.018,-.030],[.090,-.040,-.050],[.050,-.070,-.070]],[[.052,.034,.085],[.085,.012,.105],[.120,-.012,.112]],[[-.052,.034,.085],[-.090,.015,.100],[-.128,.0,.092]],[[.045,.006,-.034],[.030,.060,-.05],[-.02,.105,-.045]]];
+export function crearChispa(cabeza){const g=new THREE.Group(),u={uAv:{value:-1},uT:{value:0},uF:{value:1}};cabeza.add(g);const curvas=[];
+  const hilo=(P,s0,s1,r,se)=>{const base=new THREE.CatmullRomCurve3(P.map(p=>V3(...p))),Q=[];for(let i=0;i<=26;i++){const k=i/26,p=base.getPoint(k),a=.0075*Math.sin(k*Math.PI);p.x+=a*(azar(se+i*1.7)-.5)*2;p.y+=a*(azar(se+i*2.9+4)-.5)*2;p.z+=a*(azar(se+i*4.1+8)-.5)*2;Q.push(p);}const c=new THREE.CatmullRomCurve3(Q),ge=new THREE.TubeGeometry(c,110,r,7),n=ge.attributes.uv.count,S=new Float32Array(n);for(let i=0;i<n;i++)S[i]=lerp(s0,s1,ge.attributes.uv.getX(i));ge.setAttribute('aS',new THREE.BufferAttribute(S,1));
+    const m=new THREE.Mesh(ge,new THREE.ShaderMaterial({uniforms:u,transparent:true,depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,vertexShader:'attribute float aS;varying float vS;varying vec3 vN,vV;void main(){vS=aS;vec4 q=modelViewMatrix*vec4(position,1.);vN=normalMatrix*normal;vV=-q.xyz;gl_Position=projectionMatrix*q;}',fragmentShader:'varying float vS;varying vec3 vN,vV;uniform float uAv,uT,uF;void main(){float d=uAv-vS;if(d<0.)discard;float n=abs(dot(normalize(vN),normalize(vV)));float a=.42*exp(-d*2.0)+2.4*exp(-d*d*220.);a*=.75+.25*sin(vS*90.-uT*46.);gl_FragColor=vec4(mix(vec3(1.5,.62,.16),vec3(2.2,1.9,1.35),n*n)*a*n*uF,1.);}'}));m.renderOrder=20;m.frustumCulled=false;m.castShadow=false;g.add(m);return c;};
+  const c0=hilo(TRO,0,.55,.0030,3),cI=hilo(PAR(1),.55,1,.0026,17),cD=hilo(PAR(-1),.55,1,.0026,29);RAM.forEach((P,i)=>hilo(P,[.16,.32,.80,.80,.42][i],[.42,.52,1.02,1.02,.66][i],.0013,41+i*7));
+  const uP={uChP:{value:[V3(),V3(),V3(),V3()]},uChC:{value:[V3(),V3(),V3(),V3()]}};
+  /* a cualquier piel: suma la luz que la atraviesa */
+  function ponEn(m){const ob=m.onBeforeCompile,ck=m.customProgramCacheKey;m.onBeforeCompile=(s,r)=>{ob.call(m,s,r);Object.assign(s.uniforms,uP);s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uChP[4],uChC[4];').replace('#include <opaque_fragment>','{vec3 lch=vec3(0.);for(int i=0;i<4;i++){vec3 q=vRest-uChP[i];float d2=dot(q,q);lch+=uChC[i]*(exp(-d2/(2.*.036*.036))+.28*exp(-d2/(2.*.090*.090)));}outgoingLight+=lch*(.55+.9*diffuseColor.rgb);}\n#include <opaque_fragment>');};m.customProgramCacheKey=()=>ck.call(m)+'|chispa';m.needsUpdate=true;}
+  const q=V3();
+  /* av: 0 en la oreja, .55 en la base del cerebro, 1 en los párpados · lid: brillo de la orden esperando en los párpados */
+  function poner(t,av,lid=0,fuerza=1){g.visible=av>=0&&fuerza>.01;u.uAv.value=av;u.uT.value=t;u.uF.value=fuerza;const P=uP.uChP.value,K=uP.uChC.value,vi=av>=0?fuerza*(.85+.15*Math.sin(t*70)):0;if(av<0){K.forEach(k=>k.set(0,0,0));return;}
+    if(av<.55){c0.getPoint(cl(av/.55),P[0]);const s=ss(-.02,.08,av)*vi;K[0].set(2.2,.50,.12).multiplyScalar(s);K[1].set(0,0,0);}else{const k=cl((av-.55)/.45);cI.getPoint(k,P[0]);cD.getPoint(k,P[1]);const s=vi*lerp(1,.85,k);K[0].set(2.0,.50,.12).multiplyScalar(s*(1-.35*ss(.9,1,k)));K[1].copy(K[0]);}
+    P[2].set(.073,.060,.170);P[3].set(-.073,.060,.170);const l=lid*(.8+.2*Math.sin(t*16));K[2].set(1.7,.62,.14).multiplyScalar(l*.62);K[3].copy(K[2]);}
+  poner(0,-1);return {g,poner,ponEn};}

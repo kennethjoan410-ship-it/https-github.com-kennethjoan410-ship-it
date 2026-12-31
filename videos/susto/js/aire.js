@@ -54,16 +54,16 @@ const REDONDA=(()=>{const n=64,d=new Uint8Array(n*n*4);for(let j=0;j<n;j++)for(l
 /* ---------- el aire ---------- polvo y humedad que dejan ver los rayos de la ventana y el resplandor de la vela */
 export function crearAire(r,W,H,{pasos=26}={}){
   const w2=Math.ceil(W/2),h2=Math.ceil(H/2),A=RT(w2,h2),B=RT(w2,h2),C=RT(W,H);
-  const u={tD:v(null),tS:v(null),tC:v(null),uSM:v(new THREE.Matrix4()),uIP:v(new THREE.Matrix4()),uCW:v(new THREE.Matrix4()),uCam:v(V3()),uL:v(V3()),uDL:v(V3(1,0,0)),uDen:v(.10),uG:v(.55),uVe:v(V3(0,1,0)),uVC:v(V3()),uAm:v(V3()),uT:v(0),uVi:v(V3()),uN:v(.05),uF:v(60),uB0:v(V3(-1.99,0,-2.29)),uB1:v(V3(1.99,2.8,2.59)),uEs:v(3.1),uLe:v(9)};/* uB0 y uB1: la caja donde hay aire (por defecto, el cuarto) */
+  const u={tD:v(null),tS:v(null),tC:v(null),uSM:v(new THREE.Matrix4()),uIP:v(new THREE.Matrix4()),uCW:v(new THREE.Matrix4()),uCam:v(V3()),uL:v(V3()),uDL:v(V3(1,0,0)),uDen:v(.10),uG:v(.55),uVe:v(V3(0,1,0)),uVC:v(V3()),uAm:v(V3()),uT:v(0),uVi:v(V3()),uN:v(.05),uF:v(60),uB0:v(V3(-1.99,0,-2.29)),uB1:v(V3(1.99,2.8,2.59)),uEs:v(3.1),uLe:v(9),uCa:v(0),uLP:v(V3())};/* uB0 y uB1: la caja donde hay aire (por defecto, el cuarto) */
   const mA=mat(u,`
 #define PASOS ${pasos}
-    uniform sampler2D tD,tC;uniform highp sampler2DShadow tS;uniform mat4 uSM,uIP,uCW;uniform vec3 uCam,uL,uDL,uVe,uVC,uAm,uVi;uniform vec3 uB0,uB1;uniform float uDen,uG,uT,uEs,uLe;
+    uniform sampler2D tD,tC;uniform highp sampler2DShadow tS;uniform mat4 uSM,uIP,uCW;uniform vec3 uCam,uL,uDL,uVe,uVC,uAm,uVi;uniform vec3 uB0,uB1;uniform float uDen,uG,uT,uEs,uLe,uCa;uniform vec3 uLP;/* uLP, uCa: dónde está la luz y cuánto se apaga con la distancia (0 = nada) */
     float hh(vec3 p){p=fract(p*0.3183099+.1);p*=17.0;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
     float rr(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix(mix(hh(i),hh(i+vec3(1,0,0)),f.x),mix(hh(i+vec3(0,1,0)),hh(i+vec3(1,1,0)),f.x),f.y),mix(mix(hh(i+vec3(0,0,1)),hh(i+vec3(1,0,1)),f.x),mix(hh(i+vec3(0,1,1)),hh(i+vec3(1,1,1)),f.x),f.y),f.z);}
     void main(){float z=texture2D(tD,vUv).x;vec4 q=uIP*vec4(vUv*2.-1.,z*2.-1.,1.);vec3 p=(uCW*vec4(q.xyz/q.w,1.)).xyz,d=p-uCam;float L=length(d);d/=L;L=min(L,uLe);
       /* solo adentro del cuarto */vec3 a=(uB0-uCam)/d,b=(uB1-uCam)/d,mi=min(a,b),ma=max(a,b);float t0=max(max(mi.x,max(mi.y,mi.z)),0.),t1=min(min(ma.x,min(ma.y,ma.z)),L);vec3 s=vec3(0.);
       float ph=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
-      if(t1>t0){float dt=(t1-t0)/float(PASOS),ac=0.;for(int i=0;i<PASOS;i++){vec3 x=uCam+d*(t0+(float(i)+ph)*dt);vec4 c=uSM*vec4(x,1.);c.xyz/=c.w;if(c.x>.01&&c.x<.99&&c.y>.01&&c.y<.99){float l=texture(tS,vec3(c.xy,c.z-.0008))*texture2D(tC,c.xy).r;if(l>.001)ac+=l*(.55+.95*rr(x*uEs-uVi*uT));}}
+      if(t1>t0){float dt=(t1-t0)/float(PASOS),ac=0.;for(int i=0;i<PASOS;i++){vec3 x=uCam+d*(t0+(float(i)+ph)*dt);vec4 c=uSM*vec4(x,1.);c.xyz/=c.w;if(c.x>.01&&c.x<.99&&c.y>.01&&c.y<.99){float l=texture(tS,vec3(c.xy,c.z-.0008))*texture2D(tC,c.xy).r;if(l>.001&&c.w>0.)ac+=l*(.55+.95*rr(x*uEs-uVi*uT))*(uCa>0.?1./max(pow(length(x-uLP),uCa),.12):1.);}}
         float mu=dot(d,-uDL),g=uG;float fa=(1.-g*g)/pow(1.+g*g-2.*g*mu,1.5)*.5+.6;/* más fuerte cuando la luz viene hacia la cámara */s+=uL*ac*dt*uDen*fa;
         /* resplandor de la vela: suma exacta de 1/r² a lo largo de la mirada */vec3 e=uCam-uVe;float tb=-dot(e,d),D=length(e+d*tb);D=max(D,.045);s+=uVC*uDen*(atan((t1-tb)/D)-atan((t0-tb)/D))/D;s+=uAm*(t1-t0)*uDen;}
       gl_FragColor=vec4(s,1.);}`);
@@ -71,7 +71,7 @@ export function crearAire(r,W,H,{pasos=26}={}){
   const mC=mat({tA:v(null),tI:v(B.texture),uE:v(.05),tD:u.tD,uN:u.uN,uF:u.uF},`uniform sampler2D tA,tI,tD;uniform float uE,uN,uF;void main(){float q=texture2D(tD,vUv).x,z=uN*uF/(uF-q*(uF-uN));gl_FragColor=vec4(texture2D(tA,vUv).rgb*exp(-uE*min(z,8.))+texture2D(tI,vUv).rgb,1.);}`);
   /* devuelve la función que usa el lente: recibe la imagen y la profundidad, y le suma el aire */
   function pinta(col,dep,cam,luz,o){u.tD.value=dep;u.tS.value=luz.shadow.map.depthTexture;u.tC.value=luz.map||REDONDA;u.uSM.value.copy(luz.shadow.matrix);u.uIP.value.copy(cam.projectionMatrixInverse);u.uCW.value.copy(cam.matrixWorld);cam.getWorldPosition(u.uCam.value);u.uN.value=cam.near;u.uF.value=cam.far;
-    u.uL.value.set(luz.color.r,luz.color.g,luz.color.b).multiplyScalar(luz.intensity);u.uDL.value.subVectors(luz.target.position,luz.position).normalize();for(const k of ['uDen','uG','uT','uEs','uLe'])if(o[k]!==undefined)u[k].value=o[k];for(const k of ['uVe','uVC','uAm','uVi','uB0','uB1'])if(o[k])u[k].value.copy(o[k]);
+    u.uL.value.set(luz.color.r,luz.color.g,luz.color.b).multiplyScalar(luz.intensity);u.uDL.value.subVectors(luz.target.position,luz.position).normalize();for(const k of ['uDen','uG','uT','uEs','uLe','uCa'])if(o[k]!==undefined)u[k].value=o[k];for(const k of ['uVe','uVC','uAm','uVi','uB0','uB1','uLP'])if(o[k])u[k].value.copy(o[k]);
     pasa(r,mA,A);pasa(r,mB,B);mC.uniforms.tA.value=col;mC.uniforms.uE.value=o.ext??.035;pasa(r,mC,C);return C.texture;}
   return {pinta,u};}
 

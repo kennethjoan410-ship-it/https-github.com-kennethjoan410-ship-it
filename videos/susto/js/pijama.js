@@ -6,18 +6,19 @@ import {cl,lerp,ss,smin,smax,gauss,capsula,elipsoide,esfera,ruido,azar} from '..
 import {tela,base,lin} from '../../../personajes/v2/materiales.js';
 import {manga,arrugas} from '../../../personajes/v2/ropa.js';
 const TAU=PI*2,uF=(u)=>u*TAU,PER=.030;
-const AZ=lin('#2b4f7f'),CRE=lin('#efe3c8'),ROJ=lin('#b52a20'),NAV=lin('#1d3557'),MOS=lin('#d98e1f');
+const AZ=lin('#2b4f7f'),CREMA=lin('#efe3c8'),CRE=CREMA,ROJ=lin('#b52a20'),AZMAR=lin('#1d3557'),MOS=lin('#d98e1f');
 
 /* franela de rayas: la raya va a lo largo de cada pieza (vRest = círculo de n rayas y su altura) */
-function franela(){const m=new THREE.MeshPhysicalMaterial({color:0xffffff,vertexColors:true,roughness:.93,sheen:.55,sheenRoughness:.55,sheenColor:new THREE.Color(.62,.60,.62),specularIntensity:.22});
+function franela(CRE,AZ,ROJ){const m=new THREE.MeshPhysicalMaterial({color:0xffffff,vertexColors:true,roughness:.93,sheen:.55,sheenRoughness:.55,sheenColor:new THREE.Color(.62,.60,.62),specularIntensity:.22});
   return base(m,{envoltura:[.34,.32,.32],aoDir:.45,color:`float qR=length(vRest.xz),qs=atan(vRest.x,vRest.z)*qR/${PER.toFixed(3)},qe=min(fwidth(qs),.5)+.012,qb=abs(fract(qs)-.5);
       vec3 qc=mix(vec3(${CRE.map(x=>x.toFixed(3))}),vec3(${AZ.map(x=>x.toFixed(3))}),smoothstep(.225+qe,.225-qe,qb));qc=mix(qc,vec3(${ROJ.map(x=>x.toFixed(3))}),smoothstep(.026+qe,.026-qe,abs(qb-.40))*.85);
       vec3 qp=vec3(qs*${PER.toFixed(3)},vRest.y,3.);diffuseColor.rgb*=qc*(.84+.16*rr(qp*vec3(900.,300.,1.))+.14*rr(qp*150.));`,
     normal:`normal=bultos(-vViewPosition,normal,(rr(vec3(atan(vRest.x,vRest.z)*length(vRest.xz),vRest.y,1.)*420.)-.5)*.00034+(rr(vec3(atan(vRest.x,vRest.z)*length(vRest.xz),vRest.y,2.)*40.)-.5)*.0020);`});}
 const aro=(n,id=0)=>{const R=n*PER/TAU;return (u,y,o)=>{o[0]=Math.sin(u*TAU)*R;o[1]=y+id*3.7;o[2]=Math.cos(u*TAU)*R;};};
 
-export function ropaPijama(T,F){
-  const L=[],pon=[],EX={vuelo:0,aire:0,t:0};const mP=franela(),mL=tela({color:0xffffff,tipo:'algodon',sheen:.3});
+/* tinta: otros colores para otra persona */
+export function ropaPijama(T,F,tinta={}){const CRE=tinta.crema||CREMA,NAV=tinta.orilla||AZMAR;
+  const L=[],pon=[],EX={vuelo:0,aire:0,t:0};const mP=franela(CRE,tinta.raya||AZ,tinta.hilo||ROJ),mL=tela({color:0xffffff,tipo:'algodon',sheen:.3});
   const hoja=(o,fn)=>{const h=new Hoja(o);L.push(h.m);pon.push((e)=>h.poner(typeof fn==='function'&&fn.length===1?fn(e):fn));return h;};
   const plg=(f,v)=>.0036*Math.sin(f*5+v*9)*gauss((v-.30)**2,.12)+.0034*Math.sin(v*44+Math.abs(Math.sin(f))*3.2)*gauss((v-.52)**2,.12)*(.35+.65*Math.abs(Math.sin(f)))+.0030*ruido(f*2.2+7,v*13,1.5);
   const ab=V3();
