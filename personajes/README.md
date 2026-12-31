@@ -101,7 +101,7 @@ Mejorar a los personajes es hacerlos más tiernos y mejor acabados. Se probó un
 ## Cómo cambiar a un personaje
 
 1. **Estilo nuevo (desde el episodio 4):** la cabeza entera (forma, ojos, boca, pelo, bigote y colores) se cambia en `v2/tierno.js`, la gorra en `v2/gorra.js` y la ropa en `v2/ropa.js`. **Estilo viejo (episodios 1 a 3):** en `personajes.js`, dentro de `PERSONAJES`.
-2. En Tella, elige otra voz y anota aquí su nombre y su voiceId.
+2. En Tella, elige otra voz y anota aquí su nombre y su voiceId. Antes de usar una voz en un video que gane dinero, revisa su permiso: los [términos de vidIQ](https://vidiq.com/terms/) sí lo permiten y no piden crédito; el [plan gratis de ElevenLabs](https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform) no (revisado el 31 de diciembre de 2026).
 3. Mantén los dos papeles (el que explica y la que pregunta) para que el formato siga funcionando.
 
 ## Archivos
