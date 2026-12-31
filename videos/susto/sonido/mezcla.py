@@ -16,7 +16,8 @@ if __name__=='__main__':
     ba=sosfiltfilt(sos('band',[300,8000]),v);g=np.ones(N);SUBE={'canelo':-19,'quien':-18,'peligro':-16.5,'adrenalina':-16};nivel=[]    # todas las frases al mismo volumen, medido como se oye en un celular
     for f in TI['frases']:
         i,j=int(f['desde']*SR),int(f['hasta']*SR);q=ba[i:j][:(j-i)//2400*2400].reshape(-1,2400);p=(q**2).mean(1);ac=10*np.log10(p[p>p.max()*db(-20)**2*1.0].mean());k=np.clip(SUBE.get(f['id'],-17.3)-ac,-9,12);nivel.append(f"{f['id']} {k:+.1f}");g*=db(k*(ss(f['desde']-.10,f['desde']-.01,T)*(1-ss(f['hasta']+.01,f['hasta']+.10,T))))
-    v*=g*db(-ga('GAN',-2.0));print('ajuste de cada frase (dB):',', '.join(nivel))
+    v*=g*db(-ga('GAN',-2.0));ag=fil(v,'high',1300);e=np.convolve(np.maximum.reduce([np.abs(np.roll(ag,q)) for q in range(-96,97,16)]),np.hanning(192)/np.hanning(192).sum(),'same');um=db(-13-ga('GAN',-2.0));v=v+ag*(np.where(e>um,(um/np.maximum(e,1e-9))**.8,1)-1)    # las c, t y s ásperas, más suaves: solo lo agudo y solo cuando se pasa
+    print('ajuste de cada frase (dB):',', '.join(nivel))
     al=sum((ss(F[i]['desde']-.05,F[i]['desde'],T)*(1-ss(F[i]['hasta'],F[i]['hasta']+.05,T))) for i in ('peligro','adrenalina'));V=np.stack([v,v],1);V=V+eco(V,CUARTO)*db(-21)+eco(V*al[:,None],CEREBRO)*db(-13)
     # ---------- cuánto se agacha lo demás ----------
     h=np.sqrt(np.convolve(v**2,np.ones(1200)/1200,'same'));h=np.clip((20*np.log10(h+1e-6)+36+ga('GAN',-2.0))/14,0,1);k=int(.10*SR);h=np.lib.stride_tricks.sliding_window_view(np.pad(h,(k//2,k-k//2)),k+1).max(1)[:N];w=np.hanning(int(.20*SR));h=np.convolve(h,w/w.sum(),'same');h=np.concatenate([h[int(.055*SR):],np.zeros(int(.055*SR))])   # se agacha un poquito antes de que hable
