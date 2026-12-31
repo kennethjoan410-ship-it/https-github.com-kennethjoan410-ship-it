@@ -6,8 +6,10 @@
   uso:  node personajes/estudio/dos_ordenes.js <carpeta del video> "1.5,12.3,30" [parámetros]
         node personajes/estudio/dos_ordenes.js videos/susto "15.5,19.6,28.4,42.8,51" "w=360"
 
-  Dibuja esos segundos en una página de ida y en otra de vuelta, y compara las dos imágenes. Lo correcto es diferencia 0.
-  Conviene un segundo por escena y tamaño chico (w=360) para que sea rápido. Necesita Playwright con Chromium.
+  Dibuja esos segundos en una página de ida, en otra de vuelta y cada uno en su propia página, y compara las imágenes. Lo correcto es diferencia 0.
+  Conviene un segundo por escena (todas, sin saltarse ninguna) y tamaño chico (w=360) para que sea rápido. Necesita Playwright con Chromium.
+  Ojo: si una escena solo cambia respecto a una página recién abierta, de ida y de vuelta puede salir igual; por eso cada segundo
+  se dibuja también en una página nueva.
 */
 const fs = require('node:fs');
 const http = require('node:http');
@@ -57,22 +59,26 @@ async function dibujar(nav, url, segundos) {
 	const url = `http://127.0.0.1:${servidor.address().port}/${carpeta}/index.html?cap${extra ? '&' + extra : ''}`;
 	const nav = await chromium.launch({args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-gpu-sandbox']});
 	const [ida, vuelta] = await Promise.all([dibujar(nav, url, segundos), dibujar(nav, url, [...segundos].reverse())]);
+	const sola = new Map();
+	for (const t of segundos) sola.set(t, (await dibujar(nav, url, [t])).get(t));
 	let malos = 0;
 	for (const t of segundos) {
-		const a = ida.get(t);
-		const b = vuelta.get(t);
-		let suma = 0;
+		const a = sola.get(t);
+		let media = 0;
 		let peor = 0;
-		for (let i = 0; i < a.length; i++) {
-			const d = Math.abs(a[i] - b[i]);
-			suma += d;
-			if (d > peor) peor = d;
+		for (const b of [ida.get(t), vuelta.get(t)]) {
+			let suma = 0;
+			for (let i = 0; i < a.length; i++) {
+				const d = Math.abs(a[i] - b[i]);
+				suma += d;
+				if (d > peor) peor = d;
+			}
+			media = Math.max(media, suma / a.length);
 		}
-		const media = suma / a.length;
 		if (media > 0.1) malos++;
 		console.log(`${t} s: diferencia ${media.toFixed(2)} (la más grande, ${peor})${media > 0.1 ? '   <<<' : ''}`);
 	}
-	console.log(malos ? `${malos} escenas cambian según lo que se dibujó antes.` : 'Todas salen igual en los dos órdenes.');
+	console.log(malos ? `${malos} escenas cambian según lo que se dibujó antes.` : 'Todas salen igual, sin importar qué se dibujó antes.');
 	await nav.close();
 	servidor.close();
 	process.exitCode = malos ? 1 : 0;
