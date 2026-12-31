@@ -13,6 +13,9 @@ Los programas con los que se hacen los episodios. Los del episodio 4 sirven de p
 | `ep4_tiempos.py` | El reloj del episodio 4: cortes, bostezos, contador, golpes de la música y cada palabra. Escribe `tiempos.json`, que leen la página, la música y la mezcla. |
 | `ep4_musica.py` | La música alegre del episodio 4, con un tema distinto para cada nivel (ukelele, marimba, tuba, acordeón, cajita de música…). Sale en tres pistas. |
 | `ep4_mezcla.py` | Junta voces, música y unos 250 sonidos, cada uno en el segundo en que pasa en pantalla. Al final avisa si alguna palabra queda tapada y deja el audio a −14 LUFS. |
+| `destellos.py` | Revisa que ningún destello (relámpago, sirena, latido) moleste a la vista: no más de 3 por segundo en una cuarta parte de la imagen. Se corre en el video completo, antes de entregarlo. |
+| `uniones.py` | Busca brincos de color donde se unen los pedazos del video exportado. |
+| `dos_ordenes.js` | Dibuja las mismas escenas de ida y de vuelta y las compara: si alguna cambia, está heredando la luz de otra. Se corre antes de exportar. |
 | `portada.py` | Le pone el título a la foto limpia de la portada. |
 | `voz_joven.py` | Hace una voz más joven sin cambiarle la velocidad. Sirve para que dos personajes con voces parecidas no se confundan. |
 | `muestra_voz/` | Videíto donde un personaje dice la misma frase con varias voces (A, B, C) para escoger una antes de gastar en grabar. Lee `datos.json` y `assets/audio.m4a`, que no se guardan aquí porque llevan muestras de una biblioteca de voces. |

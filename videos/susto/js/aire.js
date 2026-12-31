@@ -55,6 +55,7 @@ const REDONDA=(()=>{const n=64,d=new Uint8Array(n*n*4);for(let j=0;j<n;j++)for(l
 export function crearAire(r,W,H,{pasos=26}={}){
   const w2=Math.ceil(W/2),h2=Math.ceil(H/2),A=RT(w2,h2),B=RT(w2,h2),C=RT(W,H);
   const u={tD:v(null),tS:v(null),tC:v(null),uSM:v(new THREE.Matrix4()),uIP:v(new THREE.Matrix4()),uCW:v(new THREE.Matrix4()),uCam:v(V3()),uL:v(V3()),uDL:v(V3(1,0,0)),uDen:v(.10),uG:v(.55),uVe:v(V3(0,1,0)),uVC:v(V3()),uAm:v(V3()),uT:v(0),uVi:v(V3()),uN:v(.05),uF:v(60),uB0:v(V3(-1.99,0,-2.29)),uB1:v(V3(1.99,2.8,2.59)),uEs:v(3.1),uLe:v(9),uCa:v(0),uLP:v(V3())};/* uB0 y uB1: la caja donde hay aire (por defecto, el cuarto) */
+  const DE={},DV={};for(const k of ['uDen','uG','uT','uEs','uLe','uCa'])DE[k]=u[k].value;for(const k of ['uVe','uVC','uAm','uVi','uB0','uB1','uLP'])DV[k]=u[k].value.clone();
   const mA=mat(u,`
 #define PASOS ${pasos}
     uniform sampler2D tD,tC;uniform highp sampler2DShadow tS;uniform mat4 uSM,uIP,uCW;uniform vec3 uCam,uL,uDL,uVe,uVC,uAm,uVi;uniform vec3 uB0,uB1;uniform float uDen,uG,uT,uEs,uLe,uCa;uniform vec3 uLP;/* uLP, uCa: dónde está la luz y cuánto se apaga con la distancia (0 = nada) */
@@ -71,7 +72,7 @@ export function crearAire(r,W,H,{pasos=26}={}){
   const mC=mat({tA:v(null),tI:v(B.texture),uE:v(.05),tD:u.tD,uN:u.uN,uF:u.uF},`uniform sampler2D tA,tI,tD;uniform float uE,uN,uF;void main(){float q=texture2D(tD,vUv).x,z=uN*uF/(uF-q*(uF-uN));gl_FragColor=vec4(texture2D(tA,vUv).rgb*exp(-uE*min(z,8.))+texture2D(tI,vUv).rgb,1.);}`);
   /* devuelve la función que usa el lente: recibe la imagen y la profundidad, y le suma el aire */
   function pinta(col,dep,cam,luz,o){u.tD.value=dep;u.tS.value=luz.shadow.map.depthTexture;u.tC.value=luz.map||REDONDA;u.uSM.value.copy(luz.shadow.matrix);u.uIP.value.copy(cam.projectionMatrixInverse);u.uCW.value.copy(cam.matrixWorld);cam.getWorldPosition(u.uCam.value);u.uN.value=cam.near;u.uF.value=cam.far;
-    u.uL.value.set(luz.color.r,luz.color.g,luz.color.b).multiplyScalar(luz.intensity);u.uDL.value.subVectors(luz.target.position,luz.position).normalize();for(const k of ['uDen','uG','uT','uEs','uLe','uCa'])if(o[k]!==undefined)u[k].value=o[k];for(const k of ['uVe','uVC','uAm','uVi','uB0','uB1','uLP'])if(o[k])u[k].value.copy(o[k]);
+    u.uL.value.set(luz.color.r,luz.color.g,luz.color.b).multiplyScalar(luz.intensity);u.uDL.value.subVectors(luz.target.position,luz.position).normalize();/* lo que no se pide vuelve a su valor de siempre: este aire lo comparten todas las escenas y ninguna debe heredar el de la anterior */for(const k in DE)u[k].value=o[k]??DE[k];for(const k in DV)u[k].value.copy(o[k]||DV[k]);
     pasa(r,mA,A);pasa(r,mB,B);mC.uniforms.tA.value=col;mC.uniforms.uE.value=o.ext??.035;pasa(r,mC,C);return C.texture;}
   return {pinta,u};}
 
