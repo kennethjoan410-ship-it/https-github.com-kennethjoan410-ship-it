@@ -7,6 +7,9 @@ export const PUM=5.90;/* la olla toca el piso */
 export const C={ventana:0,adentro:2.78,vuelta:PUM+.40,regresa:10.0,oreja:10.78,oido:11.72,chispa:14.95,lupe:18.85,ojo:20.50,cerebro:21.10,rinon:29.33,corazon:30.24,bronquio:31.76,pupila:33.55,pelo:37.50,gato:40.78,monstruo:43.50,pan:46.55,trio:48.95};
 export const PLAN=[[0,'noche'],[C.oido,'oido'],[C.chispa,'noche'],[C.cerebro,'cerebro'],[C.rinon,'rinon'],[C.corazon,'corazon'],[C.bronquio,'bronquio'],[C.pupila,'pupila'],[C.pelo,'pelo'],[C.gato,'gato'],[C.monstruo,'noche']];
 
+/* golpes que comparten la imagen, las letras y el sonido */
+export const TAC1=[3.98,4.54,5.10],TAC2=[52.45,52.90,53.35],CLIC=W('cara',1)-.05,ALARMA=W('alarma',6)-.02,MORDIDA=W('pan',3)+.28,CLONC=48.42,LUZP=W('quien',0)+.12,CIERRA=[53.48,53.84];
+
 /* ---------- la boca de Almendra ---------- [abierta, ancha, trompita] por letra, y qué tan fuerte suena */
 const VI={a:[.86,.12,0],e:[.54,.42,0],i:[.30,.62,0],o:[.64,-.30,.7],u:[.34,-.50,1],y:[.26,.40,0],m:[0,0,.10],b:[.01,0,.12],p:[0,0,.12],f:[.10,.16,0],v:[.07,.08,.08],l:[.30,.18,0],n:[.22,.18,0],ñ:[.22,.24,0],d:[.24,.14,0],t:[.20,.16,0],r:[.28,.10,.1],s:[.16,.38,0],c:[.22,.24,0],z:[.16,.34,0],g:[.30,.04,.1],j:[.34,.06,.1],q:[.24,-.1,.2],x:[.22,.2,0]},SIN={á:'a',é:'e',í:'i',ó:'o',ú:'u',ü:'u'};
 const lerp=(a,b,k)=>a+(b-a)*k,cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));

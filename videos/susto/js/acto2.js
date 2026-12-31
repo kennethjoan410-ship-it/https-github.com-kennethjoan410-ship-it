@@ -2,7 +2,7 @@
    Usa el mismo cuarto y la misma lluvia; la luz del relámpago se vuelve la linterna (una sola luz con sombra de verdad, puesta cerca). */
 import * as THREE from 'three';
 import {cl,lerp,ss} from '../../../personajes/v2/sdf.js';
-import {C,W,DUR,poses,parpa} from './guion.js';
+import {C,W,DUR,poses,parpa,CLIC,MORDIDA,CLONC,LUZP,TAC2 as TACS} from './guion.js';
 import {vuela} from './compartido.js';
 import {crearPersonaje} from '../../../personajes/v2/personaje.js';
 import {crearCanelo} from '../../../personajes/v2/canelo.js';
@@ -12,8 +12,8 @@ import {lin} from '../../../personajes/v2/materiales.js';
 import {ropaPijama,pieDescalzo,simulaGorro,BASEG,GN,LG} from './pijama.js';
 import {crearLinterna,dibujoLinterna,crearOlla,crearPan,crearPeluche,crearOjitos} from './utileria.js';
 const V3=(...a)=>new THREE.Vector3(...a),PI=Math.PI;
-/* cuándo pasa cada cosa */
-export const CLIC=W('cara',1)-.05,MORDIDA=W('pan',3)+.28,CLONC=48.42,LUZP=W('quien',0)+.12,TACS=[52.45,52.90,53.35];
+
+
 /* dónde está cada quien */
 const LU=[.30,1.36],CH=[.50,.50],LT=V3(.45,.031,.05),CA=[.24,-.71],CA0=[.68,-1.62];
 const brazoD={p:[.24,-.80,.25],codo:[.5,-.5,-.7],d:[0,-.9,.4],n:[-1,0,0],dedos:MANOS.suave};
@@ -77,7 +77,7 @@ export async function crearActo2(K){const {S,cuarto,rayo,vela,F,LC,LV,chepe,capa
       else cn.va=[.004*vaiven(t,4),.0];cn.cola=(t<50.4?.55*Math.sin(t*15):.05*Math.sin(t*3));cn.aire=.5*Math.sin(t*5);if(t>C.trio)cn.ojos.cierra=t<51?parpa(t,7):0;canelo.aplicar(cn);olla.g.position.set(0,cn.oy,-.004);olla.g.rotation.set(cn.orx,.35,.07);pan.position.set(0,-.060-.012*cn.boca,.150);pan.visible=true;pan.scale.x=1.05*(t>MORDIDA?.86:1);pan.position.x=t>MORDIDA?-.012:0;
       if(t<C.trio){lin1.g.matrixAutoUpdate=true;lin1.g.position.copy(LT);lin1.g.rotation.set(-PI/2+.20,0,.18,'YXZ');lin1.g.rotation.set(-PI/2+.16,.24,0);lin1.g.updateMatrixWorld(true);const lz=lin1.luzEn(V3());linterna({p:lz,a:V3(LT.x-.24,.031+.46,LT.z-1),f:.95,an:1.02,cae:.55,suave:2.2});}
       if(t<C.pan){chepe.aplicar(poseC(t));chepe.root.updateMatrixWorld(true);capa.poner(parado(t));/* la pantufla es el arma */const M=mm.multiplyMatrices(chepe.root.matrixWorld,chepe.mano.D.g.matrix).clone();K.ZAP.D.visible=true;K.ZAP.D.matrix.multiplyMatrices(M,new THREE.Matrix4().compose(V3(.012,-.062,.020),qq.setFromEuler(eu.set(PI/2+.10,0,-2.35,'XYZ')),UN));K.ZAP.D.matrixWorldNeedsUpdate=true;
-        const uno=t<44.60;/* el rebote de la pared les da en la cara */vela.position.set(uno?-.85:-.30,uno?.95:1.10,-1.15);ve=uno?3.9:.42;reb.color.setRGB(1,.90,.76);reb.groundColor.setRGB(.9,.74,.55);reb.intensity=uno?.12:.05;cie=uno?1.2:.60;const k=uno?cM(t):cS(t);c={pos:k.slice(0,3),a:k.slice(3),fov:uno?49:52,foco:uno?1.90:3.9,ap:uno?7:3,den:uno?.0035:.022,exp:uno?1.50:1.50,agita:uno?.002:.003+.006*ss(45.0,46.0,t)*Math.abs(Math.sin(t*5.2)),frio:1};}
+        const uno=t<44.60;/* el rebote de la pared les da en la cara */vela.position.set(uno?-.85:-.30,uno?.95:1.10,-1.15);ve=uno?6.2:.42;reb.color.setRGB(1,.90,.76);reb.groundColor.setRGB(.9,.74,.55);reb.intensity=uno?.12:.05;cie=uno?1.2:.60;const k=uno?cM(t):cS(t);c={pos:k.slice(0,3),a:k.slice(3),fov:uno?49:52,foco:uno?1.90:3.9,ap:uno?7:3,den:uno?.0035:.022,exp:uno?1.95:1.50,agita:uno?.002:.003+.006*ss(45.0,46.0,t)*Math.abs(Math.sin(t*5.2)),frio:1};}
       else if(t<C.trio){chepe.root.visible=false;vela.position.set(CA[0]+.65,.85,CA[1]+1.05);ve=.40;reb.color.setRGB(1,.88,.72);reb.groundColor.setRGB(1,.8,.6);reb.intensity=.16;const k=cP(t);c={pos:k.slice(0,3),a:k.slice(3),fov:40,foco:lerp(1.12,.86,ss(C.pan,C.trio,t)),ap:7,den:.020,exp:1.10};
         mig.visible=t>MORDIDA;let n=0;for(let i=0;i<NM;i++){const s=t-MORDIDA-(i%3)*.17;if(s<=0)continue;const a=(i*2.399)%6.283,v=.10+.22*((i*.618)%1);p.set(CA[0]+Math.cos(a)*(.05+v*s),.305+.35*((i*.377)%1)*s-2.6*s*s,CA[1]+.15+.05+Math.sin(a)*v*s);p.y=Math.max(p.y,.004);mig.setMatrixAt(n++,mm.compose(p,qq.setFromEuler(eu.set(a*3+s*9,a+s*7,0)),d.setScalar(.0028+.0040*((i*.73)%1))));}mig.count=n;mig.instanceMatrix.needsUpdate=true;}
       else{chepe.aplicar(poseC(t));chepe.root.updateMatrixWorld(true);capa.poner((gorroT||(gorroT=gorroFinal()))(t));chepe.aplicar(poseC(t));chepe.root.updateMatrixWorld(true);

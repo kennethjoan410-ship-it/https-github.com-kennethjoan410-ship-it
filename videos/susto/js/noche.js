@@ -76,7 +76,7 @@ const llamaEn=(u)=>{const d=.035,a=velaEn(u),b=velaEn(u-d),c=velaEn(u-2.2*d),v=a
 let EST={};
 function mundo(t){if(t>=C.lupe-1e-6&&A2&&!Q.has('tau')){const c=A2.mundo(t);EST={u:c.u,b:c.b,k:0,c,dv:c.dv,pa:0};return;}
   if(MO===2){modo(1);A2.oculta();}chepe.root.visible=candil.g.visible=ZAP.I.visible=ZAP.D.visible=!sin.has('chepe');
-  TOMA.baja=t>=CORTE.vuelta?ss(CORTE.regresa+.15,CORTE.cara,t):0;{/* 15 a 30 milésimas: de la oreja a los párpados */const av=t>=C.chispa&&t<C.lupe?Math.min(1,.55*ss(C.chispa+.04,15.86,t)+.45*ss(15.80,16.52,t)):-1;chispa.poner(t,av,ss(16.38,16.72,t)*(1-.75*ss(18.05,18.45,t)),1-ss(17.85,18.25,t)*.8);}
+  TOMA.baja=t>=CORTE.vuelta?ss(CORTE.regresa+.02,CORTE.regresa+.52,t):0;{/* 15 a 30 milésimas: de la oreja a los párpados */const av=t>=C.chispa&&t<C.lupe?Math.min(1,.55*ss(C.chispa+.04,15.86,t)+.45*ss(15.80,16.52,t)):-1;chispa.poner(t,av,ss(16.38,16.72,t)*(1-.75*ss(18.05,18.45,t)),1-ss(17.85,18.25,t)*.8);}
   const u=num('tau',noche(t)),dv=abierto(t),c=camara(t);let k=t<CORTE.adentro?1:t>=CORTE.regresa+.45||u>=RAYOS[RAYOS.length-1].t-.002?1:0;k=num('dir',k);const de=destello(RAYOS,u),b=num('rayo',de.b);
   {const q=u-PUM,E=chepe.pijama.EX;E.t=u;E.vuelo=q>0?ss(.24,.50,q)*.95:0;}chepe.aplicar(pose(u));mundoDe();capa.poner(borla(u));for(const l of ['I','D']){ZAP[l].matrix.copy(vuela(l,u,pieMundo(l))||chepe.pie[l].matrixWorld);ZAP[l].matrixWorldNeedsUpdate=true;}
   candil.g.position.copy(mano());const L=llamaEn(u);candil.g.rotation.set(-.03-cl(L.z,-1,1)*.10,0,cl(L.x,-1,1)*.12);candil.g.updateMatrixWorld(true);
