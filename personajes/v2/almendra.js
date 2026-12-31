@@ -1,0 +1,58 @@
+/* Almendra, la jefa de alarma del cerebro (la amígdala: su nombre en griego quiere decir «almendra»). Nació en «3:07 a. m.: algo camina en tu cocina».
+   Almendrita acaramelada con rayitas, casco rojo con sirena que da vueltas, silbato, guantes y botas.
+   Medidas propias: parada en y = 0, mide .66 con casco; mira hacia +z; +x es su izquierda. */
+import * as THREE from 'three';
+import {cl,lerp,ss,smin,smax,elipsoide,esfera,capsula,caja,toro,ruido} from './sdf.js';
+import {conCarita} from './carita.js';
+import {pinta} from './tierno.js';
+import {lin} from './materiales.js';
+import {crearMano,MANOS,mezclaMano} from './manos.js';
+const V3=(...a)=>new THREE.Vector3(...a),TAU=Math.PI*2;
+export const fisico=(c,o={})=>new THREE.MeshPhysicalMaterial({color:c,roughness:.45,clearcoat:.5,clearcoatRoughness:.25,...o});
+const pintado=(o={})=>fisico('#ffffff',{vertexColors:true,...o});/* el color va en cada punto */
+/* manguerita: brazo o pierna que se dobla libre entre dos puntos, sin coyunturas duras */
+export function crearManguera(mat,{r0=.03,r1=.026,lados=14,pasos=22}={}){const n=(lados+1)*(pasos+1),g=new THREE.BufferGeometry(),P=new THREE.BufferAttribute(new Float32Array(n*3),3),N=new THREE.BufferAttribute(new Float32Array(n*3),3),C=new THREE.BufferAttribute(new Float32Array(n*3).fill(1),3),I=[];for(let j=0;j<pasos;j++)for(let i=0;i<lados;i++){const a=j*(lados+1)+i,b=a+1,c=a+lados+1,d=c+1;I.push(a,b,c,b,d,c);}
+  g.setAttribute('position',P);g.setAttribute('normal',N);g.setAttribute('color',C);g.setIndex(I);const m=new THREE.Mesh(g,mat);m.frustumCulled=false;m.castShadow=m.receiveShadow=true;const p=V3(),q=V3(),d=V3(),u=V3(),w=V3();
+  function poner(a,c1,c2,b){const B=(t,o)=>{const s=1-t;return o.set(0,0,0).addScaledVector(a,s*s*s).addScaledVector(c1,3*s*s*t).addScaledVector(c2,3*s*t*t).addScaledVector(b,t*t*t);};u.set(0,0,0);for(let j=0;j<=pasos;j++){const t=j/pasos;B(t,p);B(Math.min(1,t+.01),q);B(Math.max(0,t-.01),d);d.subVectors(q,d).normalize();if(!j){u.set(.31,.2,1);}u.addScaledVector(d,-u.dot(d)).normalize();w.crossVectors(d,u);const r=lerp(r0,r1,t);for(let i=0;i<=lados;i++){const f=i/lados*TAU,k=j*(lados+1)+i,x=Math.cos(f),y=Math.sin(f);const nx=u.x*x+w.x*y,ny=u.y*x+w.y*y,nz=u.z*x+w.z*y;P.setXYZ(k,p.x+nx*r,p.y+ny*r,p.z+nz*r);N.setXYZ(k,nx,ny,nz);}}P.needsUpdate=N.needsUpdate=true;}
+  return {m,poner};}
+const CY=.335;/* altura del centro del cuerpo */
+const FL=.80;/* qué tan plana es de frente a espalda */
+const forma0=(x,y,z)=>{const Z=z/FL;let d=elipsoide(x,y,Z,0,-.045,0,.176,.182,.176);d=smin(d,capsula(x,y,Z,0,.03,0,.012,.262,0,.112,.022),.085);return smax(d,-(y+.214),.03);};
+const cuerpo=(x,y,z)=>{const Z=z/FL,a=Math.atan2(x,Z),fr=ss(.02,.10,z)*(1-ss(.12,.17,Math.abs(x)));/* rayitas de almendra, más suaves en la carita */const k=Math.cos(a*17+1.6*(ruido(x*9,y*7,z*9)-.5)*2),am=lerp(.0062,.0016,fr)*(1-ss(.18,.25,y));return (forma0(x,y,z)-am*k*.9)*.86;};
+export function crearAlmendra(){
+  const root=new THREE.Group(),b=new THREE.Group();root.add(b);b.position.y=CY;
+  const cara=conCarita({f:cuerpo,caja:[[-.20,-.225,-.165],[.20,.285,.165]],paso:.0072,color:'#ffffff',alc:.05,lejos:.24,
+    pintar:(c,x,y,z)=>{const Z=z/FL,a=Math.atan2(x,Z),n=ruido(x*9,y*7,z*9)-.5,k=.5+.5*Math.cos(a*17+3.2*n),m=ruido(x*34,y*14,z*34),fr=ss(.02,.10,z)*(1-ss(.10,.17,Math.abs(x)));const A=lin('#d48a45'),B=lin('#94501f'),D=lin('#edb06a');const r=Math.pow(1-k,1.6)*lerp(1.15,.42,fr)+.26*(m-.5);const u=ss(-.21,.24,y);for(let i=0;i<3;i++){let q=lerp(A[i],B[i],cl(r));q=lerp(q,D[i],.38*fr*(1-Math.abs(y+.02)*3));c[i]=q*lerp(.86,1.06,u);}},
+    ojo:{x:.0640,y:.0000,W:.0320,H:.0455},boca:{W:.0330,y:-.0870,esc:1.02},rubor:{x:.1080,y:-.0560,rx:.0300,ry:.0215,k:.60,c:'#ff5a4d'},forma:{baja:.008}});b.add(cara.g);
+  /* cejitas que se enojan */const mC=fisico('#5a2c10',{roughness:.7,clearcoat:0}),ceja=[1,-1].map(s=>{const m=pinta((x,y,z)=>capsula(x,y+2.6*x*x,z,-.027,0,0,.027,0,0,.0085,.0085),[-.042,-.018,-.012],[.042,.014,.012],.0036,mC,(c)=>{c[0]=c[1]=c[2]=1;},{alc:.01});m.castShadow=false;b.add(m);return {m,s};});
+  /* ---------- casco rojo con ala, escudo dorado y sirena ---------- */
+  const casco=new THREE.Group();casco.position.set(.008,.158,-.002);casco.rotation.set(-.13,0,-.07);casco.scale.setScalar(.80);b.add(casco);const rojo=pintado({roughness:.28,clearcoat:1,clearcoatRoughness:.08}),oro=fisico('#ffbe3d',{metalness:.75,roughness:.26,clearcoat:.6});
+  const fC=(x,y,z)=>{const r=Math.hypot(x,z/.90);let d=smax(elipsoide(x,y,z,0,.012,0,.142,.138,.130),-(y-.004),.012);d=smax(d,-elipsoide(x,y,z,0,.004,0,.128,.122,.116),.006);/* ala, más larga atrás */const R=.182+.030*ss(.05,-.15,z),yl=.006-.030*Math.pow(cl(r/.2),2)+.010*Math.cos(2*Math.atan2(x,z));d=smin(d,smax(smax(r-R,Math.abs(y-yl)-.0062,.008),-(r-.115),.006),.016);/* cresta */d=smin(d,smax(smax(Math.abs(x)-.0085,Math.hypot(y-.004,z/.94)-.150,.008),-(y-.03),.01),.014);return d;};
+  casco.add(pinta(fC,[-.22,-.045,-.225],[.22,.17,.20],.0062,rojo,(c,x,y,z)=>{const q=lin(y>.02||Math.hypot(x,z)<.15?'#ef2b22':'#d41f1a'),k=ss(.012,.018,y)*(1-ss(.034,.040,y))*(Math.hypot(x,z)<.16?1:0),o=lin('#ffd25a');for(let i=0;i<3;i++)c[i]=lerp(q[i],o[i],k);},{alc:.03}));
+  const esc=pinta((x,y,z)=>{const a=Math.abs(x);let d=smax(caja(x,y,z,0,.004,0,.030,.034,.004,.012),(a*.75+(-y)*.66)-.034,.008);/* llamita */const e=smin(esfera(x,y,z,0,-.008,.004,.0125),capsula(x,y,z,0,-.004,.004,.004,.020,.004,.010,.002),.008);return smin(d,e,.002);},[-.040,-.046,-.012],[.040,.046,.020],.0032,pintado({metalness:.45,roughness:.28,clearcoat:.8}),(c,x,y,z)=>{const q=z>.0062&&Math.abs(x)<.016&&y<.024&&y>-.024?lin('#ff5a1e'):lin('#ffc64a');c[0]=q[0];c[1]=q[1];c[2]=q[2];},{alc:.01});esc.position.set(0,.052,.128);esc.rotation.x=-.30;casco.add(esc);
+  /* sirena: base cromada, reflector que gira y capuchón de vidrio rojo */
+  const sir=new THREE.Group();sir.position.set(0,.140,0);casco.add(sir);const lat=(p,m)=>{const q=new THREE.Mesh(new THREE.LatheGeometry(p.map(a=>new THREE.Vector2(...a)),40),m);q.castShadow=true;return q;};
+  sir.add(lat([[0,0],[.052,0],[.054,.006],[.050,.013],[.040,.016],[0,.016]],fisico('#d8dde6',{metalness:.95,roughness:.18})));
+  const uS={uK:{value:0},uA:{value:0}},vid=lat(Array.from({length:18},(_,i)=>{const a=i/17*Math.PI/2;return [Math.max(.0001,.040*Math.pow(Math.cos(a),.55)),.016+.058*Math.pow(Math.sin(a),.85)];}),new THREE.ShaderMaterial({uniforms:uS,transparent:true,depthWrite:false,toneMapped:false,vertexShader:'varying vec3 vN,vV,vP;void main(){vP=position;vec4 q=modelViewMatrix*vec4(position,1.);vN=normalMatrix*normal;vV=-q.xyz;gl_Position=projectionMatrix*q;}',
+    fragmentShader:'varying vec3 vN,vV,vP;uniform float uK,uA;void main(){vec3 N=normalize(vN),V=normalize(vV);float f=pow(clamp(1.-abs(dot(N,V)),0.,1.),2.),a=atan(vP.x,vP.z)-uA;float h=pow(max(cos(a),0.),6.)+.25*pow(max(-cos(a),0.),6.);float li=.5+.5*sin(a*9.+uA*9.);vec3 c=vec3(.55,.012,.008)*(.5+.5*li)+vec3(1.,.10,.04)*uK*(.55+4.2*h)+vec3(1.,.55,.4)*f*.5;gl_FragColor=vec4(c,clamp(.55+.45*f+uK*.4,0.,1.));}'}));vid.castShadow=false;sir.add(vid);
+  /* ---------- silbato con cordón ---------- */
+  const sil=new THREE.Group();b.add(sil);sil.add(pinta((x,y,z)=>{let d=smax(Math.hypot(x,y)-.0175,Math.abs(z)-.0105,.004);d=smin(d,caja(x,y,z,-.022,.011,0,.020,.0062,.0090,.003),.004);d=smax(d,-caja(x,y,z,-.006,.020,0,.0045,.008,.0072,.001),.002);return d;},[-.048,-.024,-.018],[.024,.026,.018],.0030,oro,(c)=>{c[0]=c[1]=c[2]=1;},{alc:.01}));
+  const cor=[1,-1].map(()=>{const q=crearManguera(fisico('#1f3a8a',{roughness:.8,clearcoat:0}),{r0:.0042,r1:.0042,lados:7,pasos:24});b.add(q.m);return q;});
+  /* ---------- brazos con guantes ---------- */
+  const mB=new THREE.MeshPhysicalMaterial({color:'#a8622b',roughness:.55,sheen:.5,sheenColor:new THREE.Color(1,.8,.6),vertexColors:true}),gu={id:'guante-almendra',piel:lin('#fff3da'),rojo:lin('#f3c98d'),claro:lin('#ffffff')},mG=new THREE.MeshPhysicalMaterial({color:0xffffff,vertexColors:true,roughness:.62,sheen:.4,clearcoat:.15});
+  const br=[1,-1].map(s=>{const q=crearManguera(mB,{r0:.0300,r1:.0235});b.add(q.m);const ma=crearMano(gu,mG,{gordo:1.18,tam:1.02}),g=new THREE.Group();g.add(ma.g);if(s<0)g.scale.x=-1;b.add(g);/* puño del guante */const pu=new THREE.Mesh(new THREE.TorusGeometry(.0305,.0110,12,28),fisico('#ff4a35',{roughness:.5}));pu.rotation.x=Math.PI/2;pu.position.y=.022;pu.castShadow=true;g.add(pu);return {q,ma,g,s};});
+  /* ---------- piernas con botas ---------- */
+  const mBo=pintado({roughness:.35,clearcoat:.9}),fB=(x,y,z)=>{let d=elipsoide(x,y,z,0,.030,.022,.044,.036,.066);d=smin(d,capsula(x,y,z,0,.030,-.006,0,.074,-.008,.036,.037),.020);d=smax(d,-(y-.004),.008);return smin(d,smax(Math.hypot(x,(z+.008))-.045,Math.abs(y-.082)-.008,.006),.004);};
+  const pi=[1,-1].map(s=>{const q=crearManguera(mB,{r0:.032,r1:.028,pasos:10});root.add(q.m);const m=pinta(fB,[-.056,-.004,-.062],[.056,.098,.100],.0056,mBo,(c,x,y)=>{const k=lin(y<.012?'#7a1410':y>.074?'#ffd25a':'#ef2b22');c[0]=k[0];c[1]=k[1];c[2]=k[2];},{alc:.02});root.add(m);return {q,m,s};});
+  const zf=cara.zc,m4=new THREE.Matrix4(),X=V3(),Y=V3(),Z=V3(),a=V3(),c1=V3(),c2=V3(),e1=V3();
+  /* e: {pos:[x,y,z], yaw, incl, lado, giro, sube, aplasta, cara:{…conCarita, cejas, enojo}, manoI/manoD:{p:[afuera,arriba,frente], codo:[..], d, n, dedos}, pieI/pieD:{x,y,z,giro}, sirena:{k,a}, sopla 0..1, t} */
+  function aplicar(e={}){const t=e.t||0,q=e.pos||[0,0,0];root.position.set(...q);root.rotation.y=e.yaw||0;const sq=e.aplasta||0;b.position.set(0,CY*(1-.35*sq)+(e.sube||0),0);b.rotation.set(e.incl||0,e.giro||0,e.lado||0,'YXZ');b.scale.set(1+.30*sq,1-.45*sq,1+.30*sq);
+    const c=e.cara||{};cara.aplicar(c);const mi=c.mira||[0,0];for(const k of ceja){const x=k.s*(.066+.006*mi[0]*k.s),y=.072+.018*(c.cejas||0)+.006*mi[1];k.m.position.set(x,y,zf(x,Math.min(y,.12))+.004);k.m.rotation.set(-.25,0,k.s*(-.10+.55*(c.enojo||0)-.35*(c.pena||0)));}
+    const S=e.sirena||{k:0,a:0};uS.uK.value=S.k;uS.uA.value=S.a;
+    for(const r of br){const h=(r.s>0?e.manoI:e.manoD)||{},p=h.p||[.20,-.14,.10],d=h.d||[.1,-1,.2],n=h.n||[-1,0,.2],co=h.codo||[.5,-.6,-.2],s=r.s;Y.set(-d[0]*s,-d[1],-d[2]).normalize();Z.set(n[0]*s,n[1],n[2]);Z.addScaledVector(Y,-Z.dot(Y)).normalize();X.crossVectors(Y,Z);m4.makeBasis(X,Y,Z);r.g.quaternion.setFromRotationMatrix(m4);r.g.position.set(p[0]*s,p[1],p[2]);r.ma.dedos(h.dedos||MANOS.relajada);
+      a.set(s*.150,-.040,.004);e1.copy(r.g.position).addScaledVector(Y,.030);const L=a.distanceTo(e1),fl=Math.max(.0,.42-L)*.75+.03;c1.copy(a).add(V3(s*(.05+.10*co[0]*fl*4),co[1]*fl*.8,co[2]*fl*.8));c2.copy(e1).addScaledVector(Y,.06).add(V3(s*co[0]*fl*.7,co[1]*fl*.6,co[2]*fl*.6));r.q.poner(a,c1,c2,e1);}
+    /* silbato: cuelga o va a la boca */const so=cl(e.sopla||0),bx=.012,by=-.176+.030*Math.sin(t*3.1)*.12;a.set(bx,by,zf(.0,-.165)+.026).lerp(V3(-.004,-.091,zf(0,-.091)+.052),so);sil.position.copy(a);sil.rotation.set(0,lerp(.35,Math.PI/2+.10,so),lerp(.15+.10*Math.sin(t*4.3),-.12,so),'YXZ');
+    cor.forEach((k,i)=>{const s=i?-1:1;e1.set(s*.150,-.012,.060);a.copy(sil.position).add(V3(0,.016,-.004));c1.set(s*.150,-.085,zf(.10,-.10)*.95+.040);c2.set(s*.055,lerp(-.158,-.150,so),zf(.05,-.15)+.028);k.poner(e1,c1,c2,a);});
+    for(const r of pi){const f=(r.s>0?e.pieI:e.pieD)||{},x=r.s*.078+(f.x||0)*r.s;r.m.position.set(x,f.y||0,.006+(f.z||0));r.m.rotation.set(f.punta||0,r.s*(.22+(f.giro||0)),0,'YXZ');b.updateMatrix();a.set(r.s*.075,-.165,0).applyMatrix4(b.matrix);e1.set(x,(f.y||0)+.078,.0+(f.z||0));c1.copy(a).lerp(e1,.4).add(V3(0,0,.02));c2.copy(a).lerp(e1,.7).add(V3(0,0,.02));r.q.poner(a,c1,c2,e1);}}
+  aplicar({});return {root,b,cara,aplicar,luz:(o)=>sir.localToWorld(o.set(0,.045,0))};}
+export {MANOS,mezclaMano};

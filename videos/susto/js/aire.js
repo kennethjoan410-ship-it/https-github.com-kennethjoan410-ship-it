@@ -49,7 +49,8 @@ export function crearProyeccion(r,T=1024){
     uBo.value=(o.borroso??5.5)*T/1024;uT.value=t;uK.value=o.agua??1;uP.value.set(1/T,0);mB.uniforms.tI.value=A.texture;pasa(r,mB,B);uP.value.set(0,1/T);mF.uniforms.tI.value=B.texture;pasa(r,mF,C);}
   return {tex:C.texture,dibuja};}
 
-const BLANCA=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);BLANCA.needsUpdate=true;
+/* si la luz no proyecta un dibujo, el chorro es redondo y de orilla suave */
+const REDONDA=(()=>{const n=64,d=new Uint8Array(n*n*4);for(let j=0;j<n;j++)for(let i=0;i<n;i++){const r=Math.hypot(i+.5-n/2,j+.5-n/2)/(n/2),q=Math.round(255*ss(1,.30,r));d.set([q,q,q,255],(j*n+i)*4);}const t=new THREE.DataTexture(d,n,n);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;return t;})();
 /* ---------- el aire ---------- polvo y humedad que dejan ver los rayos de la ventana y el resplandor de la vela */
 export function crearAire(r,W,H,{pasos=26}={}){
   const w2=Math.ceil(W/2),h2=Math.ceil(H/2),A=RT(w2,h2),B=RT(w2,h2),C=RT(W,H);
@@ -69,7 +70,7 @@ export function crearAire(r,W,H,{pasos=26}={}){
   const mB=mat({tI:v(A.texture),tD:u.tD,uP:v(new THREE.Vector2(1/w2,1/h2)),uN:u.uN,uF:u.uF},`uniform sampler2D tI,tD;uniform vec2 uP;uniform float uN,uF;float dz(vec2 u){float q=texture2D(tD,u).x;return uN*uF/(uF-q*(uF-uN));}void main(){float z=dz(vUv);vec3 s=vec3(0.);float w=0.;for(int j=-3;j<=3;j++)for(int i=-3;i<=3;i++){vec2 o=vec2(float(i),float(j))*1.15;float g=exp(-dot(o,o)/9.)*exp(-abs(dz(vUv+o*uP)-z)*6./z);s+=texture2D(tI,vUv+o*uP).rgb*g;w+=g;}gl_FragColor=vec4(s/max(w,1e-4),1.);}`);
   const mC=mat({tA:v(null),tI:v(B.texture),uE:v(.05),tD:u.tD,uN:u.uN,uF:u.uF},`uniform sampler2D tA,tI,tD;uniform float uE,uN,uF;void main(){float q=texture2D(tD,vUv).x,z=uN*uF/(uF-q*(uF-uN));gl_FragColor=vec4(texture2D(tA,vUv).rgb*exp(-uE*min(z,8.))+texture2D(tI,vUv).rgb,1.);}`);
   /* devuelve la función que usa el lente: recibe la imagen y la profundidad, y le suma el aire */
-  function pinta(col,dep,cam,luz,o){u.tD.value=dep;u.tS.value=luz.shadow.map.depthTexture;u.tC.value=luz.map||BLANCA;u.uSM.value.copy(luz.shadow.matrix);u.uIP.value.copy(cam.projectionMatrixInverse);u.uCW.value.copy(cam.matrixWorld);cam.getWorldPosition(u.uCam.value);u.uN.value=cam.near;u.uF.value=cam.far;
+  function pinta(col,dep,cam,luz,o){u.tD.value=dep;u.tS.value=luz.shadow.map.depthTexture;u.tC.value=luz.map||REDONDA;u.uSM.value.copy(luz.shadow.matrix);u.uIP.value.copy(cam.projectionMatrixInverse);u.uCW.value.copy(cam.matrixWorld);cam.getWorldPosition(u.uCam.value);u.uN.value=cam.near;u.uF.value=cam.far;
     u.uL.value.set(luz.color.r,luz.color.g,luz.color.b).multiplyScalar(luz.intensity);u.uDL.value.subVectors(luz.target.position,luz.position).normalize();for(const k of ['uDen','uG','uT','uEs','uLe'])if(o[k]!==undefined)u[k].value=o[k];for(const k of ['uVe','uVC','uAm','uVi','uB0','uB1'])if(o[k])u[k].value.copy(o[k]);
     pasa(r,mA,A);pasa(r,mB,B);mC.uniforms.tA.value=col;mC.uniforms.uE.value=o.ext??.035;pasa(r,mC,C);return C.texture;}
   return {pinta,u};}
