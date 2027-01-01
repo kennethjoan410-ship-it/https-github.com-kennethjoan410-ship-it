@@ -46,3 +46,22 @@ Antes de cada video nuevo se estudian videos de la web con licencia libre, se **
 - Los destellos se miden en **todo** el video, no solo en los relámpagos. Aquí los relámpagos estaban bien y los que se pasaban eran otros: la onda que entra al oído, los latidos y los anillos del camino del aire. Se arregló con una onda más suave, latidos de no más de 3 por segundo, y anillos que pasan más despacio y con el movimiento difuminado, como en una cámara.
 - Lo que comparten todas las escenas (el aire con polvo, el lente) tiene que **empezar siempre igual**: lo que una escena no pide vuelve a su valor de siempre. Aquí el aire guardaba los datos de la escena anterior y la pared del cuarto cambiaba de tono a media toma. Al oído le pasaba lo mismo con el tono de las sombras. Se comprueba con `dos_ordenes.js`, que dibuja las escenas de ida, de vuelta y cada una en una página nueva: la diferencia debe ser 0.
 - Si se corrige una pieza que usan varias escenas (un tubo, una luz), hay que volver a dibujar **todas** las partes donde sale, no solo la que se estaba mirando. La rama del gatito salió casi negra dos segundos y café los otros dos. Se revisa con `uniones.py`.
+
+## 3. Cohetes, bola de espejos y confeti (para «¡Feliz 2027!»)
+
+Videos estudiados, todos de archive.org con permiso de uso: «Fireworks HD» y «Fireworks Slow Motion» (Jeffrey Beach, CC BY 3.0), «Lake Tahoe 4th of July Fireworks» (Scott Schrantz, CC BY 2.0) y «Disco Mirror Ball» (Mário J. R. Matos, CC BY 4.0). Solo se midieron; nada de ellos sale en el video.
+
+- **Un cohete revienta rapidísimo y luego casi se detiene.** Llega a la mitad de su tamaño en 0.13 s (hasta 0.33 s). El brillo mayor es entre 0.3 y 0.5 s, y lo normal es que dure 1.5 s (de 1.2 a 2.5). Los dorados que cuelgan duran más.
+- **El humo se queda** y el siguiente cohete lo pinta de su color.
+- **El agua** repite los cohetes un poco más anchos (1.17 veces) y un poco más oscuros (0.82).
+- **La bola de espejos** tiene un solo brillo fuerte, rayitas negras entre espejo y espejo, y algunos espejitos sueltos que agarran color. Con humo se ven los rayos. La velocidad de la vuelta no se pudo medir, porque en ese video la luz parpadea.
+
+### Reglas que quedaron
+
+- La neblina con luz se pone poquita. Con mucha (0.055) lavaba todos los colores; con seis veces menos (0.009) se ven los rayos y el azul de la noche sigue profundo.
+- Cuando algo se rompe en pedacitos, **todo se raja en el mismo golpe** y después van saliendo los pedazos. Por las rajaduras se ve la luz de lo que viene atrás.
+- Un pedacito que sale disparado para abajo necesita que su hora de tocar el suelo sea mayor que cero; si no, se queda como cuadrito negro.
+- Los brincos **caen** en el golpe de la música (no despegan en el golpe). Así se siente que bailan.
+- El confeti que pasa cerca de la cámara cae por los lados, para no tapar las caras.
+- El trueno llega después de la luz: a 40 metros, 0.12 s. Así se puso cada cohete.
+- El número escrito con cohetes se lee si las chispas van en el **borde** del número y se queda prendido hasta el final.

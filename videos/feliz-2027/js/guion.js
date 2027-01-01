@@ -5,6 +5,9 @@ export const GLOBO=.35,REACCION=.85,PUM=1.35,BOLA=1.85,ROMPE=2.35;
 /* el gran final: los cohetes escriben 2027 y la foto de todos */
 export const GRAN=8.35,FOTO=10.35;
 export const golpe=(t)=>(t-ROMPE)/BEAT;
+/* los brincos [despega, cae, altura]: todos caen justo en un golpe de la música · cuándo ladra Canelo */
+export const BRINCOS=[[GRAN+.07,GRAN+.48,.155],[GRAN+.60,GRAN+.98,.125],[FOTO+.06,FOTO+.48,.16]];
+export const LADRA=[5.35,5.60,11.85,12.10];
 /* lugar de la bola, del chat y del agua */
 export const BO=[0,2.06,.90],RB=.27,ZCHAT=.55,AGUA=-.45;
 /* ---------- los cohetes ---------- t = cuándo revienta; en = dónde; R = tamaño; c = colores; tipo: 0 flor, 1 sauce dorado, 2 con chispitas al final, 3 anillo, 4 corazón */
@@ -16,9 +19,9 @@ export const COHETES=[
   {t:4.60,en:[-7.2,16.0,-40],R:7.2,c:[V,C],tipo:2},
   {t:5.10,en:[4.2,13.0,-37],R:6.2,c:[K,M],tipo:3},
   {t:5.60,en:[-2.4,17.0,-42],R:8.2,c:[B,A],tipo:0},
-  {t:6.35,en:[7.0,18.0,-42],R:8.6,c:[N,O],tipo:1},
+  {t:6.35,en:[7.0,18.0,-42],R:8.6,c:[N,O],tipo:1,vida:1.75},
   {t:6.85,en:[-6.2,13.0,-38],R:6.8,c:[M,K],tipo:2},
-  {t:7.35,en:[1.6,12.2,-37],R:5.4,c:[A,K],tipo:4},
+  {t:7.85,en:[-.4,16.8,-38],R:6.0,c:[A,K],tipo:4},
   {t:8.85,en:[-9.6,10.2,-42],R:5.8,c:[C,B],tipo:0},
   {t:9.10,en:[9.6,10.8,-42],R:5.8,c:[A,N],tipo:0},
   {t:9.60,en:[-8.2,24.0,-46],R:8.0,c:[V,O],tipo:2},

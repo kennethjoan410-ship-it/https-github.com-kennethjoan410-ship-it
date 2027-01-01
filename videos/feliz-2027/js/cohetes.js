@@ -21,10 +21,10 @@ export function crearCohetes(){
   for(const b of LISTA){const p=[...b.en,b.t],[c1,c2]=b.c.map(co),R=b.R;let L=[],seg=3,paso=.045,tau=.26,vida=1.75,cae=1.15;
     const esfera=(n,f=1,j=.10)=>{for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),a=i*2.39996+b.t*7,k=f*(1+j*(q()-.5)*2);L.push([Math.cos(a)*r*k,y*k,Math.sin(a)*r*k]);}};
     if(b.tipo===0){esfera(150);esfera(46,.50,.2);}
-    if(b.tipo===1){esfera(118,1,.24);seg=11;paso=.085;tau=.60;vida=3.0;cae=1.9;}
+    if(b.tipo===1){esfera(118,1,.24);seg=11;paso=.085;tau=.60;vida=2.6;cae=1.9;}
     if(b.tipo===2){esfera(140,1,.14);vida=1.35;}
     if(b.tipo===3){const n=V3(.35,.80,.5).normalize(),u=V3(1,0,0).cross(n).normalize(),w=n.clone().cross(u);for(let i=0;i<86;i++){const a=i/86*TAU;L.push([(u.x*Math.cos(a)+w.x*Math.sin(a))*1.12,(u.y*Math.cos(a)+w.y*Math.sin(a))*1.12,(u.z*Math.cos(a)+w.z*Math.sin(a))*1.12]);}esfera(70,.52,.1);}
-    if(b.tipo===4){for(let i=0;i<124;i++){const a=i/124*TAU,x=16*Math.sin(a)**3,y=13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a),f=i%4===3?.60:1;L.push([x/15*f,(y+1.5)/15*f,(q()-.5)*.08]);}vida=2.3;cae=.55;tau=.30;}
+    if(b.tipo===4){for(let i=0;i<124;i++){const a=i/124*TAU,x=16*Math.sin(a)**3,y=13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a),f=i%4===3?.60:1;L.push([x/15*f,(y+1.5)/15*f,(q()-.5)*.08]);}vida=1.15;cae=.45;tau=.22;}if(b.vida)vida=b.vida;
     L.forEach((d,i)=>{const r=q();for(let k=0;k<seg;k++)pon([...d,r],[0,k,paso,seg],p,[R,tau*(.9+.2*r),vida*(.84+.32*r),cae],b.tipo===3&&i>=86?c2:c1,b.tipo===3&&i>=86?c2:c2);
       /* chispitas que truenan al final */if(b.tipo===2&&i%2===0)for(let k=0;k<5;k++)pon([...d,q()],[2,k,.05,vida*(.62+.42*r)],p,[R,tau*(.9+.2*r),.20,cae],co('#fff3d0'),co('#ffd27a'));});
     /* la subida */for(let k=0;k<9;k++)pon([(azar(b.t*3)-.5)*3,0,0,q()],[1,k,.045,9],p,[R,tau,SUBE,cae],co('#ffcf8a'),co('#ffb060'));}
