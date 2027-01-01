@@ -34,13 +34,15 @@ ETIQUETAS (YouTube Studio → Más opciones → Etiquetas)
 cuerpo humano, susto, miedo, historia de terror, terror corto, tres de la mañana, ruidos en la cocina, que pasa cuando te asustas, amigdala, adrenalina, piel de gallina, pupila, estribo, datos curiosos, curiosidades, sabias que, ciencia, don chepe, animacion 3d
 
 PORTADA
-portada.jpg (está en esta misma carpeta). Si al subir el Short la app te deja elegir la portada desde tu galería, usa esa imagen. Si solo te deja escoger un cuadro del video, escoge el segundo 4, con Don Chepe y la candela.
+portada.jpg (está en esta misma carpeta). Se pone en la app YouTube Studio cuando el Short ya está arriba: Contenido > el Short > Editar > Editar miniatura > Subir > Seleccionar > Actualizar. YouTube pide que la cuenta esté verificada.
+Los pasos oficiales: https://support.google.com/youtube/answer/72431?hl=es-419&co=GENIE.Platform%3DAndroid
 
 COMENTARIO FIJADO (para que la gente comente)
 ¿Quién camina en la cocina? 👀 Pista: ponte audífonos y escucha el último segundo… 🎧 Te leo abajo 👇
 
 ¿ES PARA NIÑOS? (YouTube te lo pregunta al subirlo)
 Es para público general, de miedo con risa para grandes y chicos: marca «No, no es contenido creado para niños». Así quedan prendidos los comentarios.
+Si ya está subido, en la app YouTube Studio: Contenido > el video > Editar > Público > «No, no es contenido creado para niños» > Guardar.
 La regla completa: https://support.google.com/youtube/answer/9528076
 
 ¿CONTENIDO ALTERADO O HECHO CON IA? (YouTube también lo pregunta)
