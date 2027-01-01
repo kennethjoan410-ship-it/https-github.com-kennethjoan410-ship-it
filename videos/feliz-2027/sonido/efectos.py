@@ -30,14 +30,14 @@ def arma(SFX):
     d=.5;t=tt(d);pon(B['golpe'],ruido(d,900,5200)*np.exp(-t/.16)*(.55+.45*np.sign(np.sin(TAU*(70+90*t)*t))),RO+.01,-16)
     # ---- cohetes: unos suben silbando, el trueno llega tantito después y los que tienen chispitas crepitan
     for i,c in enumerate(G['COHETES']):
-        tb,(x,y,z),R,tp=c['t'],c['en'],c['R'],c['tipo'];pa=float(np.clip(x/11,-.75,.75));t1=tb+VIAJE;gr=-2.5+1.2*(R-7)+(3.0 if tb>GR else 0)-(5 if tp==3 else 2 if tp==4 else 0)
+        tb,(x,y,z),R,tp=c['t'],c['en'],c['R'],c['tipo'];pa=float(np.clip(x/11,-.75,.75));t1=tb+VIAJE;gr=-2.5+1.2*(R-7)+(3.0 if tb>GR else 0)-(5 if tp==3 else -1.5 if tp==4 else 0)
         if tp in (1,2): d=1.05;k=tt(d)/d;f=1500+1500*k**.8+45*np.sin(TAU*7*tt(d));pon(B['cohetes'],(np.sin(TAU*np.cumsum(f)/SR)+.25*np.sin(2*TAU*np.cumsum(f)/SR))*np.sin(np.pi*np.clip(k,0,1))**.8*(.6+.4*k),tb-1.15+VIAJE,-32.5,pa*.6)
         elif tb>3: d=1.0;k=tt(d)/d;pon(B['cohetes'],ruido(d,1400,5200)*np.sin(np.pi*k)**1.2,tb-1.12+VIAJE,-36,pa*.6)
         pon(B['cohetes'],E['cohete1'],t1,gr-5.5,pa,.82+.22*r.random());pon(B['cohetes'],E['cohete2'],t1-.045,gr-8,pa,.9+.25*r.random());d=.5;pon(B['cohetes'],ruido(d,180,1250)*np.exp(-tt(d)/.075),t1,gr-7,pa)
         if tp==2: q=t1+.84+.56*r.random(150)**.9;B['cohetes']+=granos(q,.3+.7*r.random(150)**2,.0025+.004*r.random(150),1300,8500,20+i)[:,None]*db(-15.5)*np.array([1-pa*.7,1+pa*.7])
         if tp==1: q=t1+.25+2.1*r.random(420);B['cohetes']+=(granos(q,r.random(420)**3*np.exp(-(q-t1)/1.1),.003,2600,9500,20+i))[:,None]*db(-20)*np.array([1-pa*.7,1+pa*.7])
         if tp==4:
-            for j,f in enumerate((1318.5,1661.2,1975.5)): pon(B['cohetes'],timbre(f,.9,.7),tb+.06+.07*j,-29,pa)
+            for j,f in enumerate((1318.5,1661.2,1975.5)): pon(B['cohetes'],timbre(f,.9,.7),tb+.06+.07*j,-25,pa)
     # el 2027 se escribe solo, de izquierda a derecha, tronadito por tronadito
     q=GR+.03+np.sort(r.random(46))*.42
     for t in q: u=(t-GR-.03)/.42;pon(B['cohetes'],ruido(.07,500,5200)*np.exp(-tt(.07)/.010)+.9*ruido(.07,160,520)*np.exp(-tt(.07)/.020),t,-15+4*r.random(),-.5+u)

@@ -15,14 +15,17 @@ TON=[(0,0,3,'D5'),(0,3,3,'G5'),(0,6,2,'B5'),(0,8,3,'C6'),(0,11,1,'B5'),(0,12,2,'
 ACO=[(0,0,8,'G3 B3 D4','G1'),(0,8,8,'G3 C4 E4','C2'),(1,0,8,'F#3 A3 D4','D2'),(1,8,8,'G3 B3 E4','E2'),(2,0,8,'G3 C4 E4','C2'),(2,8,4,'F#3 A3 D4','D2'),(2,12,4,'G#3 D4 E4','E2'),
      (3,0,8,'A3 C#4 E4','A1'),(3,8,4,'A3 D4 F#4','D2'),(3,12,4,'G#3 D4 E4','E2')]
 SOL,LA=[0,2,4,6,7,9,11],[1,2,4,6,8,9,11]                              # escalas de sol y de la
-def tercera(x,esc):                                                   # la segunda voz, una tercera abajo dentro de la escala
+def segunda(x,esc,aco):                                               # la segunda voz: tercera o sexta abajo, con una nota del acorde; si no hay, la tercera de la escala
+    for d in (3,4,9,8):
+        if (x-d)%12 in aco: return x-d
     q=x-3
     while q%12 not in esc: q-=1
     return q
+def acorde(c,k): return {n(z)%12 for a,b,d,s,_ in ACO if a==c and b<=k<b+d for z in s.split()}
 def marimba():
     a=[]
     for c,k,d,s in TON:
-        x=n(s);y=tercera(x,LA if c==3 or (c==2 and k>=12) else SOL);t=p(c,k);f=104+8*(k%8==0)
+        x=n(s);y=segunda(x,LA if c==3 or (c==2 and k>=12) else SOL,acorde(c,k));t=p(c,k);f=104+8*(k%8==0)
         if d>=3:                                                      # nota larga: trémolo de baquetas, como en la marimba de verdad
             m=int(round(d*S16/.0625))
             for i in range(m): a.append((t+i*.0625,.09,x if i%2==0 else y,(f if i==0 else f-26+2*i)))

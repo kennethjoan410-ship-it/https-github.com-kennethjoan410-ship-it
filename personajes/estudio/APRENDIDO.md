@@ -65,3 +65,5 @@ Videos estudiados, todos de archive.org con permiso de uso: «Fireworks HD» y �
 - El confeti que pasa cerca de la cámara cae por los lados, para no tapar las caras.
 - El trueno llega después de la luz: a 40 metros, 0.12 s. Así se puso cada cohete.
 - El número escrito con cohetes se lee si las chispas van en el **borde** del número y se queda prendido hasta el final.
+- Para que se vea que bailan: el peso va a un pie y el otro se levanta, el cuerpo se ladea con la cadera, y la mano que está arriba va suelta (la de la cintura casi no se mueve). Solo mecerse se veía tieso.
+- Cada cohete importante necesita su pedazo de cielo vacío: el corazón no se entendía hasta que se quitó el dorado que le caía encima.

@@ -7,7 +7,7 @@ def sonoridad(a):
     subprocess.run(['ffmpeg','-nostdin','-y','-v','error','-f','f32le','-ar',str(SR),'-ac','2','-i','-',WK+'/mide.wav'],input=a.astype(np.float32).tobytes(),check=True);s=subprocess.run(['ffmpeg','-nostdin','-i',WK+'/mide.wav','-af','ebur128=peak=true','-f','null','-'],stderr=subprocess.PIPE,text=True).stderr.split('Summary')[-1]
     return float(s.split('I:')[1].split('LUFS')[0]),float(s.split('Peak:')[1].split('dBFS')[0])
 M=musica.arma(WK);E=efectos.arma(SFX);rms=lambda a,t0,t1:20*np.log10(np.sqrt((a[int(t0*SR):int(t1*SR)]**2).mean())+1e-9)
-mus=sum(a for _,a in M);mus=mus+eco(mus,cola(.8,1.0,6000,9,.012,260))*db(-17)
+mus=sum(a for _,a in M);mus=mus+fil(mus,'high',2600,1)*.45;mus=mus+eco(mus,cola(.8,1.0,6000,9,.012,260))*db(-17)
 fx={'chat':0,'papel':0,'bola':1,'golpe':0,'cohetes':1,'gente':1,'muelle':-1,'estrellita':-1,'canelo':0,'letras':-1};efe=sum(E[k]*db(g) for k,g in fx.items())
 # la música se agacha un poquito en cada trueno grande y cuando ladra Canelo
 ag=np.zeros(N)
